@@ -2,8 +2,12 @@ import { createServer } from "node:http";
 import { consoleLogger } from "./api/logger";
 import { createRouter } from "./api/router";
 import { buildRoutes } from "./api/routes";
+import { getAuthConfig } from "./api/routes/auth/config";
 import { startDeadlineWorker } from "./api/routes/round/deadlines";
 import { db } from "./database/client";
+
+// Fail before opening the listener or starting background work.
+getAuthConfig();
 
 const port = Number(process.env.PORT ?? 3001);
 const log = consoleLogger;

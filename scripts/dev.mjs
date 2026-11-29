@@ -1,8 +1,12 @@
 import { spawn } from "node:child_process";
 import { connect } from "node:net";
-import { ensureDevSecret } from "./dev-secret.mjs";
 
-ensureDevSecret(new URL("../.env", import.meta.url));
+if (!process.env.JWT_SECRET?.trim()) {
+  console.error(
+    "Missing required environment variable: JWT_SECRET. Set it in the root .env or export it before starting the app.",
+  );
+  process.exit(1);
+}
 
 const children = [];
 let stopping = false;

@@ -14,7 +14,8 @@ Web app monorepo (npm workspaces).
 nvm use
 npm install
 cp .env.example .env
-# Start local PostgreSQL; npm run dev generates JWT_SECRET if missing.
+# Set JWT_SECRET in .env to a random value (e.g. openssl rand -hex 32).
+# Start local PostgreSQL.
 npm run db:migrate --workspace @tier-list-league/backend
 npm run dev
 ```
@@ -27,6 +28,9 @@ curl http://localhost:3000/api/users
 ```
 
 Two processes cannot bind the same TCP port. Port 3001 is an implementation detail used only between the Next proxy and backend; browser and frontend code should use relative `/api/*` URLs on port 3000.
+
+`JWT_SECRET` is required: set it in the root `.env` or export it in your shell.
+Startup fails if it is missing or blank; the app does not generate or write secrets.
 
 All application configuration lives in the repository root `.env`; see [`.env.example`](.env.example) for supported variables. Backend dev/start, Drizzle commands, avatar seeding, integration tests, and frontend dev/build/start load it automatically, including when invoked from a package directory. Exported environment variables take precedence. Unit tests remain independent of local configuration. Move existing package `.env` or `.env.local` settings into this file and remove the old files. Never put secrets in `NEXT_PUBLIC_*` variables.
 

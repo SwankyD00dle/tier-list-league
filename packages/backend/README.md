@@ -9,6 +9,8 @@ Run the full app from the repository root:
 ```bash
 nvm use
 npm install
+cp .env.example .env  # once, from the repository root
+# Set JWT_SECRET in .env to a random value (e.g. openssl rand -hex 32).
 npm run db:migrate --workspace @tier-list-league/backend
 npm run dev
 ```
@@ -19,6 +21,7 @@ To run only the backend:
 
 ```bash
 cp .env.example .env  # once, from the repository root
+# Set JWT_SECRET in .env or export it; missing or blank values stop startup.
 npm run dev --workspace @tier-list-league/backend
 ```
 

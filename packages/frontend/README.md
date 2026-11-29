@@ -9,6 +9,8 @@ From the repository root:
 ```bash
 nvm use
 npm install
+cp .env.example .env  # once
+# Set JWT_SECRET in .env to a random value (e.g. openssl rand -hex 32).
 npm run dev
 ```
 
