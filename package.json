@@ -12,7 +12,7 @@
     "format": "biome format --write .",
     "lint": "biome lint .",
     "typecheck": "pnpm -r run typecheck",
-    "test": "node --test scripts/load-env.test.mjs && pnpm -r run test",
+    "test": "pnpm -r run test",
     "test:watch": "pnpm -r --parallel run test:watch",
     "db:generate": "pnpm --filter @tier-list-league/backend run db:generate",
     "db:migrate": "pnpm --filter @tier-list-league/backend run db:migrate",
