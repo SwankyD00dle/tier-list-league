@@ -40,7 +40,7 @@ export function MembersDropdown(props: Props) {
 
 function MembersContent({ game, users, rounds, currentUserId, busy, onAdd, onRemove }: Props) {
   const [addingMember, setAddingMember] = useState(false);
-  const isAdmin = game.createdBy === currentUserId;
+  const isAdmin = game.createdBy === currentUserId && game.status !== "finished";
   const name = (userId: string) =>
     users.find((user) => user.id === userId)?.name ?? "Unknown player";
   return addingMember && isAdmin ? (

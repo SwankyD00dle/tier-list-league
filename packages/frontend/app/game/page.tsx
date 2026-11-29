@@ -28,8 +28,10 @@ export default function GamesPage() {
   const load = useCallback(async () => {
     const me = await api.me();
     if (!me.ok) {
-      setUser(null);
-      setState("ready");
+      if (me.status === 401) {
+        setUser(null);
+        setState("ready");
+      } else setState("error");
       return;
     }
     setUser(me.data);
@@ -70,7 +72,7 @@ export default function GamesPage() {
     );
   }
 
-  if (!user) {
+  if (!user && state !== "error") {
     return (
       <main className="flex min-h-screen flex-col items-center justify-center gap-4 bg-gray-50 text-gray-900">
         <h1 className="font-bold text-3xl tracking-tight">Your games</h1>
@@ -116,7 +118,12 @@ export default function GamesPage() {
     content = (
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {games.map((game) => (
-          <GameCard key={game.id} game={game} currentUserId={user.id} usersById={usersById} />
+          <GameCard
+            key={game.id}
+            game={game}
+            currentUserId={user?.id ?? ""}
+            usersById={usersById}
+          />
         ))}
       </div>
     );

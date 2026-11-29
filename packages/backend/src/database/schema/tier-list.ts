@@ -13,7 +13,7 @@ type TierList = typeof tierList.$inferSelect;
 
 type Tier = "SS" | "S" | "A" | "B" | "C" | "D" | "E" | "F";
 type TierListEntry = {
-  [key in Tier]: string[]; // Each tier has an array of user ids
+  [key in Tier]: string[]; // Each tier contains submitted item text
 };
 
 export type { Tier, TierList, TierListEntry };
