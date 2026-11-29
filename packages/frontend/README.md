@@ -8,8 +8,11 @@ From the repository root:
 
 ```bash
 nvm use
-npm install
-npm run dev
+corepack enable pnpm
+pnpm install
+cp .env.example .env  # once
+# Set JWT_SECRET in .env to a random value (e.g. openssl rand -hex 32).
+pnpm run dev
 ```
 
 Open http://localhost:3000. Next.js serves the frontend and proxies `/api/*` to the backend, so frontend code should use the typed `api` client. For a plain fetch or OAuth anchor, use `apiUrl(routes.users)` / `apiUrl(routes.discordAuth)` to retain the configured public prefix.
@@ -22,7 +25,6 @@ Open http://localhost:3000. Next.js serves the frontend and proxies `/api/*` to 
 - `build` / `start` — production build and serve.
 - `typecheck` — type-check with TypeScript 7 (`tsc-native`).
 - `test` — public URL, rewrite configuration, API fetch, OAuth URL, and lobby interaction tests.
-- `test:production` — build and serve real production Next instances at root and `/ingress/app-19`, checking pages, all referenced JS/CSS assets, API and OAuth callback rewrites (including query preservation) against a local mock backend. Requires no database or Discord credentials; replaces `.next` and uses temporary loopback ports. Each build has a three-minute timeout.
 
 ## Notes
 
@@ -46,8 +48,8 @@ fragments, noncanonical paths (dot segments, repeated slashes), and path segment
 URL-unreserved characters (`A-Z a-z 0-9 - . _ ~`) fail configuration instead of losing the prefix.
 
 ```bash
-APP_PUBLIC_URL=https://example.com/ingress/my-app npm run build --workspace @tier-list-league/frontend
-APP_PUBLIC_URL=https://example.com/ingress/my-app npm run start --workspace @tier-list-league/frontend
+APP_PUBLIC_URL=https://example.com/ingress/my-app pnpm --filter @tier-list-league/frontend run build
+APP_PUBLIC_URL=https://example.com/ingress/my-app pnpm --filter @tier-list-league/frontend run start
 ```
 
 - The ingress must forward the **entire pathname** to Next. Do not strip the prefix.

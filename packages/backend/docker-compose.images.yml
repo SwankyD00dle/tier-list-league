@@ -1,0 +1,12 @@
+# Deployment only: never build on the application host. Keep the base project's
+# name and pgdata volume so existing installations retain their database.
+services:
+  migrate:
+    build: !reset null
+    image: ${MIGRATE_IMAGE:?Set MIGRATE_IMAGE}
+  backend:
+    build: !reset null
+    image: ${BACKEND_IMAGE:?Set BACKEND_IMAGE}
+  frontend:
+    build: !reset null
+    image: ${FRONTEND_IMAGE:?Set FRONTEND_IMAGE}

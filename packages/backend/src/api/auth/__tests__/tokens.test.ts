@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { resetAuthConfigCache } from "../../routes/auth/config";
+import { getAuthConfig, resetAuthConfigCache } from "../../routes/auth/config";
 import { createMockDb } from "../../test-helpers";
 import {
   createRefreshToken,
@@ -30,6 +30,12 @@ describe("auth tokens", () => {
   afterEach(() => {
     resetAuthConfigCache();
     vi.restoreAllMocks();
+  });
+
+  it.each([undefined, "", " \t "])("requires a nonblank JWT_SECRET (%j)", (secret) => {
+    if (secret === undefined) delete process.env.JWT_SECRET;
+    else process.env.JWT_SECRET = secret;
+    expect(() => getAuthConfig()).toThrow("Missing required environment variable: JWT_SECRET");
   });
 
   it("signs and verifies an access token", async () => {

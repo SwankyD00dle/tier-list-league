@@ -22,7 +22,13 @@ jobs:
         with:
           node-version-file: .nvmrc
           package-manager-cache: false
-      - run: npm ci
-      - run: npm run lint
-      - run: npm run typecheck
-      - run: npm test
+      - run: corepack enable pnpm && corepack install
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm run lint
+      - run: pnpm run typecheck
+      - run: pnpm test
+      - run: pnpm --filter @tier-list-league/backend run test:integration
+
+  images:
+    name: Build and test deployment images
+    uses: ./.github/workflows/images.yml

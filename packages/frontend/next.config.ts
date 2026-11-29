@@ -1,3 +1,4 @@
+import path from "node:path";
 import type { NextConfig } from "next";
 
 const backendUrl = process.env.BACKEND_URL ?? "http://localhost:3001";
@@ -5,6 +6,8 @@ const backendUrl = process.env.BACKEND_URL ?? "http://localhost:3001";
 const basePath = publicBasePath(process.env.APP_PUBLIC_URL);
 
 const nextConfig: NextConfig = {
+  output: "standalone",
+  outputFileTracingRoot: path.resolve(import.meta.dirname, "../.."),
   basePath,
   env: { NEXT_PUBLIC_BASE_PATH: basePath },
   transpilePackages: ["@tier-list-league/api-schema"],
