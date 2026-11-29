@@ -8,7 +8,7 @@
     "start": "node --import ../../scripts/load-env.mjs --import tsx src/index.ts",
     "typecheck": "node ../../node_modules/tsc-native/bin/tsc -p tsconfig.json",
     "test": "vitest run",
-    "test:watch": "vitest",
+    "test:watch": "vitest --watch",
     "db:generate": "node --import ../../scripts/load-env.mjs ./node_modules/drizzle-kit/bin.cjs generate",
     "db:migrate": "node --import ../../scripts/load-env.mjs ./node_modules/drizzle-kit/bin.cjs migrate",
     "db:push": "node --import ../../scripts/load-env.mjs ./node_modules/drizzle-kit/bin.cjs push",

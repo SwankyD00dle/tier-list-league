@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "test": "vitest run",
-    "test:watch": "vitest",
+    "test:watch": "vitest --watch",
     "typecheck": "node ../../node_modules/tsc-native/bin/tsc -p tsconfig.json"
   },
   "exports": {

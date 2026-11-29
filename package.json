@@ -13,6 +13,7 @@
     "lint": "biome lint .",
     "typecheck": "pnpm -r run typecheck",
     "test": "node --test scripts/load-env.test.mjs && pnpm -r run test",
+    "test:watch": "pnpm -r --parallel run test:watch",
     "compose": "docker compose --env-file .env -f packages/backend/docker-compose.yml"
   },
   "devDependencies": {
