@@ -1,3 +1,5 @@
+export { default as authAttempt } from "./auth-attempt";
+export { default as emailCredential } from "./email-credential";
 export { default as game } from "./game";
 export { default as guess } from "./guess";
 export { default as profilePicture } from "./profile-picture";

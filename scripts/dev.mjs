@@ -1,5 +1,8 @@
 import { spawn } from "node:child_process";
 import { connect } from "node:net";
+import { ensureDevSecret } from "./dev-secret.mjs";
+
+ensureDevSecret(new URL("../.env", import.meta.url));
 
 const children = [];
 let stopping = false;
@@ -51,12 +54,13 @@ function waitForPort(port, timeoutMs = 30_000) {
 process.on("SIGINT", () => stop("SIGINT"));
 process.on("SIGTERM", () => stop("SIGTERM"));
 
-start(["run", "dev", "--workspace", "@tier-list-league/backend"], { PORT: "3001" });
+const backendPort = Number(process.env.PORT ?? 3001);
+start(["run", "dev", "--workspace", "@tier-list-league/backend"], {});
 
 try {
-  await waitForPort(3001);
+  await waitForPort(backendPort);
   start(["run", "dev", "--workspace", "@tier-list-league/frontend", "--", "-p", "3000"], {
-    BACKEND_URL: "http://localhost:3001",
+    BACKEND_URL: process.env.BACKEND_URL ?? `http://localhost:${backendPort}`,
   });
 } catch (error) {
   console.error(error);

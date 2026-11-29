@@ -10,13 +10,14 @@
     "node": ">=24"
   },
   "scripts": {
-    "dev": "node --env-file-if-exists=.env --env-file-if-exists=.env.local scripts/dev.mjs",
+    "dev": "node --import ./scripts/load-env.mjs scripts/dev.mjs",
     "check": "biome check .",
     "format": "biome format --write .",
     "lint": "biome lint .",
     "typecheck": "npm run typecheck --workspaces --if-present",
-    "test": "npm run test --workspaces --if-present",
-    "generate:avatars": "node scripts/generate-default-avatars.mjs"
+    "test": "node --test scripts/load-env.test.mjs scripts/dev-secret.test.mjs && npm run test --workspaces --if-present",
+    "generate:avatars": "node scripts/generate-default-avatars.mjs",
+    "compose": "docker compose --env-file .env -f packages/backend/docker-compose.yml"
   },
   "devDependencies": {
     "@biomejs/biome": "^2.5.5",

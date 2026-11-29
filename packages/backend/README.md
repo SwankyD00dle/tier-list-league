@@ -18,18 +18,18 @@ The frontend and API share http://localhost:3000. Next.js proxies `/api/*` to th
 To run only the backend:
 
 ```bash
-cp packages/backend/.env.example packages/backend/.env
+cp .env.example .env  # once, from the repository root
 npm run dev --workspace @tier-list-league/backend
 ```
 
 ## Run the full app with Docker Compose
 
-From `packages/backend`:
+From the repository root:
 
 ```bash
-cp .env.compose.example .env.compose
-# Fill in Discord credentials and a random JWT_SECRET.
-docker compose --env-file .env.compose up --build -d
+cp .env.example .env  # once
+# Fill in a random JWT_SECRET; Discord credentials are optional.
+npm run compose -- up --build -d
 ```
 
 Open http://localhost:3000. Compose starts PostgreSQL, runs migrations once,
@@ -40,22 +40,22 @@ in a separate Docker build target so the backend runtime omits development depen
 
 For a platform sandbox, install/start Docker first and bind the platform endpoint
 to sandbox port 3000. Set `APP_PUBLIC_URL` to its full HTTPS URL **without a trailing
-slash**, set `COOKIE_SECURE=true`, and register
-`<APP_PUBLIC_URL>/api/auth/discord/callback` with Discord before starting. Compose
+slash**, set `COOKIE_SECURE=true`, and, if using Discord, register
+`<APP_PUBLIC_URL>/api/auth/discord/callback` before starting. Compose
 uses the same public URL for the frontend build/start and backend OAuth configuration.
-Rebuild when the public URL changes. Keep `.env.compose` out of version control;
+Rebuild when the public URL changes. Keep the root `.env` out of version control;
 Docker builds exclude environment files. The frontend image retains build dependencies
 because Next loads its TypeScript configuration at startup.
 
 ```bash
-docker compose --env-file .env.compose ps -a
-docker compose --env-file .env.compose logs migrate backend frontend
+npm run compose -- ps -a
+npm run compose -- logs migrate backend frontend
 curl http://localhost:3000/api/health
 ```
 
 For a prefixed endpoint, include its prefix in the health-check URL. Database data
 lives in a Docker volume on the sandbox disk; it is disposable when the sandbox is
-deleted. `docker compose --env-file .env.compose down` retains the volume; adding
+deleted. `npm run compose -- down` retains the volume; adding
 `--volumes` deletes it. Configure the sandbox lifetime explicitly for ongoing hosting.
 
 For host-based `npm run dev`, start a separate local PostgreSQL instance exposing
@@ -84,7 +84,7 @@ New users are shown one of 16 built-in avatars until they set their own picture.
 
 The images are hosted on Vercel Blob and recorded as `profile_picture` rows (a default is a row with no `user`, `game`, or `created_by`). To (re)seed them:
 
-1. Create a Blob store in the Vercel dashboard and set `BLOB_READ_WRITE_TOKEN` in `packages/backend/.env`.
+1. Create a Blob store in the Vercel dashboard and set `BLOB_READ_WRITE_TOKEN` in the root `.env`.
 2. Run `npm run seed:default-avatars --workspace @tier-list-league/backend`.
 
 The seed is idempotent — it uploads to fixed pathnames (`default-avatars/00.svg` …) and replaces the default rows on each run.
@@ -168,7 +168,7 @@ A composite game-state endpoint may be useful if the UI otherwise needs several 
 ## Gameplay authorization
 
 Every `/api/games`, `/api/rounds`, and `/api/tier-lists` handler requires a valid
-access-token cookie from Discord login. Missing, invalid, or expired cookies return
+access-token cookie from email/password or Discord sign-in. Missing, invalid, or expired cookies return
 `401 UNAUTHORIZED`; authenticated callers without the required role receive
 `403 FORBIDDEN` in the shared API error envelope.
 
@@ -299,7 +299,7 @@ progression, retry awards, and verify the final state.
 
 ## Authentication boundaries
 
-Users are created only after Discord OAuth verifies their identity. `POST /api/users`
+Users register with email/password or are created after Discord OAuth verifies their identity. `POST /api/users`
 is no longer registered. User list/detail reads require a valid access cookie and
 remain available to signed-in players for lobby enrollment; they disable caching.
 Refresh-token consumption and replacement run in one transaction with a row lock,
@@ -337,3 +337,36 @@ Game-flow tests create and drop a separate database because the initial applicat
 references the public schema. The database role must be able to create databases,
 schemas, tables, and trigger functions. It never uses the application's
 `DATABASE_URL` implicitly.
+
+
+## Email/password and optional Discord sign-in
+
+`JWT_SECRET` is required for sessions. Email/password works without Discord variables.
+Discord is enabled only when `DISCORD_CLIENT_ID`, `DISCORD_CLIENT_SECRET`, and
+`DISCORD_REDIRECT_URI` are all nonempty; Compose derives the redirect URI from
+`APP_PUBLIC_URL`. Missing or partial configuration hides the frontend button and
+makes both Discord endpoints return `404 PROVIDER_DISABLED`.
+
+- `GET /api/auth/methods` reports available methods without exposing secrets.
+- `POST /api/auth/register` takes JSON `{ name, email, password }` and creates a session.
+- `POST /api/auth/sign-in` takes JSON `{ email, password }` and creates a session.
+- Existing `/api/auth/me`, `/refresh`, and `/logout` work with either method.
+
+Emails are case-insensitive, unique, and unverified. Registration passwords must be
+15–128 characters. Passwords use Node's asynchronous scrypt with a random salt
+(N=32768, r=8, p=3), following the [OWASP password storage guidance](https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html).
+The database limits registration/sign-in attempts to ten per normalized email in
+15 minutes, shared across backend instances. Cookie sessions remain HttpOnly and
+SameSite=Lax; use `COOKIE_SECURE=true` when serving over HTTPS.
+
+`email_credential` stores email/password hashes separately from public user data;
+it references the same `user` row that can hold a Discord identity. A nullable
+`discord_user_id` supports email-only users without inventing Discord IDs. No
+automatic linking by unverified email or display name occurs. A future authenticated
+account-linking flow can attach Discord to the existing user without moving games
+or scores; that flow and password recovery are not included here.
+
+Apply the generated email-password-auth migration before starting the updated app.
+The integration suite tests both credential methods against PostgreSQL, including
+email registration, duplicate registration races, cookie rotation/revocation,
+throttling, disabled Discord, and host submission by an email account.

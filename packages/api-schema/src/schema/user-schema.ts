@@ -5,7 +5,7 @@ import { apiRequestSchema, apiSuccessResponseSchema } from "./api-schema";
 export const userSchema = z.object({
   id: z.uuid(),
   name: z.string(),
-  discordUserId: z.string(),
+  discordUserId: z.nullable(z.string()),
   activeGames: z.array(z.uuid()),
   createdAt: z.iso.datetime(),
 });

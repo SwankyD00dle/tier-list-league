@@ -7,7 +7,7 @@ import { getAuthConfig } from "../routes/auth/config";
 
 export interface AccessTokenPayload {
   sub: string;
-  discordUserId: string;
+  discordUserId: string | null;
 }
 
 export function hashToken(token: string): string {
@@ -34,7 +34,7 @@ export async function verifyAccessToken(token: string): Promise<AccessTokenPaylo
     if (typeof payload.sub !== "string") {
       return undefined;
     }
-    if (typeof payload.discordUserId !== "string") {
+    if (payload.discordUserId !== null && typeof payload.discordUserId !== "string") {
       return undefined;
     }
     return { sub: payload.sub, discordUserId: payload.discordUserId };

@@ -1,5 +1,7 @@
 import {
+  type AuthMethodsResponse,
   type AuthRedirectResponse,
+  authMethodsResponseSchema,
   authRedirectResponseSchema,
   type DiscordCallbackRequest,
   discordCallbackRequestSchema,
@@ -13,9 +15,13 @@ import {
   meResponseSchema,
   type RefreshAuthRequest,
   type RefreshAuthResponse,
+  type RegisterRequest,
   refreshAuthRequestSchema,
   refreshAuthResponseSchema,
+  registerRequestSchema,
+  type SignInRequest,
   type StartDiscordAuthRequest,
+  signInRequestSchema,
   startDiscordAuthRequestSchema,
 } from "../schema/auth-schema";
 import { matchesSchema } from "./typecheck";
@@ -54,4 +60,14 @@ export function isMeRequest(data: unknown): data is MeRequest {
 
 export function isMeResponse(data: unknown): data is MeResponse {
   return matchesSchema(meResponseSchema, data);
+}
+
+export function isAuthMethodsResponse(data: unknown): data is AuthMethodsResponse {
+  return matchesSchema(authMethodsResponseSchema, data);
+}
+export function isSignInRequest(data: unknown): data is SignInRequest {
+  return matchesSchema(signInRequestSchema, data);
+}
+export function isRegisterRequest(data: unknown): data is RegisterRequest {
+  return matchesSchema(registerRequestSchema, data);
 }

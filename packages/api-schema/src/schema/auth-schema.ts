@@ -50,7 +50,30 @@ export type MeRequest = ZodInfer<typeof meRequestSchema>;
 export const meResponseSchema = z.extend(apiSuccessResponseSchema, {
   id: z.uuid(),
   name: z.string(),
-  discordUserId: z.string(),
+  discordUserId: z.nullable(z.string()),
 });
 
 export type MeResponse = ZodInfer<typeof meResponseSchema>;
+
+export const authMethodsResponseSchema = z.extend(apiSuccessResponseSchema, {
+  emailPassword: z.literal(true),
+  discord: z.boolean(),
+});
+export type AuthMethodsResponse = ZodInfer<typeof authMethodsResponseSchema>;
+
+const emailSchema = z.email().check(z.maxLength(254));
+export const signInRequestSchema = z.extend(apiRequestSchema, {
+  body: z.object({
+    email: emailSchema,
+    password: z.string().check(z.minLength(1), z.maxLength(128)),
+  }),
+});
+export const registerRequestSchema = z.extend(apiRequestSchema, {
+  body: z.object({
+    name: z.string().check(z.minLength(1), z.maxLength(100)),
+    email: emailSchema,
+    password: z.string().check(z.minLength(15), z.maxLength(128)),
+  }),
+});
+export type SignInRequest = ZodInfer<typeof signInRequestSchema>;
+export type RegisterRequest = ZodInfer<typeof registerRequestSchema>;

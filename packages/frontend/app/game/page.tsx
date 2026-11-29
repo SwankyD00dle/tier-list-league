@@ -7,7 +7,8 @@ import type {
 } from "@tier-list-league/api-schema";
 import { useRouter } from "next/navigation";
 import { type ReactNode, useCallback, useEffect, useState } from "react";
-import { api, apiUrl, routes } from "@/api/api";
+import { api } from "@/api/api";
+import { SignInForm } from "@/components/SignInForm";
 import { CreateGameModal } from "./CreateGameModal";
 import { GameCard } from "./GameCard";
 
@@ -72,13 +73,7 @@ export default function GamesPage() {
     return (
       <main className="flex min-h-screen flex-col items-center justify-center gap-4 bg-gray-50 text-gray-900">
         <h1 className="font-bold text-3xl tracking-tight">Your games</h1>
-        <p className="text-gray-600">Log in with Discord to see your games.</p>
-        <a
-          href={apiUrl(routes.discordAuth)}
-          className="rounded-lg bg-[#5865F2] px-4 py-2 font-medium text-white"
-        >
-          Log In with Discord
-        </a>
+        <SignInForm onSignedIn={() => void load()} />
       </main>
     );
   }

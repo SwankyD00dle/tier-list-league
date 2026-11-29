@@ -9,8 +9,10 @@ import type {
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { type FormEvent, useEffect, useState } from "react";
-import { type ApiResult, api, apiUrl, routes } from "@/api/api";
+import { type ApiResult, api } from "@/api/api";
+import { SignInForm } from "@/components/SignInForm";
 import { Avatar } from "../Avatar";
+import { HostSubmissionModal } from "../HostSubmissionModal";
 
 type Lobby = {
   user: MeResponse;
@@ -34,6 +36,7 @@ export default function GameLobbyPage() {
   const [error, setError] = useState<string | null>(null);
   const [playerId, setPlayerId] = useState("");
   const [hostId, setHostId] = useState("");
+  const [submissionRound, setSubmissionRound] = useState<GetRoundResponse["round"] | null>(null);
   const [topic, setTopic] = useState("");
 
   // A successful mutation or explicit retry must reload the authoritative game state.
@@ -159,12 +162,7 @@ export default function GameLobbyPage() {
                     : "We could not load this game"}
             </h1>
             {state.status === 401 ? (
-              <a
-                href={apiUrl(routes.discordAuth)}
-                className="mt-3 inline-block text-[#5865F2] underline"
-              >
-                Log in with Discord
-              </a>
+              <SignInForm onSignedIn={() => setRevision((value) => value + 1)} />
             ) : state.status !== 403 && state.status !== 404 ? (
               <button
                 type="button"
@@ -178,6 +176,17 @@ export default function GameLobbyPage() {
         ) : null}
         {lobby ? (
           <>
+            {submissionRound ? (
+              <HostSubmissionModal
+                round={submissionRound}
+                userId={lobby.user.id}
+                onClose={() => setSubmissionRound(null)}
+                onSubmitted={() => {
+                  setSubmissionRound(null);
+                  setRevision((value) => value + 1);
+                }}
+              />
+            ) : null}
             <header>
               <h1 className="font-bold text-3xl">{lobby.game.name}</h1>
               <p className="mt-2 whitespace-pre-wrap text-gray-600">{lobby.game.description}</p>
@@ -287,8 +296,27 @@ export default function GameLobbyPage() {
                       </h3>
                       <p className="text-gray-600 text-sm">
                         Host: {round.hostedBy ? name(round.hostedBy) : "Unassigned"} ·{" "}
-                        {round.winningGuess ? "Finalized" : "In progress"}
+                        {round.phase === "awaiting_host"
+                          ? "Waiting for host submission"
+                          : round.phase === "guessing"
+                            ? "Guessing open"
+                            : round.phase === "judging"
+                              ? "Waiting for host to judge"
+                              : "Finalized"}
                       </p>
+                      {lobby.game.status === "active" &&
+                      round.phase === "awaiting_host" &&
+                      round.hostedBy === lobby.user.id &&
+                      lobby.game.participants.includes(lobby.user.id) ? (
+                        <button
+                          type="button"
+                          className={`${buttonClass} mt-3`}
+                          disabled={busy}
+                          onClick={() => setSubmissionRound(round)}
+                        >
+                          Submit tier list
+                        </button>
+                      ) : null}
                     </li>
                   ))}
                 </ol>
