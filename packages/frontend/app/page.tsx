@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { api } from "@/api/api";
 import { SignInForm } from "@/components/SignInForm";
+import { Text } from "@/components/Text";
 
 export default function Home() {
   const [user, setUser] = useState<MeResponse | null>(null);
@@ -39,25 +40,33 @@ export default function Home() {
   }
 
   return (
-    <main className="flex min-h-screen flex-col items-center justify-center gap-4 bg-white text-gray-900">
-      <h1 className="font-bold text-4xl tracking-tight">Tier List League</h1>
+    <main className="flex min-h-screen flex-col items-center justify-center gap-4 bg-surface text-text-primary">
+      <Text as="h1" type="inherit" className="font-bold text-4xl tracking-tight">
+        Tier List League
+      </Text>
       {!ready ? (
-        <p className="text-gray-600 text-lg">Loading…</p>
+        <Text as="p" type="secondary" className="text-lg">
+          Loading…
+        </Text>
       ) : user ? (
         <>
-          <p className="text-gray-600 text-lg">Welcome, {user.name}.</p>
+          <Text as="p" type="secondary" className="text-lg">
+            Welcome, {user.name}.
+          </Text>
           <div className="flex items-center gap-3">
-            <Link href="/game" className="rounded-lg bg-[#5865F2] px-4 py-2 font-medium text-white">
-              Go to my games
+            <Link href="/game" className="rounded-lg bg-brand px-4 py-2 font-medium text-surface">
+              <Text type="inherit">Go to my games</Text>
             </Link>
-            <button
-              type="button"
+            <Text
+              as="button"
+              type="primary"
+              htmlType="button"
               onClick={() => void handleLogout()}
               disabled={loggingOut}
-              className="rounded-lg border border-gray-300 px-4 py-2 font-medium text-gray-900 transition-opacity disabled:opacity-50"
+              className="rounded-lg border border-border-strong px-4 py-2 font-medium transition-opacity disabled:opacity-50"
             >
               Log out
-            </button>
+            </Text>
           </div>
         </>
       ) : (

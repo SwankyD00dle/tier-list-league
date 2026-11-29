@@ -1,6 +1,7 @@
 "use client";
 
 import { useId, useRef } from "react";
+import { Text } from "@/components/Text";
 import { TextInput } from "@/components/TextInput";
 
 import { Icon } from "./Icon";
@@ -37,8 +38,10 @@ export function ItemInputs({
               }
               className="flex-1"
             />
-            <button
-              type="button"
+            <Text
+              as="button"
+              type={isLast ? "secondary" : "danger"}
+              htmlType="button"
               aria-label={isLast ? `Add ${label} item` : `Remove ${label} item ${index + 1}`}
               title={isLast ? "Add item" : "Remove item"}
               onClick={() =>
@@ -48,10 +51,10 @@ export function ItemInputs({
                     : items.filter((entry) => entry.id !== item.id),
                 )
               }
-              className={`flex h-10 w-9 shrink-0 items-center justify-center rounded-lg focus-visible:outline-2 ${isLast ? "text-gray-600 hover:bg-gray-100 focus-visible:outline-[#5865F2]" : "text-red-600 hover:bg-red-100 hover:text-red-700 focus-visible:outline-red-600"}`}
+              className={`flex h-10 w-9 shrink-0 items-center justify-center rounded-lg focus-visible:outline-2 ${isLast ? "hover:bg-surface-muted focus-visible:outline-brand" : "hover:bg-danger-hover hover:text-danger-strong focus-visible:outline-danger"}`}
             >
               <Icon name={isLast ? "plus" : "minus"} />
-            </button>
+            </Text>
           </div>
         );
       })}

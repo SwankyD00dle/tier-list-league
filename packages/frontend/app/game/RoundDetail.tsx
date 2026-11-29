@@ -14,6 +14,7 @@ import { usePolling } from "@/api/usePolling";
 import { Button } from "@/components/Button";
 import { Icon } from "@/components/Icon";
 import { Modal } from "@/components/Modal";
+import { Text } from "@/components/Text";
 import { TextInput } from "@/components/TextInput";
 import { Avatar } from "./Avatar";
 import { HostSubmissionModal } from "./HostSubmissionModal";
@@ -75,30 +76,38 @@ export function RoundDetail(props: Props) {
   return (
     <Modal onClose={props.onClose}>
       <Modal.Header>
-        <span className="flex flex-wrap items-center gap-x-3 gap-y-1">
-          <span>Round {data?.round.roundNumber ?? "details"}</span>
+        <Text as="span" type="inherit" className="flex flex-wrap items-center gap-x-3 gap-y-1">
+          <Text as="span" type="inherit">
+            Round {data?.round.roundNumber ?? "details"}
+          </Text>
           {data ? (
-            <span className="flex min-w-0 items-center gap-2 font-normal text-gray-600">
-              <span aria-hidden="true" className="mr-1">
+            <Text
+              as="span"
+              type="secondary"
+              className="flex min-w-0 items-center gap-2 font-normal"
+            >
+              <Text as="span" type="inherit" aria-hidden="true" className="mr-1">
                 ·
-              </span>
+              </Text>
               Host:
               {data.round.hostedBy ? (
-                <span className="flex min-w-0 items-center gap-2">
+                <Text as="span" type="inherit" className="flex min-w-0 items-center gap-2">
                   <Avatar
                     showInitial
                     name={props.name(data.round.hostedBy)}
                     url={props.users.find((user) => user.id === data.round.hostedBy)?.avatarUrl}
                     size="sm"
                   />
-                  <span className="min-w-0 break-words">{props.name(data.round.hostedBy)}</span>
-                </span>
+                  <Text as="span" type="inherit" className="min-w-0 break-words">
+                    {props.name(data.round.hostedBy)}
+                  </Text>
+                </Text>
               ) : (
                 "Unassigned"
               )}
-            </span>
+            </Text>
           ) : null}
-        </span>
+        </Text>
       </Modal.Header>
       <Modal.Content
         flushTop
@@ -107,7 +116,11 @@ export function RoundDetail(props: Props) {
         }
       >
         {error ? <RequestError error={error} retry={reload} /> : null}
-        {!data && !error ? <p role="status">Loading round…</p> : null}
+        {!data && !error ? (
+          <Text as="p" type="inherit" role="status">
+            Loading round…
+          </Text>
+        ) : null}
         {data ? (
           <RoundContent
             key={`${props.userId}:${data.round.id}:${data.round.hostedBy}:${data.round.tierList ?? "none"}`}
@@ -179,14 +192,16 @@ function RoundContent({
   return (
     <div className="flex flex-col gap-4">
       {host || canGuess || ownGuess ? (
-        <div className="sticky top-0 z-10 bg-white">
+        <div className="sticky top-0 z-10 bg-surface">
           {host ? (
             <div
               className="grid items-center"
               style={{ gridTemplateColumns: `${(1 - topicCollapse) * 6}rem minmax(0, 1fr)` }}
             >
               <div className="min-w-0 overflow-hidden">
-                <label
+                <Text
+                  as="label"
+                  type="inherit"
                   htmlFor={topicId}
                   className="block whitespace-nowrap motion-reduce:transform-none"
                   style={{
@@ -195,7 +210,7 @@ function RoundContent({
                   }}
                 >
                   Your topic:
-                </label>
+                </Text>
               </div>
               <div className="relative min-w-0 flex-1">
                 <TextInput
@@ -205,18 +220,20 @@ function RoundContent({
                   placeholder="Topic to be chosen"
                   autoComplete="off"
                   readOnly
-                  className="w-full pr-12 text-base leading-6 focus:outline-2 focus:-outline-offset-2 focus:outline-[#5865F2]"
+                  className="w-full pr-12 text-base leading-body focus:outline-2 focus:-outline-offset-2 focus:outline-brand"
                 />
-                <button
-                  type="button"
+                <Text
+                  as="button"
+                  type="secondary"
+                  htmlType="button"
                   aria-label={topicRevealed ? "Hide topic" : "Reveal topic"}
                   aria-controls={topicId}
                   aria-pressed={topicRevealed}
                   onClick={() => setTopicRevealed((revealed) => !revealed)}
-                  className="absolute inset-y-1 right-1 flex w-9 items-center justify-center rounded-md text-gray-600 hover:bg-gray-100 focus-visible:outline-2 focus-visible:outline-[#5865F2]"
+                  className="absolute inset-y-1 right-1 flex w-9 items-center justify-center rounded-md hover:bg-surface-muted focus-visible:outline-2 focus-visible:outline-brand"
                 >
                   <Icon name={topicRevealed ? "eyeOff" : "eye"} />
-                </button>
+                </Text>
               </div>
             </div>
           ) : null}
@@ -238,10 +255,16 @@ function RoundContent({
               }}
             >
               <div className="flex flex-wrap items-center gap-2">
-                <label className="flex min-w-0 flex-[1_1_14rem] items-center gap-3">
-                  <span className="shrink-0">Your guess:</span>
+                <Text
+                  as="label"
+                  type="inherit"
+                  className="flex min-w-0 flex-[1_1_14rem] items-center gap-3"
+                >
+                  <Text as="span" type="inherit" className="shrink-0">
+                    Your guess:
+                  </Text>
                   <TextInput
-                    className="w-full focus:outline-2 focus:-outline-offset-2 focus:outline-[#5865F2]"
+                    className="w-full focus:outline-2 focus:-outline-offset-2 focus:outline-brand"
                     maxLength={2000}
                     required={canGuess}
                     readOnly={!canGuess}
@@ -252,7 +275,7 @@ function RoundContent({
                       setConfirmed(false);
                     }}
                   />
-                </label>
+                </Text>
                 {canGuess ? (
                   <Button
                     type="submit"
@@ -264,25 +287,27 @@ function RoundContent({
                 ) : null}
               </div>
               {ownGuess || confirmed ? (
-                <p role="status" className="text-green-800 text-sm">
+                <Text as="p" type="success" role="status" className="text-sm">
                   Guess submitted.
-                </p>
+                </Text>
               ) : null}
             </form>
           ) : null}
         </div>
       ) : null}
       {round.phase === "awaiting_host" ? (
-        <p className="text-gray-600">
+        <Text as="p" type="secondary">
           Waiting for {round.hostedBy ? name(round.hostedBy) : "the admin to assign a host"}. Empty
           expired rounds reuse this round with a different host and a fresh tier list.{" "}
           {expired(round) ? "The admin must update the expired deadline before submission." : ""}
-        </p>
+        </Text>
       ) : null}
       {canonical ? (
         <TierListDisplay entries={canonical.entries} />
       ) : (
-        <p className="text-gray-500">No host tier list submitted yet.</p>
+        <Text as="p" type="muted">
+          No host tier list submitted yet.
+        </Text>
       )}
       {error ? (
         <RequestError
@@ -297,14 +322,20 @@ function RoundContent({
       !host &&
       !ownGuess &&
       !round.pendingGuessers.includes(userId) ? (
-        <p>You joined after guessing opened. You can guess next round.</p>
+        <Text as="p" type="inherit">
+          You joined after guessing opened. You can guess next round.
+        </Text>
       ) : null}
       {round.phase === "judging" && !host ? (
-        <p>
+        <Text as="p" type="inherit">
           Waiting for {round.hostedBy ? name(round.hostedBy) : "the host"} to choose the awards.
-        </p>
+        </Text>
       ) : null}
-      {awarded && round.phase !== "finalized" ? <p role="status">Awards recorded.</p> : null}
+      {awarded && round.phase !== "finalized" ? (
+        <Text as="p" type="inherit" role="status">
+          Awards recorded.
+        </Text>
+      ) : null}
       {canJudge ? (
         <form
           className="flex flex-col gap-4"
@@ -334,18 +365,24 @@ function RoundContent({
             );
           }}
         >
-          <h4 className="font-semibold text-lg">Choose awards</h4>
-          <p className="text-gray-600 text-sm">
+          <Text as="h4" type="inherit" className="font-semibold text-lg">
+            Choose awards
+          </Text>
+          <Text as="p" type="secondary" className="text-sm">
             Choose one winner. Up to {cap} honorable mentions. Awards are final; the server
             calculates points.
-          </p>
+          </Text>
           <fieldset disabled={busy} className="flex flex-col gap-3">
-            <legend className="sr-only">Winning guess</legend>
+            <Text as="legend" type="inherit" className="sr-only">
+              Winning guess
+            </Text>
             {guesses.map((guess) => (
-              <div key={guess.id} className="rounded-xl border border-gray-200 p-3">
-                <label className="flex items-start gap-3">
-                  <input
-                    type="radio"
+              <div key={guess.id} className="rounded-xl border border-border p-3">
+                <Text as="label" type="inherit" className="flex items-start gap-3">
+                  <Text
+                    as="input"
+                    type="inherit"
+                    htmlType="radio"
                     name="winner"
                     value={guess.id}
                     required
@@ -353,16 +390,24 @@ function RoundContent({
                     onChange={() => setWinner(guess.id)}
                     className="mt-1"
                   />
-                  <span className="min-w-0 whitespace-pre-wrap break-words">
-                    <strong>{guess.createdBy ? name(guess.createdBy) : "Former player"}</strong>:{" "}
-                    {guess.data}
-                  </span>
-                </label>
+                  <Text
+                    as="span"
+                    type="inherit"
+                    className="min-w-0 whitespace-pre-wrap break-words"
+                  >
+                    <Text as="strong" type="inherit" className="font-bold">
+                      {guess.createdBy ? name(guess.createdBy) : "Former player"}
+                    </Text>
+                    : {guess.data}
+                  </Text>
+                </Text>
                 {cap > 0 || guess.id in mentions ? (
                   <div className="mt-3">
-                    <label className="flex items-center gap-2">
-                      <input
-                        type="checkbox"
+                    <Text as="label" type="inherit" className="flex items-center gap-2">
+                      <Text
+                        as="input"
+                        type="inherit"
+                        htmlType="checkbox"
                         checked={guess.id in mentions}
                         disabled={!(guess.id in mentions) && selectedMentions.length >= cap}
                         onChange={(event) =>
@@ -375,9 +420,9 @@ function RoundContent({
                         }
                       />
                       Honorable mention
-                    </label>
+                    </Text>
                     {guess.id in mentions ? (
-                      <label className="mt-2 flex flex-col gap-1">
+                      <Text as="label" type="inherit" className="mt-2 flex flex-col gap-1">
                         Mention title for{" "}
                         {guess.createdBy ? name(guess.createdBy) : "Former player"}
                         <TextInput
@@ -391,7 +436,7 @@ function RoundContent({
                             }))
                           }
                         />
-                      </label>
+                      </Text>
                     ) : null}
                   </div>
                 ) : null}
@@ -412,13 +457,15 @@ function RoundContent({
         </form>
       ) : null}
       {active && !host && (round.phase === "guessing" || round.phase === "judging") ? (
-        <button
-          type="button"
+        <Text
+          as="button"
+          type="brand"
+          htmlType="button"
           onClick={() => setEditingList(true)}
-          className="self-start text-[#5865F2] underline"
+          className="self-start underline"
         >
           {ownList ? "Edit your tier list" : "Add your own tier list"}
-        </button>
+        </Text>
       ) : null}
       {editingList &&
       memberCanPlay &&
@@ -442,9 +489,9 @@ function RoundContent({
         .filter((list) => list.id !== round.tierList)
         .map((list) => (
           <details key={list.id}>
-            <summary className="cursor-pointer text-[#5865F2]">
+            <Text as="summary" type="brand" className="cursor-pointer">
               {list.createdBy ? name(list.createdBy) : "Former player"}’s tier list
-            </summary>
+            </Text>
             <TierListDisplay entries={list.entries} />
           </details>
         ))}

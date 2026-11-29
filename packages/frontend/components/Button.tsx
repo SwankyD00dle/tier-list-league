@@ -1,10 +1,13 @@
 import type { ComponentProps } from "react";
+import { Text } from "@/components/Text";
 
 export function Button({ type = "button", className = "", ...props }: ComponentProps<"button">) {
   return (
-    <button
-      type={type}
-      className={`rounded-lg bg-[#5865F2] px-4 py-2 font-medium text-white disabled:opacity-50 ${className}`}
+    <Text
+      as="button"
+      type="inverse"
+      htmlType={type}
+      className={`rounded-lg bg-brand px-4 py-2 font-medium disabled:opacity-50 ${className}`}
       {...props}
     />
   );
