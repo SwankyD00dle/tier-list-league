@@ -1,0 +1,123 @@
+name: Build deployment images
+
+on:
+  workflow_call:
+    inputs:
+      publish:
+        description: Publish tested images to GHCR using the sandbox environment
+        type: boolean
+        default: false
+      public_url:
+        description: Public URL for validation builds; publishing uses sandbox APP_PUBLIC_URL
+        type: string
+        default: https://example.test/ingress/image-test
+    outputs:
+      backend:
+        value: ${{ jobs.images.outputs.backend }}
+      migrate:
+        value: ${{ jobs.images.outputs.migrate }}
+      frontend:
+        value: ${{ jobs.images.outputs.frontend }}
+      base_path:
+        value: ${{ jobs.images.outputs.base_path }}
+
+jobs:
+  images:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    # Branch validation has no environment or deployment credentials.
+    environment: ${{ inputs.publish && 'sandbox' || '' }}
+    outputs:
+      backend: ${{ steps.publish.outputs.backend }}
+      migrate: ${{ steps.publish.outputs.migrate }}
+      frontend: ${{ steps.publish.outputs.frontend }}
+      base_path: ${{ steps.publish.outputs.base_path }}
+    env:
+      BACKEND_IMAGE: tier-list-league-backend:test
+      MIGRATE_IMAGE: tier-list-league-migrate:test
+      FRONTEND_IMAGE: tier-list-league-frontend:test
+      JWT_SECRET: ci-only-image-smoke-test-secret-not-for-production
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version-file: .nvmrc
+          package-manager-cache: false
+      - name: Configure public URL
+        run: printf 'APP_PUBLIC_URL=%s\n' "$PUBLIC_URL" >>"$GITHUB_ENV"
+        env:
+          PUBLIC_URL: ${{ inputs.publish && (vars.APP_PUBLIC_URL || 'http://localhost:3000') || inputs.public_url }}
+      - name: Build runtime images
+        shell: bash
+        run: |
+          set -euo pipefail
+          source_url="https://github.com/$GITHUB_REPOSITORY"
+          for target in runtime migrate; do
+            image=$BACKEND_IMAGE
+            if [[ "$target" == migrate ]]; then image=$MIGRATE_IMAGE; fi
+            docker build --label "org.opencontainers.image.source=$source_url" \
+              --target "$target" -f packages/backend/Dockerfile -t "$image" .
+          done
+          docker build --label "org.opencontainers.image.source=$source_url" \
+            --build-arg "APP_PUBLIC_URL=$APP_PUBLIC_URL" \
+            --build-arg BACKEND_URL=http://backend:3001 \
+            -f packages/frontend/Dockerfile -t "$FRONTEND_IMAGE" .
+      - name: Smoke-test runtime images
+        shell: bash
+        run: |
+          set -euo pipefail
+          compose=(docker compose -p tier-list-image-test -f packages/backend/docker-compose.yml -f packages/backend/docker-compose.images.yml)
+          "${compose[@]}" up -d --wait db
+          "${compose[@]}" run --rm --no-deps --pull never migrate
+          "${compose[@]}" up -d --no-deps --no-build --pull never --wait backend frontend
+          node --input-type=module <<'JS'
+          import assert from 'node:assert/strict';
+          const prefix = new URL(process.env.APP_PUBLIC_URL).pathname.replace(/\/$/, '');
+          const origin = 'http://127.0.0.1:3000';
+          let response;
+          for (let attempt = 0; attempt < 60; attempt++) {
+            try {
+              response = await fetch(`${origin}${prefix}/api/health`, { signal: AbortSignal.timeout(2000) });
+              if (response.ok) break;
+            } catch {}
+            await new Promise(resolve => setTimeout(resolve, 1000));
+          }
+          assert(response?.ok, 'API proxy did not become healthy');
+          for (const page of ['/', '/game', '/game/00000000-0000-4000-8000-000000000001']) {
+            const result = await fetch(`${origin}${prefix}${page}`);
+            assert(result.ok, `Page failed: ${page}`);
+            const html = await result.text();
+            const assets = [...html.matchAll(/(?:src|href)="([^" ]*\/_next\/static\/[^" ]+)"/g)].map(match => match[1]);
+            assert(assets.some(asset => asset.endsWith('.js')), 'Missing JS');
+            assert(assets.some(asset => asset.endsWith('.css')), 'Missing CSS');
+            for (const asset of new Set(assets)) assert((await fetch(`${origin}${asset}`)).ok, `Missing asset: ${asset}`);
+          }
+          console.log('Runtime images passed migrations, pages, assets and API health checks.');
+          JS
+      - name: Publish tested images
+        id: publish
+        if: inputs.publish
+        shell: bash
+        run: |
+          set -euo pipefail
+          printf '%s' "$REGISTRY_TOKEN" | docker login ghcr.io --username "$REGISTRY_USER" --password-stdin
+          trap 'docker logout ghcr.io >/dev/null' EXIT
+          repository="ghcr.io/${GITHUB_REPOSITORY,,}"
+          for service in backend migrate frontend; do
+            image="$repository-$service:$GITHUB_SHA"
+            docker tag "tier-list-league-$service:test" "$image"
+            docker push "$image"
+            digest=$(docker image inspect --format '{{index .RepoDigests 0}}' "$image")
+            echo "$service=$digest" >>"$GITHUB_OUTPUT"
+          done
+          node --input-type=module -e 'console.log("base_path=" + new URL(process.env.APP_PUBLIC_URL).pathname.replace(/\/$/, ""))' >>"$GITHUB_OUTPUT"
+        env:
+          REGISTRY_TOKEN: ${{ github.token }}
+          REGISTRY_USER: ${{ github.actor }}
+      - name: Remove test containers and database
+        if: always()
+        run: >-
+          docker compose -p tier-list-image-test
+          -f packages/backend/docker-compose.yml
+          -f packages/backend/docker-compose.images.yml
+          down --volumes --remove-orphans

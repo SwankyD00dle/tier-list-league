@@ -31,15 +31,4 @@ jobs:
 
   images:
     name: Build and test deployment images
-    runs-on: ubuntu-24.04
-    timeout-minutes: 20
-    steps:
-      - uses: actions/checkout@v6
-      - uses: actions/setup-node@v6
-        with:
-          node-version-file: .nvmrc
-          package-manager-cache: false
-      - run: bash scripts/build-images.sh
-        env:
-          # Also exercise non-root public paths in the packaged runtime.
-          APP_PUBLIC_URL: https://example.test/ingress/image-test
+    uses: ./.github/workflows/images.yml

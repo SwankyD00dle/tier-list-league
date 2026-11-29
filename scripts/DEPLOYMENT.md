@@ -2,7 +2,9 @@
 
 On a push to `main`, [Deploy sandbox](../.github/workflows/deploy.yml) validates the
 code, builds and smoke-tests all three runtime images on a GitHub runner, and
-publishes them to GHCR. It passes immutable image digests and the exact commit SHA
+publishes them to GHCR. Both branch CI and deployment call the reusable
+[image workflow](../.github/workflows/images.yml), which owns the build, smoke-test,
+publication, and test cleanup steps. It passes immutable image digests and the exact commit SHA
 to `sandbox-deploy.sh` through the platform exec API. The sandbox never builds images.
 
 The remote script holds the existing deployment lock and:
@@ -143,12 +145,11 @@ resize the disk, recreate the sandbox, or move PostgreSQL data.
 ```bash
 node --test scripts/deploy-sandbox.test.mjs
 npm run test:production --workspace @tier-list-league/frontend
-bash scripts/build-images.sh # Requires Docker/Compose and Node 24; uses port 3000
 ```
 
 Deployment tests exercise insufficient space before/after pull, pull failure,
 base-path mismatch, migration failure, legacy recovery, and platform API errors.
 The production test runs isolated standalone copies at root and prefixed paths.
-CI tests actual Docker runtime images with a disposable PostgreSQL volume,
+The reusable image workflow tests actual Docker runtime images with a disposable PostgreSQL volume,
 migrations, pages, JS/CSS assets, and the API proxy. CI also runs lint, typechecks,
 unit tests, and PostgreSQL integration tests.

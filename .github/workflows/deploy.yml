@@ -32,47 +32,12 @@ jobs:
   images:
     if: github.ref == 'refs/heads/main'
     needs: validate
-    runs-on: ubuntu-24.04
-    timeout-minutes: 20
-    environment: sandbox
+    uses: ./.github/workflows/images.yml
     permissions:
       contents: read
       packages: write
-    outputs:
-      backend: ${{ steps.publish.outputs.backend }}
-      migrate: ${{ steps.publish.outputs.migrate }}
-      frontend: ${{ steps.publish.outputs.frontend }}
-      base_path: ${{ steps.publish.outputs.base_path }}
-    steps:
-      - uses: actions/checkout@v6
-      - uses: actions/setup-node@v6
-        with:
-          node-version-file: .nvmrc
-          package-manager-cache: false
-      - name: Build and smoke-test runtime images
-        run: bash scripts/build-images.sh
-        env:
-          APP_PUBLIC_URL: ${{ vars.APP_PUBLIC_URL || 'http://localhost:3000' }}
-      - name: Publish tested images
-        id: publish
-        shell: bash
-        run: |
-          set -euo pipefail
-          printf '%s' "$REGISTRY_TOKEN" | docker login ghcr.io --username "$REGISTRY_USER" --password-stdin
-          trap 'docker logout ghcr.io >/dev/null' EXIT
-          repository="ghcr.io/${GITHUB_REPOSITORY,,}"
-          for service in backend migrate frontend; do
-            image="$repository-$service:$GITHUB_SHA"
-            docker tag "tier-list-league-$service:test" "$image"
-            docker push "$image"
-            digest=$(docker image inspect --format '{{index .RepoDigests 0}}' "$image")
-            echo "$service=$digest" >>"$GITHUB_OUTPUT"
-          done
-          node --input-type=module -e 'console.log("base_path=" + new URL(process.env.APP_PUBLIC_URL).pathname.replace(/\/$/, ""))' >>"$GITHUB_OUTPUT"
-        env:
-          REGISTRY_TOKEN: ${{ github.token }}
-          REGISTRY_USER: ${{ github.actor }}
-          APP_PUBLIC_URL: ${{ vars.APP_PUBLIC_URL || 'http://localhost:3000' }}
+    with:
+      publish: true
 
   deploy:
     if: github.ref == 'refs/heads/main'
