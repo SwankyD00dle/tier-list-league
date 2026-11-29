@@ -1,6 +1,8 @@
 "use client";
 
 import { useId, useRef } from "react";
+import { TextInput } from "@/components/TextInput";
+
 import { Icon } from "./Icon";
 
 export type TextItem = { id: string; value: string };
@@ -22,7 +24,7 @@ export function ItemInputs({
         const isLast = index === items.length - 1;
         return (
           <div key={item.id} className="flex items-center gap-3">
-            <input
+            <TextInput
               type="text"
               aria-label={index === 0 ? label : `${label} item ${index + 1}`}
               value={item.value}
@@ -33,7 +35,7 @@ export function ItemInputs({
                   ),
                 )
               }
-              className="min-w-0 flex-1 rounded-lg border border-gray-300 px-3 py-2"
+              className="flex-1"
             />
             <button
               type="button"

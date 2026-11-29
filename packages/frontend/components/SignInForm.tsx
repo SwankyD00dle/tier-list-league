@@ -3,6 +3,8 @@
 import type { MeResponse } from "@tier-list-league/api-schema";
 import { type FormEvent, useEffect, useId, useState } from "react";
 import { api, apiUrl, routes } from "@/api/api";
+import { Button } from "@/components/Button";
+import { TextInput } from "@/components/TextInput";
 
 type SignInFormProps = { onSignedIn: (user: MeResponse) => void };
 
@@ -55,31 +57,29 @@ export function SignInForm({ onSignedIn }: SignInFormProps) {
           {registering ? (
             <label className="flex flex-col gap-1">
               Display name
-              <input
+              <TextInput
                 value={name}
                 onChange={(event) => setName(event.target.value)}
                 autoComplete="nickname"
                 required
                 maxLength={100}
-                className="rounded-lg border border-gray-300 px-3 py-2"
               />
             </label>
           ) : null}
           <label className="flex flex-col gap-1">
             Email
-            <input
+            <TextInput
               type="email"
               value={email}
               onChange={(event) => setEmail(event.target.value)}
               autoComplete="username"
               required
               maxLength={254}
-              className="rounded-lg border border-gray-300 px-3 py-2"
             />
           </label>
           <label className="flex flex-col gap-1">
             Password
-            <input
+            <TextInput
               type="password"
               value={password}
               onChange={(event) => setPassword(event.target.value)}
@@ -88,7 +88,6 @@ export function SignInForm({ onSignedIn }: SignInFormProps) {
               minLength={registering ? 15 : 1}
               maxLength={128}
               aria-describedby={registering ? `${id}-password-help` : undefined}
-              className="rounded-lg border border-gray-300 px-3 py-2"
             />
           </label>
           {registering ? (
@@ -102,13 +101,12 @@ export function SignInForm({ onSignedIn }: SignInFormProps) {
             {error}
           </p>
         ) : null}
-        <button
+        <Button
           type="submit"
           disabled={busy || !email.trim() || !password || (registering && !name.trim())}
-          className="rounded-lg bg-[#5865F2] px-4 py-2 font-medium text-white disabled:opacity-50"
         >
           {busy ? "Please wait…" : registering ? "Create account" : "Sign in"}
-        </button>
+        </Button>
       </form>
       <button
         type="button"

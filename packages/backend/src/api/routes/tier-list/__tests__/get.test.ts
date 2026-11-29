@@ -1,3 +1,4 @@
+import { isGetTierListResponse } from "@tier-list-league/api-schema";
 import { PgDialect } from "drizzle-orm/pg-core";
 import { describe, expect, it } from "vitest";
 import { REQUEST_SCHEMA_FAILURE_CODE } from "../../../route-helper";
@@ -33,7 +34,7 @@ describe("getTierList", () => {
           {
             id: tierListId,
             createdBy: null,
-            data: emptyTiers,
+            data: { ...emptyTiers, SS: ["Pizza", "日本語"], F: ["Not a UUID"] },
             createdAt,
             updatedAt,
           },
@@ -47,12 +48,13 @@ describe("getTierList", () => {
     await route.handler(await authenticatedRequest({ params: { id: tierListId } }), res);
 
     expect(state.statusCode).toBe(200);
+    expect(isGetTierListResponse(state.body)).toBe(true);
     expect(state.body).toEqual({
       ok: true,
       tierList: {
         id: tierListId,
         createdBy: null,
-        data: emptyTiers,
+        data: { ...emptyTiers, SS: ["Pizza", "日本語"], F: ["Not a UUID"] },
         createdAt: "2026-01-01T00:00:00.000Z",
         updatedAt: "2026-01-02T00:00:00.000Z",
       },

@@ -14,6 +14,7 @@ vi.mock("../api/api", () => ({
     me: vi.fn(),
     authMethods: vi.fn(),
     getGame: vi.fn(),
+    getGameScores: vi.fn(),
     listUsers: vi.fn(),
     getUser: vi.fn(),
     getRound: vi.fn(),
@@ -81,6 +82,11 @@ const round = {
 
 beforeEach(() => {
   vi.resetAllMocks();
+  vi.mocked(api.getGameScores).mockResolvedValue({
+    ok: true,
+    status: 200,
+    data: { ok: true, scores: {} },
+  });
   vi.mocked(api.authMethods).mockResolvedValue({
     ok: true,
     status: 200,
@@ -457,4 +463,64 @@ describe("host submission access", () => {
     expect(screen.queryByRole("dialog")).toBeNull();
     expect(screen.queryByRole("button", { name: "Submit tier list" })).toBeNull();
   });
+});
+
+it("shows joint winners and zero-score players in finished games without admin mutations", async () => {
+  vi.mocked(api.getGame).mockResolvedValue({
+    ok: true,
+    status: 200,
+    data: {
+      ok: true,
+      game: {
+        ...game,
+        status: "finished",
+        participants: [admin.id, player.id],
+        winnerIds: [admin.id, player.id],
+        finishedAt: admin.createdAt,
+      },
+    },
+  });
+  await renderLobby();
+  expect(screen.getByRole("heading", { name: "Joint winners: Alex, Sam" })).toBeTruthy();
+  expect(screen.getAllByText("0 points")).toHaveLength(2);
+  expect(screen.queryByRole("button", { name: "Add member" })).toBeNull();
+  expect(screen.queryByRole("button", { name: "Edit game settings" })).toBeNull();
+  expect(screen.queryByRole("button", { name: "Start first round" })).toBeNull();
+});
+it("creates points-target games with a configurable guessing window", async () => {
+  vi.mocked(api.createGame).mockResolvedValue({ ok: true, status: 201, data: { ok: true, game } });
+  render(createElement(CreateGameModal, { onClose: vi.fn(), onCreated: vi.fn() }));
+  fireEvent.change(screen.getByLabelText("Title"), { target: { value: "Points league" } });
+  fireEvent.change(screen.getByLabelText("Game mode"), { target: { value: "points" } });
+  fireEvent.change(screen.getByLabelText("Points target"), { target: { value: "9" } });
+  fireEvent.change(screen.getByLabelText("Guessing window (days)"), { target: { value: "3" } });
+  fireEvent.click(screen.getByRole("button", { name: "Create game" }));
+  await waitFor(() =>
+    expect(api.createGame).toHaveBeenCalledWith({
+      name: "Points league",
+      description: "",
+      roundCount: 3,
+      pointsTarget: 9,
+      timeoutDays: 3,
+    }),
+  );
+});
+
+it("preserves the open host draft through a failed background refresh", async () => {
+  vi.mocked(api.getGame).mockResolvedValue({
+    ok: true,
+    status: 200,
+    data: { ok: true, game: { ...game, status: "active", rounds: [round.id] } },
+  });
+  vi.mocked(api.getRound).mockResolvedValue({ ok: true, status: 200, data: { ok: true, round } });
+  await renderLobby();
+  fireEvent.click(screen.getByRole("button", { name: "Submit tier list" }));
+  fireEvent.change(screen.getByLabelText("SS tier"), { target: { value: "Keep this draft" } });
+  vi.mocked(api.getGame).mockResolvedValueOnce(failure(500));
+  fireEvent(window, new Event("focus"));
+  await screen.findByRole("alert");
+  expect(screen.getByLabelText("SS tier")).toHaveProperty("value", "Keep this draft");
+  fireEvent(window, new Event("focus"));
+  await waitFor(() => expect(screen.queryByRole("alert")).toBeNull());
+  expect(screen.getByLabelText("SS tier")).toHaveProperty("value", "Keep this draft");
 });

@@ -8,6 +8,7 @@ import type {
 import { useRouter } from "next/navigation";
 import { type ReactNode, useCallback, useEffect, useState } from "react";
 import { api } from "@/api/api";
+import { Button } from "@/components/Button";
 import { Icon } from "@/components/Icon";
 import { SignInForm } from "@/components/SignInForm";
 import { CreateGameModal } from "./CreateGameModal";
@@ -28,8 +29,10 @@ export default function GamesPage() {
   const load = useCallback(async () => {
     const me = await api.me();
     if (!me.ok) {
-      setUser(null);
-      setState("ready");
+      if (me.status === 401) {
+        setUser(null);
+        setState("ready");
+      } else setState("error");
       return;
     }
     setUser(me.data);
@@ -70,7 +73,7 @@ export default function GamesPage() {
     );
   }
 
-  if (!user) {
+  if (!user && state !== "error") {
     return (
       <main className="flex min-h-screen flex-col items-center justify-center gap-4 bg-gray-50 text-gray-900">
         <h1 className="font-bold text-3xl tracking-tight">Your games</h1>
@@ -103,20 +106,21 @@ export default function GamesPage() {
         <p className="mx-auto mt-1 max-w-sm text-gray-500 text-sm">
           Create your first game to start playing
         </p>
-        <button
-          type="button"
-          onClick={() => setCreating(true)}
-          className="mt-4 rounded-lg bg-[#5865F2] px-4 py-2 font-medium text-white"
-        >
+        <Button type="button" onClick={() => setCreating(true)} className="mt-4">
           Create game
-        </button>
+        </Button>
       </div>
     );
   } else {
     content = (
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {games.map((game) => (
-          <GameCard key={game.id} game={game} currentUserId={user.id} usersById={usersById} />
+          <GameCard
+            key={game.id}
+            game={game}
+            currentUserId={user?.id ?? ""}
+            usersById={usersById}
+          />
         ))}
       </div>
     );

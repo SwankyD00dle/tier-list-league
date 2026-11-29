@@ -2,17 +2,15 @@ import type { infer as ZodInfer } from "zod/mini";
 import * as z from "zod/mini";
 import { apiRequestSchema, apiSuccessResponseSchema } from "./api-schema";
 
-const tierIds = z.array(z.uuid());
-
 export const tierListEntrySchema = z.object({
-  SS: tierIds,
-  S: tierIds,
-  A: tierIds,
-  B: tierIds,
-  C: tierIds,
-  D: tierIds,
-  E: tierIds,
-  F: tierIds,
+  SS: z.array(z.string()),
+  S: z.array(z.string()),
+  A: z.array(z.string()),
+  B: z.array(z.string()),
+  C: z.array(z.string()),
+  D: z.array(z.string()),
+  E: z.array(z.string()),
+  F: z.array(z.string()),
 });
 
 export const tierListSchema = z.object({

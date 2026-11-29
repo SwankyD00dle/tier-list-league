@@ -99,7 +99,7 @@ export const api = {
   authMethods: () => get(routes.authMethods, isAuthMethodsResponse),
   register: (body: RegisterRequest["body"]) => send("POST", routes.register, body, isMeResponse),
   signIn: (body: SignInRequest["body"]) => send("POST", routes.signIn, body, isMeResponse),
-  refreshAuth: () => send("POST", routes.refreshAuth, undefined, isRefreshAuthResponse),
+  refreshAuth: () => refreshSession(),
   logout: () => send("POST", routes.logout, undefined, isLogoutResponse),
 
   listUsers: () => get(routes.users, isListUsersResponse),
@@ -161,16 +161,58 @@ function send<TData>(
   );
 }
 
+let refreshInFlight: Promise<ApiResult<{ ok: true }>> | undefined;
+let authGeneration = 0;
+function refreshSession() {
+  if (!refreshInFlight) {
+    const perform = () =>
+      request(routes.refreshAuth, { method: "POST" }, isRefreshAuthResponse, false);
+    // HttpOnly refresh cookies rotate once. Serialize across tabs as well as requests in this tab.
+    const operation =
+      typeof navigator !== "undefined" && navigator.locks
+        ? navigator.locks.request("tier-list-league-session-refresh", perform)
+        : perform();
+    refreshInFlight = Promise.resolve(operation)
+      .then((result) => {
+        if (result.ok) authGeneration++;
+        return result;
+      })
+      .finally(() => {
+        refreshInFlight = undefined;
+      });
+  }
+  return refreshInFlight;
+}
+const publicAuthPaths: string[] = [
+  routes.refreshAuth,
+  routes.signIn,
+  routes.register,
+  routes.logout,
+  routes.authMethods,
+];
+
 async function request<TData>(
   path: string,
   init: RequestInit,
   isResponse: TypeCheck<TData>,
+  retryAuth = true,
 ): Promise<ApiResult<TData>> {
+  const generation = authGeneration;
   try {
-    const response = await fetch(apiUrl(path), init);
+    const response = await fetch(apiUrl(path), {
+      ...init,
+      credentials: "include",
+      cache: "no-store",
+    });
+    if (response.status === 401 && retryAuth && !publicAuthPaths.includes(path)) {
+      const refreshed = generation !== authGeneration ? { ok: true } : await refreshSession();
+      if (refreshed.ok) return request(path, init, isResponse, false);
+      if ("status" in refreshed && refreshed.status !== 401 && refreshed.status !== 403)
+        return refreshed;
+    }
     const payload = await readJson(response);
 
-    if (isResponse(payload)) {
+    if (response.ok && isResponse(payload)) {
       return { ok: true, status: response.status, data: payload };
     }
     if (isApiErrorResponse(payload)) {
