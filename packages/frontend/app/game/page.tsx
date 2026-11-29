@@ -130,14 +130,7 @@ export default function GamesPage() {
     <main className="min-h-screen bg-gray-50 text-gray-900">
       <div className="mx-auto max-w-5xl px-4 py-10">
         <header className="mb-8 flex items-center justify-between gap-4">
-          <div>
-            <h1 className="font-bold text-3xl tracking-tight">Your games</h1>
-            <p className="mt-1 text-gray-600 text-sm">
-              {games.length === 0
-                ? "You are not in any games yet."
-                : `You are in ${games.length} ${games.length === 1 ? "game" : "games"}.`}
-            </p>
-          </div>
+          <h1 className="font-bold text-3xl tracking-tight">Your games</h1>
           <button
             type="button"
             onClick={() => setCreating(true)}
