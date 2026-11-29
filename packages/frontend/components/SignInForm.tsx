@@ -3,6 +3,7 @@
 import type { MeResponse } from "@tier-list-league/api-schema";
 import { type FormEvent, useEffect, useId, useState } from "react";
 import { api, apiUrl, routes } from "@/api/api";
+import { Button } from "@/components/Button";
 
 type SignInFormProps = { onSignedIn: (user: MeResponse) => void };
 
@@ -102,13 +103,12 @@ export function SignInForm({ onSignedIn }: SignInFormProps) {
             {error}
           </p>
         ) : null}
-        <button
+        <Button
           type="submit"
           disabled={busy || !email.trim() || !password || (registering && !name.trim())}
-          className="rounded-lg bg-[#5865F2] px-4 py-2 font-medium text-white disabled:opacity-50"
         >
           {busy ? "Please wait…" : registering ? "Create account" : "Sign in"}
-        </button>
+        </Button>
       </form>
       <button
         type="button"

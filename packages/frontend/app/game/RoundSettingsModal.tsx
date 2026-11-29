@@ -1,8 +1,9 @@
 "use client";
 import { useState } from "react";
 import { type ApiResult, api } from "@/api/api";
+import { Button } from "@/components/Button";
 import { Modal } from "@/components/Modal";
-import { buttonClass, type Game, inputClass, type Round } from "./game-ui";
+import { type Game, inputClass, type Round } from "./game-ui";
 
 function localDate(value: string | null) {
   if (!value) return "";
@@ -95,13 +96,9 @@ export function RoundSettingsModal({
         ) : null}
       </Modal.Content>
       <Modal.Footer>
-        <button
-          type="submit"
-          className={buttonClass}
-          disabled={disabled || busy || !game.participants.includes(host)}
-        >
+        <Button type="submit" disabled={disabled || busy || !game.participants.includes(host)}>
           {busy ? "Saving…" : "Save round settings"}
-        </button>
+        </Button>
       </Modal.Footer>
     </Modal>
   );

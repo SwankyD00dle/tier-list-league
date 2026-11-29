@@ -13,6 +13,7 @@ import { type FormEvent, useState } from "react";
 import { type ApiResult, api } from "@/api/api";
 import { usePolling } from "@/api/usePolling";
 import { Badge } from "@/components/Badge";
+import { Button } from "@/components/Button";
 import { Icon } from "@/components/Icon";
 import { SignInForm } from "@/components/SignInForm";
 import { CreateGameModal } from "../CreateGameModal";
@@ -31,7 +32,6 @@ type Lobby = {
   rounds: GetRoundResponse["round"][];
   scores: GameScores;
 };
-const buttonClass = "rounded-lg bg-[#5865F2] px-4 py-2 font-medium text-white disabled:opacity-50";
 const inputClass = "rounded-lg border border-gray-300 px-3 py-2";
 
 export default function GameLobbyPage() {
@@ -163,9 +163,9 @@ export default function GameLobbyPage() {
             {state.status === 401 ? (
               <SignInForm onSignedIn={() => refresh()} />
             ) : state.status !== 403 && state.status !== 404 ? (
-              <button type="button" className={`${buttonClass} mt-3`} onClick={() => refresh()}>
+              <Button type="button" className="mt-3" onClick={() => refresh()}>
                 Try again
-              </button>
+              </Button>
             ) : null}
           </div>
         ) : null}
@@ -437,14 +437,14 @@ export default function GameLobbyPage() {
                       round.phase === "awaiting_host" &&
                       round.hostedBy === lobby.user.id &&
                       lobby.game.participants.includes(lobby.user.id) ? (
-                        <button
+                        <Button
                           type="button"
-                          className={`${buttonClass} mt-3`}
+                          className="mt-3"
                           disabled={busy || !!loadError || expired(round)}
                           onClick={() => setSubmissionRound(round)}
                         >
                           Submit tier list
-                        </button>
+                        </Button>
                       ) : null}
                     </li>
                   ))}
@@ -469,15 +469,15 @@ export default function GameLobbyPage() {
                       ))}
                     </select>
                   </label>
-                  <button
+                  <Button
                     type="submit"
-                    className={`${buttonClass} self-start`}
+                    className="self-start"
                     disabled={
                       busy || !!loadError || !lobby.game.participants.includes(selectedHost)
                     }
                   >
                     Start first round
-                  </button>
+                  </Button>
                 </form>
               ) : null}
             </section>

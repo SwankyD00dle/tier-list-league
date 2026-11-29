@@ -8,17 +8,10 @@ import { useRef, useState } from "react";
 import { type ApiResult, api } from "@/api/api";
 import { usePolling } from "@/api/usePolling";
 import { Badge } from "@/components/Badge";
+import { Button } from "@/components/Button";
 import { Modal } from "@/components/Modal";
 import { RequiredMark } from "@/components/RequiredMark";
-import {
-  buttonClass,
-  expired,
-  type Game,
-  inputClass,
-  phaseLabel,
-  type Round,
-  type TierList,
-} from "./game-ui";
+import { expired, type Game, inputClass, phaseLabel, type Round, type TierList } from "./game-ui";
 import { HostSubmissionModal } from "./HostSubmissionModal";
 import { RequestError } from "./RequestError";
 import { TierListDisplay } from "./TierListDisplay";
@@ -226,13 +219,9 @@ function RoundContent({
           <p className="text-gray-500 text-sm">
             Write a text guess. You can replace it until guessing closes.
           </p>
-          <button
-            type="submit"
-            className={buttonClass}
-            disabled={busy || !(draft ?? ownGuess?.data ?? "").trim()}
-          >
+          <Button type="submit" disabled={busy || !(draft ?? ownGuess?.data ?? "").trim()}>
             {busy ? "Saving…" : ownGuess ? "Replace guess" : "Submit guess"}
-          </button>
+          </Button>
         </form>
       ) : null}
       {ownGuess || confirmed ? (
@@ -356,9 +345,8 @@ function RoundContent({
               </div>
             ))}
           </fieldset>
-          <button
+          <Button
             type="submit"
-            className={buttonClass}
             disabled={
               busy ||
               !guesses.some((g) => g.id === winner) ||
@@ -367,7 +355,7 @@ function RoundContent({
             }
           >
             {busy ? "Recording awards…" : "Finalize awards"}
-          </button>
+          </Button>
         </form>
       ) : null}
       {round.phase === "finalized" ? (

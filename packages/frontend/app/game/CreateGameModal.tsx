@@ -3,6 +3,7 @@
 import type { GetGameResponse } from "@tier-list-league/api-schema";
 import { type FormEvent, useState } from "react";
 import { api } from "@/api/api";
+import { Button } from "@/components/Button";
 import { Modal } from "@/components/Modal";
 import { NumberInput } from "@/components/NumberInput";
 import { RequiredMark } from "@/components/RequiredMark";
@@ -191,13 +192,9 @@ export function CreateGameModal({
         ) : null}
       </Modal.Content>
       <Modal.Footer>
-        <button
-          type="submit"
-          disabled={!canSubmit}
-          className="rounded-lg bg-[#5865F2] px-4 py-2 font-medium text-white transition-opacity disabled:opacity-50"
-        >
+        <Button type="submit" disabled={!canSubmit} className="transition-opacity">
           {submitting ? "Saving…" : game ? "Save game settings" : "Create game"}
-        </button>
+        </Button>
       </Modal.Footer>
     </Modal>
   );
