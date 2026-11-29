@@ -98,9 +98,9 @@ export default function GamesPage() {
   } else if (games.length === 0) {
     content = (
       <div className="rounded-2xl border border-gray-200 border-dashed bg-white p-10 text-center">
-        <h2 className="font-semibold text-gray-900 text-lg">No games yet</h2>
+        <h2 className="font-semibold text-gray-900 text-lg">No games?</h2>
         <p className="mx-auto mt-1 max-w-sm text-gray-500 text-sm">
-          Create your first game to start building tier lists with your friends.
+          Create your first game to start playing
         </p>
         <button
           type="button"
@@ -129,9 +129,22 @@ export default function GamesPage() {
           <button
             type="button"
             onClick={() => setCreating(true)}
-            className="shrink-0 rounded-lg bg-[#5865F2] px-4 py-2 font-medium text-white transition-opacity hover:opacity-90"
+            aria-label="Create game"
+            title="Create game"
+            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-gray-600 hover:bg-gray-100 focus-visible:outline-2 focus-visible:outline-[#5865F2]"
           >
-            Create game
+            <svg
+              aria-hidden="true"
+              width="20"
+              height="20"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+            >
+              <path d="M12 5v14M5 12h14" />
+            </svg>
           </button>
         </header>
 

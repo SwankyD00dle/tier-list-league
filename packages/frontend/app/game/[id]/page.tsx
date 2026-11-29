@@ -8,10 +8,13 @@ import type {
 } from "@tier-list-league/api-schema";
 import Link from "next/link";
 import { useParams } from "next/navigation";
-import { type FormEvent, useEffect, useState } from "react";
+import { type FormEvent, useEffect, useRef, useState } from "react";
 import { type ApiResult, api } from "@/api/api";
+import { Dropdown } from "@/components/Dropdown";
 import { SignInForm } from "@/components/SignInForm";
+import { AddPlayerDropdown } from "../AddPlayerDropdown";
 import { Avatar } from "../Avatar";
+import { GameStatus } from "../GameStatus";
 import { HostSubmissionModal } from "../HostSubmissionModal";
 
 type Lobby = {
@@ -34,7 +37,12 @@ export default function GameLobbyPage() {
   const [revision, setRevision] = useState(0);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [playerId, setPlayerId] = useState("");
+  const [addingMember, setAddingMember] = useState(false);
+  const addMemberButton = useRef<HTMLButtonElement>(null);
+  function showMembers() {
+    setAddingMember(false);
+    requestAnimationFrame(() => addMemberButton.current?.focus());
+  }
   const [hostId, setHostId] = useState("");
   const [submissionRound, setSubmissionRound] = useState<GetRoundResponse["round"] | null>(null);
   const [topic, setTopic] = useState("");
@@ -43,7 +51,9 @@ export default function GameLobbyPage() {
   // biome-ignore lint/correctness/useExhaustiveDependencies: revision is the reload trigger.
   useEffect(() => {
     let cancelled = false;
-    setState({ kind: "loading" });
+    setState((previous) =>
+      previous.kind === "ready" && previous.lobby.game.id === id ? previous : { kind: "loading" },
+    );
     async function load() {
       const me = await api.me();
       if (cancelled) return;
@@ -96,6 +106,13 @@ export default function GameLobbyPage() {
         setState({ kind: "error", status: usersResult.status, message: usersResult.message });
         return;
       }
+      setHostId((selected) =>
+        game.participants.includes(selected)
+          ? selected
+          : game.createdBy && game.participants.includes(game.createdBy)
+            ? game.createdBy
+            : "",
+      );
       setState({
         kind: "ready",
         lobby: {
@@ -146,9 +163,11 @@ export default function GameLobbyPage() {
   return (
     <main className="min-h-screen bg-gray-50 text-gray-900">
       <div className="mx-auto flex max-w-5xl flex-col gap-6 px-4 py-10">
-        <Link href="/game" className="text-[#5865F2] hover:underline">
-          ← Your games
-        </Link>
+        {!lobby ? (
+          <Link href="/game" className="text-[#5865F2] hover:underline">
+            ← Your games
+          </Link>
+        ) : null}
         {state.kind === "loading" ? <p role="status">Loading game…</p> : null}
         {state.kind === "error" ? (
           <div className="rounded-2xl border border-red-200 bg-red-50 p-6" role="alert">
@@ -188,95 +207,193 @@ export default function GameLobbyPage() {
               />
             ) : null}
             <header>
-              <h1 className="font-bold text-3xl">{lobby.game.name}</h1>
+              <div className="flex items-center justify-between gap-4">
+                <div className="flex min-w-0 items-center gap-2">
+                  <Link
+                    href="/game"
+                    aria-label="Back to your games"
+                    title="Back to your games"
+                    className="-ml-3 flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-gray-500 hover:bg-gray-100 hover:text-gray-900 focus-visible:outline-2 focus-visible:outline-[#5865F2]"
+                  >
+                    <svg
+                      aria-hidden="true"
+                      width="20"
+                      height="20"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="2"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                    >
+                      <path d="m12 5-7 7 7 7M5 12h14" />
+                    </svg>
+                  </Link>
+                  <h1 className="min-w-0 break-words font-bold text-3xl leading-none">
+                    {lobby.game.name}
+                  </h1>
+                  {isAdmin ? (
+                    <span className="shrink-0 rounded-full bg-gray-100 px-2.5 py-0.5 font-medium text-gray-600 text-xs">
+                      Admin
+                    </span>
+                  ) : null}
+                  <span className="shrink-0 rounded-full bg-gray-100 px-2.5 py-0.5 font-medium text-gray-600 text-xs">
+                    {lobby.game.roundCount} Rounds
+                  </span>
+                </div>
+                <div className="flex shrink-0 items-center gap-2 text-gray-500 text-sm">
+                  <Dropdown
+                    label={`Members (${lobby.game.participants.length})`}
+                    onOpen={() => setAddingMember(false)}
+                    trigger={
+                      <>
+                        <span>{lobby.game.participants.length}</span>
+                        <svg
+                          aria-hidden="true"
+                          width="18"
+                          height="18"
+                          viewBox="0 0 24 24"
+                          fill="none"
+                          stroke="currentColor"
+                          strokeWidth="2"
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                        >
+                          <circle cx="12" cy="8" r="4" />
+                          <path d="M5 21v-2a7 7 0 0 1 14 0v2" />
+                        </svg>
+                      </>
+                    }
+                  >
+                    {() =>
+                      addingMember && isAdmin ? (
+                        <AddPlayerDropdown
+                          users={lobby.users.filter(
+                            (user) => !lobby.game.participants.includes(user.id),
+                          )}
+                          onBack={showMembers}
+                          busy={busy}
+                          onAdd={(userId, onSuccess) =>
+                            void mutate(() => api.addParticipant(id, { userId }), onSuccess)
+                          }
+                        />
+                      ) : (
+                        <>
+                          <div className="flex items-center justify-between gap-3">
+                            <h2
+                              id="members-title"
+                              className="flex items-center gap-2 font-semibold text-xl"
+                            >
+                              <svg
+                                aria-hidden="true"
+                                className="shrink-0"
+                                width="18"
+                                height="18"
+                                viewBox="0 0 24 24"
+                                fill="none"
+                                stroke="currentColor"
+                                strokeWidth="2"
+                                strokeLinecap="round"
+                                strokeLinejoin="round"
+                              >
+                                <circle cx="12" cy="8" r="4" />
+                                <path d="M5 21v-2a7 7 0 0 1 14 0v2" />
+                              </svg>
+                              Members ({lobby.game.participants.length})
+                            </h2>
+                            {isAdmin ? (
+                              <button
+                                ref={addMemberButton}
+                                type="button"
+                                aria-label="Add member"
+                                onClick={() => setAddingMember(true)}
+                                className="flex h-9 w-9 items-center justify-center rounded-lg text-gray-600 hover:bg-gray-100 focus-visible:outline-2 focus-visible:outline-[#5865F2]"
+                              >
+                                <svg
+                                  aria-hidden="true"
+                                  width="20"
+                                  height="20"
+                                  viewBox="0 0 24 24"
+                                  fill="none"
+                                  stroke="currentColor"
+                                  strokeWidth="2"
+                                  strokeLinecap="round"
+                                >
+                                  <path d="M12 5v14M5 12h14" />
+                                </svg>
+                              </button>
+                            ) : null}
+                          </div>
+                          <ul className="flex max-h-80 flex-col gap-2 overflow-y-auto">
+                            {lobby.game.participants.map((userId) => (
+                              <li
+                                key={userId}
+                                className="group flex min-h-10 items-center gap-3 rounded-lg px-2 py-1 hover:bg-gray-50 focus-within:bg-gray-50"
+                              >
+                                <Avatar
+                                  name={name(userId)}
+                                  url={lobby.users.find((user) => user.id === userId)?.avatarUrl}
+                                  size="sm"
+                                />
+                                <span className="flex min-w-0 flex-1 items-center gap-2">
+                                  <span className="min-w-0 break-words">
+                                    {name(userId)}
+                                    {userId === lobby.user.id ? " (You)" : ""}
+                                  </span>
+                                  {userId === lobby.game.createdBy ? (
+                                    <span className="shrink-0 rounded-full bg-gray-100 px-2.5 py-0.5 font-medium text-gray-600 text-xs">
+                                      Admin
+                                    </span>
+                                  ) : null}
+                                </span>
+                                {isAdmin && userId !== lobby.user.id ? (
+                                  <button
+                                    type="button"
+                                    disabled={
+                                      busy ||
+                                      lobby.rounds.some(
+                                        (round) => round.hostedBy === userId && !round.winningGuess,
+                                      )
+                                    }
+                                    className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-red-600 opacity-0 hover:bg-red-100 hover:text-red-700 focus-visible:outline-2 focus-visible:outline-red-600 disabled:cursor-not-allowed disabled:text-red-300 group-hover:opacity-100 group-focus-within:opacity-100 [@media(hover:none)]:opacity-100"
+                                    aria-label={`Remove ${name(userId)}`}
+                                    title={`Remove ${name(userId)}`}
+                                    onClick={() =>
+                                      void mutate(() => api.removeParticipant(id, userId))
+                                    }
+                                  >
+                                    <svg
+                                      aria-hidden="true"
+                                      width="20"
+                                      height="20"
+                                      viewBox="0 0 24 24"
+                                      fill="none"
+                                      stroke="currentColor"
+                                      strokeWidth="2"
+                                      strokeLinecap="round"
+                                    >
+                                      <path d="M5 12h14" />
+                                    </svg>
+                                  </button>
+                                ) : null}
+                              </li>
+                            ))}
+                          </ul>
+                        </>
+                      )
+                    }
+                  </Dropdown>
+                  <GameStatus status={lobby.game.status} />
+                </div>
+              </div>
               <p className="mt-2 whitespace-pre-wrap text-gray-600">{lobby.game.description}</p>
-              <p className="mt-2 text-gray-500 text-sm">
-                {lobby.game.roundCount} rounds per player ·{" "}
-                {lobby.rounds.length === 0 ? "Not started" : "Started"}
-                {isAdmin ? " · You are the admin" : ""}
-              </p>
             </header>
             {error ? (
               <p role="alert" className="text-red-700">
                 {error}
               </p>
             ) : null}
-            <section
-              className="rounded-2xl border border-gray-200 bg-white p-6"
-              aria-labelledby="members-title"
-            >
-              <h2 id="members-title" className="font-semibold text-xl">
-                Members ({lobby.game.participants.length})
-              </h2>
-              <ul className="my-4 flex flex-col gap-3">
-                {lobby.game.participants.map((userId) => (
-                  <li key={userId} className="flex items-center gap-3">
-                    <Avatar
-                      name={name(userId)}
-                      url={lobby.users.find((user) => user.id === userId)?.avatarUrl}
-                      size="sm"
-                    />
-                    <span className="flex-1">
-                      {name(userId)}
-                      {userId === lobby.user.id ? " (You)" : ""}
-                      {userId === lobby.game.createdBy ? " · Admin" : ""}
-                    </span>
-                    {isAdmin && userId !== lobby.user.id ? (
-                      <button
-                        type="button"
-                        disabled={
-                          busy ||
-                          lobby.rounds.some(
-                            (round) => round.hostedBy === userId && !round.winningGuess,
-                          )
-                        }
-                        className="rounded-lg border border-gray-300 px-3 py-1 text-sm disabled:opacity-50"
-                        aria-label={`Remove ${name(userId)}`}
-                        onClick={() => void mutate(() => api.removeParticipant(id, userId))}
-                      >
-                        Remove
-                      </button>
-                    ) : null}
-                  </li>
-                ))}
-              </ul>
-              {isAdmin ? (
-                <form
-                  className="flex flex-wrap items-end gap-3"
-                  onSubmit={(event) => {
-                    event.preventDefault();
-                    if (playerId)
-                      void mutate(
-                        () => api.addParticipant(id, { userId: playerId }),
-                        () => setPlayerId(""),
-                      );
-                  }}
-                >
-                  <label className="flex flex-1 flex-col gap-1">
-                    Add a registered player
-                    <select
-                      className={inputClass}
-                      value={playerId}
-                      onChange={(event) => setPlayerId(event.target.value)}
-                      required
-                      disabled={busy}
-                    >
-                      <option value="">Select a player</option>
-                      {lobby.users
-                        .filter((user) => !lobby.game.participants.includes(user.id))
-                        .map((user) => (
-                          <option key={user.id} value={user.id}>
-                            {user.name}
-                          </option>
-                        ))}
-                    </select>
-                  </label>
-                  <button type="submit" className={buttonClass} disabled={busy || !playerId}>
-                    Add player
-                  </button>
-                </form>
-              ) : null}
-            </section>
+
             <section
               className="rounded-2xl border border-gray-200 bg-white p-6"
               aria-labelledby="rounds-title"
@@ -347,7 +464,6 @@ export default function GameLobbyPage() {
                       required
                       disabled={busy}
                     >
-                      <option value="">Select a host</option>
                       {lobby.game.participants.map((userId) => (
                         <option key={userId} value={userId}>
                           {name(userId)}
