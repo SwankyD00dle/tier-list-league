@@ -88,7 +88,7 @@ export const createRound = (config: BaseHandlerConfig) =>
               game: gameId,
               roundNumber: gameRow.rounds.length + 1,
               hostedBy,
-              topic,
+              topic: topic ?? "",
               endsAt: endsAt === undefined ? null : new Date(endsAt),
               guessingDurationMs: gameRow.timeoutDays * 86_400_000,
             })

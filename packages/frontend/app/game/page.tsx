@@ -8,6 +8,7 @@ import type {
 import { useRouter } from "next/navigation";
 import { type ReactNode, useCallback, useEffect, useState } from "react";
 import { api } from "@/api/api";
+import { Icon } from "@/components/Icon";
 import { SignInForm } from "@/components/SignInForm";
 import { CreateGameModal } from "./CreateGameModal";
 import { GameCard } from "./GameCard";
@@ -133,18 +134,7 @@ export default function GamesPage() {
             title="Create game"
             className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-gray-600 hover:bg-gray-100 focus-visible:outline-2 focus-visible:outline-[#5865F2]"
           >
-            <svg
-              aria-hidden="true"
-              width="20"
-              height="20"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2"
-              strokeLinecap="round"
-            >
-              <path d="M12 5v14M5 12h14" />
-            </svg>
+            <Icon name="plus" size={20} />
           </button>
         </header>
 

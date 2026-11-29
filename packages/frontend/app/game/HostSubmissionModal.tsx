@@ -3,7 +3,9 @@
 import type { GetRoundResponse, SubmitTierListRequest } from "@tier-list-league/api-schema";
 import { type FormEvent, useState } from "react";
 import { api } from "@/api/api";
+import { ItemInputs, type TextItem } from "@/components/ItemInputs";
 import { Modal } from "@/components/Modal";
+import { RequiredMark } from "@/components/RequiredMark";
 
 type TierData = SubmitTierListRequest["body"]["data"];
 const tiers = ["SS", "S", "A", "B", "C", "D", "E", "F"] as const;
@@ -22,19 +24,19 @@ export function HostSubmissionModal({
   onSubmitted,
 }: HostSubmissionModalProps) {
   const [topic, setTopic] = useState(round.topic);
-  const [items, setItems] = useState<Record<keyof TierData, string>>({
-    SS: "",
-    S: "",
-    A: "",
-    B: "",
-    C: "",
-    D: "",
-    E: "",
-    F: "",
+  const [items, setItems] = useState<Record<keyof TierData, TextItem[]>>({
+    SS: [{ id: "SS-initial", value: "" }],
+    S: [{ id: "S-initial", value: "" }],
+    A: [{ id: "A-initial", value: "" }],
+    B: [{ id: "B-initial", value: "" }],
+    C: [{ id: "C-initial", value: "" }],
+    D: [{ id: "D-initial", value: "" }],
+    E: [{ id: "E-initial", value: "" }],
+    F: [{ id: "F-initial", value: "" }],
   });
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const hasItems = tiers.some((tier) => items[tier].trim());
+  const hasItems = tiers.some((tier) => items[tier].some((item) => item.value.trim()));
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -51,10 +53,7 @@ export function HostSubmissionModal({
       }
       const data: TierData = { SS: [], S: [], A: [], B: [], C: [], D: [], E: [], F: [] };
       for (const tier of tiers)
-        data[tier] = items[tier]
-          .split("\n")
-          .map((item) => item.trim())
-          .filter(Boolean);
+        data[tier] = items[tier].map((item) => item.value.trim()).filter(Boolean);
       const result = await api.submitTierList(round.id, { userId, data });
       if (!result.ok) {
         setError(result.message);
@@ -67,15 +66,16 @@ export function HostSubmissionModal({
   }
 
   return (
-    <Modal title="Submit your tier list" onClose={onClose} closeDisabled={submitting}>
-      <form onSubmit={(event) => void submit(event)} className="flex flex-col gap-4">
-        <p className="text-gray-600 text-sm">
-          Submitting opens guessing and locks your topic and tier list for this round.
-        </p>
+    <Modal onClose={onClose} closeDisabled={submitting} onSubmit={(event) => void submit(event)}>
+      <Modal.Header>Submit Tier List</Modal.Header>
+      <Modal.Content>
         <fieldset disabled={submitting} className="flex min-w-0 flex-col gap-4">
           <label className="flex flex-col gap-1 font-medium">
-            Topic
+            <span>
+              Topic <RequiredMark />
+            </span>
             <input
+              aria-label="Topic"
               value={topic}
               onChange={(event) => setTopic(event.target.value)}
               required
@@ -83,20 +83,16 @@ export function HostSubmissionModal({
               className="rounded-lg border border-gray-300 px-3 py-2 font-normal"
             />
           </label>
-          <p className="text-gray-600 text-sm">
-            Enter one item per line. You can leave tiers empty.
-          </p>
+          <p className="text-gray-600 text-sm">You can leave tiers empty.</p>
           {tiers.map((tier) => (
-            <label key={tier} className="flex items-start gap-3">
+            <div key={tier} className="flex items-start gap-3">
               <span className="w-8 shrink-0 pt-2 font-semibold">{tier}</span>
-              <textarea
-                aria-label={`${tier} tier`}
-                rows={2}
-                value={items[tier]}
-                onChange={(event) => setItems({ ...items, [tier]: event.target.value })}
-                className="min-w-0 flex-1 rounded-lg border border-gray-300 px-3 py-2"
+              <ItemInputs
+                label={`${tier} tier`}
+                items={items[tier]}
+                onChange={(next) => setItems((current) => ({ ...current, [tier]: next }))}
               />
-            </label>
+            </div>
           ))}
         </fieldset>
         {error ? (
@@ -104,24 +100,16 @@ export function HostSubmissionModal({
             {error}
           </p>
         ) : null}
-        <div className="flex justify-end gap-2">
-          <button
-            type="button"
-            onClick={onClose}
-            disabled={submitting}
-            className="rounded-lg border border-gray-300 px-4 py-2 disabled:opacity-50"
-          >
-            Cancel
-          </button>
-          <button
-            type="submit"
-            disabled={submitting || !topic.trim() || !hasItems}
-            className="rounded-lg bg-[#5865F2] px-4 py-2 font-medium text-white disabled:opacity-50"
-          >
-            {submitting ? "Submitting…" : "Submit tier list"}
-          </button>
-        </div>
-      </form>
+      </Modal.Content>
+      <Modal.Footer>
+        <button
+          type="submit"
+          disabled={submitting || !topic.trim() || !hasItems}
+          className="rounded-lg bg-[#5865F2] px-4 py-2 font-medium text-white disabled:opacity-50"
+        >
+          {submitting ? "Submitting…" : "Submit tier list"}
+        </button>
+      </Modal.Footer>
     </Modal>
   );
 }

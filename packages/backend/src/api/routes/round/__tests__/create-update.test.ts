@@ -65,6 +65,24 @@ describe("createRound", () => {
     });
   });
 
+  it("creates a round with an empty topic when the host will supply it later", async () => {
+    const database = createMockDb({
+      selectResult: [{ createdBy: gameId, participants: [hostId, gameId], rounds: [] }],
+      insertResult: [{ ...newRound, topic: "" }],
+      onInsertValues: (values) => expect(values).toMatchObject({ topic: "", hostedBy: hostId }),
+    });
+    const { res, state } = createMockResponse();
+    await createRound(createMockConfig(database)).handler(
+      await authenticatedRequest({
+        params: { gameId },
+        body: { hostedBy: hostId, expectedRoundCount: 0 },
+      }),
+      res,
+    );
+    expect(state.statusCode).toBe(201);
+    expect(state.body).toMatchObject({ ok: true, round: { topic: "" } });
+  });
+
   it("rejects a stale first-round submission without writing", async () => {
     const database = createMockDb({
       selectResults: [

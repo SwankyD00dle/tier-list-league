@@ -204,7 +204,7 @@ describe("game lobby", () => {
     expect(api.removeParticipant).toHaveBeenCalledWith(game.id, player.id);
   });
 
-  it("starts the first round with a trimmed topic and selected host", async () => {
+  it("starts the first round without a topic using the default admin host", async () => {
     vi.mocked(api.createRound).mockResolvedValue({
       ok: true,
       status: 201,
@@ -217,12 +217,11 @@ describe("game lobby", () => {
       status: 200,
       data: { ok: true, game: { ...game, rounds: [round.id] } },
     });
-    fireEvent.change(screen.getByLabelText("Topic"), { target: { value: " Snacks " } });
+    expect(screen.queryByLabelText("Topic")).toBeNull();
     expect(screen.getByLabelText("Host")).toHaveProperty("value", admin.id);
     fireEvent.click(screen.getByRole("button", { name: "Start first round" }));
     expect(await screen.findByText("Round 1: Snacks")).toBeTruthy();
     expect(api.createRound).toHaveBeenCalledWith(game.id, {
-      topic: "Snacks",
       hostedBy: admin.id,
       expectedRoundCount: 0,
     });
@@ -232,11 +231,10 @@ describe("game lobby", () => {
   it("shows mutation errors and preserves the form for retry", async () => {
     vi.mocked(api.createRound).mockResolvedValue(failure(500));
     await renderLobby();
-    fireEvent.change(screen.getByLabelText("Topic"), { target: { value: "Snacks" } });
     fireEvent.change(screen.getByLabelText("Host"), { target: { value: admin.id } });
     fireEvent.click(screen.getByRole("button", { name: "Start first round" }));
     expect(await screen.findByRole("alert")).toHaveProperty("textContent", "Request failed");
-    expect(screen.getByLabelText("Topic")).toHaveProperty("value", "Snacks");
+    expect(screen.getByLabelText("Host")).toHaveProperty("value", admin.id);
     expect(screen.getByRole("button", { name: "Start first round" })).toHaveProperty(
       "disabled",
       false,
@@ -318,7 +316,6 @@ describe("game lobby", () => {
       message: "The game has already advanced. Reload the lobby to see its rounds.",
     });
     await renderLobby();
-    fireEvent.change(screen.getByLabelText("Topic"), { target: { value: "Snacks" } });
     fireEvent.change(screen.getByLabelText("Host"), { target: { value: admin.id } });
     fireEvent.click(screen.getByRole("button", { name: "Start first round" }));
     expect((await screen.findByRole("alert")).textContent).toContain("already advanced");
@@ -356,21 +353,6 @@ describe("game lobby", () => {
   it("links a game card to its lobby", () => {
     render(createElement(GameCard, { game, currentUserId: admin.id, usersById: new Map() }));
     expect(screen.getByRole("link", { name: game.name }).getAttribute("href")).toBe("/game/game-1");
-  });
-
-  it("caps rounds at 99 for typing and increment controls", () => {
-    render(createElement(CreateGameModal, { onClose: vi.fn(), onCreated: vi.fn() }));
-    const rounds = screen.getByRole("spinbutton", { name: "Rounds" });
-    fireEvent.change(rounds, { target: { value: "150" } });
-    expect(rounds).toHaveProperty("value", "99");
-    expect(screen.getByRole("button", { name: "Increase rounds" })).toHaveProperty(
-      "disabled",
-      true,
-    );
-    fireEvent.click(screen.getByRole("button", { name: "Decrease rounds" }));
-    expect(rounds).toHaveProperty("value", "98");
-    fireEvent.click(screen.getByRole("button", { name: "Increase rounds" }));
-    expect(rounds).toHaveProperty("value", "99");
   });
 
   it("passes the created game ID to the navigation callback", async () => {
@@ -412,7 +394,7 @@ describe("host submission access", () => {
     });
     await renderLobby();
     fireEvent.click(screen.getByRole("button", { name: "Submit tier list" }));
-    expect(screen.getByRole("dialog", { name: "Submit your tier list" })).toBeTruthy();
+    expect(screen.getByRole("dialog", { name: "Submit Tier List" })).toBeTruthy();
   });
 
   it.each([

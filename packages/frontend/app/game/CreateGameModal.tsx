@@ -3,6 +3,8 @@
 import { type FormEvent, useState } from "react";
 import { api } from "@/api/api";
 import { Modal } from "@/components/Modal";
+import { NumberInput } from "@/components/NumberInput";
+import { RequiredMark } from "@/components/RequiredMark";
 
 type CreateGameModalProps = {
   onClose: () => void;
@@ -50,15 +52,17 @@ export function CreateGameModal({ onClose, onCreated }: CreateGameModalProps) {
   }
 
   return (
-    <Modal title="Create a game" onClose={onClose} closeDisabled={submitting}>
-      <form onSubmit={(event) => void handleSubmit(event)} className="flex flex-col gap-4">
+    <Modal
+      onClose={onClose}
+      closeDisabled={submitting}
+      onSubmit={(event) => void handleSubmit(event)}
+    >
+      <Modal.Header>Create a game</Modal.Header>
+      <Modal.Content>
         <div className="grid grid-cols-[minmax(0,1fr)_5.5rem] items-start gap-4">
           <label className="flex min-w-0 flex-col gap-1">
             <span className="font-medium text-gray-700 text-sm">
-              Title{" "}
-              <span className="text-red-600" title="Required" aria-hidden="true">
-                *
-              </span>
+              Title <RequiredMark />
             </span>
             <input
               type="text"
@@ -90,65 +94,15 @@ export function CreateGameModal({ onClose, onCreated }: CreateGameModalProps) {
                 <path d="M12 11v6M12 7h.01" />
               </svg>
             </span>
-            <div className="flex w-22 items-center gap-3 rounded-lg border border-gray-300 px-3 py-2 focus-within:border-[#5865F2]">
-              <input
-                type="number"
-                aria-label="Rounds"
-                aria-describedby="rounds-help"
-                min={1}
-                max={MAX_ROUND_COUNT}
-                value={roundCount}
-                onChange={(event) =>
-                  setRoundCount(
-                    Math.min(
-                      MAX_ROUND_COUNT,
-                      Math.max(1, Math.trunc(Number(event.target.value)) || 1),
-                    ),
-                  )
-                }
-                className="w-full min-w-0 text-right text-gray-900 outline-none [appearance:textfield] [&::-webkit-inner-spin-button]:hidden [&::-webkit-outer-spin-button]:hidden"
-              />
-              <div className="flex shrink-0 flex-col">
-                <button
-                  type="button"
-                  aria-label="Increase rounds"
-                  disabled={roundCount >= MAX_ROUND_COUNT}
-                  onClick={() => setRoundCount((count) => Math.min(MAX_ROUND_COUNT, count + 1))}
-                  className="rounded-sm text-gray-500 hover:bg-gray-100 hover:text-gray-900 focus-visible:outline-2 focus-visible:outline-[#5865F2] disabled:opacity-30"
-                >
-                  <svg
-                    aria-hidden="true"
-                    width="12"
-                    height="12"
-                    viewBox="0 0 12 12"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="1.5"
-                  >
-                    <path d="m3 8 3-3 3 3" />
-                  </svg>
-                </button>
-                <button
-                  type="button"
-                  aria-label="Decrease rounds"
-                  disabled={roundCount <= 1}
-                  onClick={() => setRoundCount((count) => Math.max(1, count - 1))}
-                  className="rounded-sm text-gray-500 hover:bg-gray-100 hover:text-gray-900 focus-visible:outline-2 focus-visible:outline-[#5865F2] disabled:opacity-30"
-                >
-                  <svg
-                    aria-hidden="true"
-                    width="12"
-                    height="12"
-                    viewBox="0 0 12 12"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="1.5"
-                  >
-                    <path d="m3 4 3 3 3-3" />
-                  </svg>
-                </button>
-              </div>
-            </div>
+            <NumberInput
+              label="Rounds"
+              describedBy="rounds-help"
+              value={roundCount}
+              min={1}
+              max={MAX_ROUND_COUNT}
+              onChange={setRoundCount}
+              disabled={submitting}
+            />
             <span id="rounds-help" className="sr-only">
               How many times each player hosts before the game can end.
             </span>
@@ -168,17 +122,16 @@ export function CreateGameModal({ onClose, onCreated }: CreateGameModalProps) {
         </label>
 
         {error ? <p className="text-red-600 text-sm">{error}</p> : null}
-
-        <div className="mt-2 flex justify-end gap-2">
-          <button
-            type="submit"
-            disabled={!canSubmit}
-            className="rounded-lg bg-[#5865F2] px-4 py-2 font-medium text-white transition-opacity disabled:opacity-50"
-          >
-            {submitting ? "Creating…" : "Create game"}
-          </button>
-        </div>
-      </form>
+      </Modal.Content>
+      <Modal.Footer>
+        <button
+          type="submit"
+          disabled={!canSubmit}
+          className="rounded-lg bg-[#5865F2] px-4 py-2 font-medium text-white transition-opacity disabled:opacity-50"
+        >
+          {submitting ? "Creating…" : "Create game"}
+        </button>
+      </Modal.Footer>
     </Modal>
   );
 }

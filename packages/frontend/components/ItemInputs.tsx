@@ -1,0 +1,58 @@
+"use client";
+
+import { useId, useRef } from "react";
+import { Icon } from "./Icon";
+
+export type TextItem = { id: string; value: string };
+
+export function ItemInputs({
+  label,
+  items,
+  onChange,
+}: {
+  label: string;
+  items: TextItem[];
+  onChange: (items: TextItem[]) => void;
+}) {
+  const id = useId();
+  const nextItemId = useRef(0);
+  return (
+    <div className="flex min-w-0 flex-1 flex-col gap-2">
+      {items.map((item, index) => {
+        const isLast = index === items.length - 1;
+        return (
+          <div key={item.id} className="flex items-center gap-3">
+            <input
+              type="text"
+              aria-label={index === 0 ? label : `${label} item ${index + 1}`}
+              value={item.value}
+              onChange={(event) =>
+                onChange(
+                  items.map((entry) =>
+                    entry.id === item.id ? { ...entry, value: event.target.value } : entry,
+                  ),
+                )
+              }
+              className="min-w-0 flex-1 rounded-lg border border-gray-300 px-3 py-2"
+            />
+            <button
+              type="button"
+              aria-label={isLast ? `Add ${label} item` : `Remove ${label} item ${index + 1}`}
+              title={isLast ? "Add item" : "Remove item"}
+              onClick={() =>
+                onChange(
+                  isLast
+                    ? [...items, { id: `${id}-${nextItemId.current++}`, value: "" }]
+                    : items.filter((entry) => entry.id !== item.id),
+                )
+              }
+              className={`flex h-10 w-9 shrink-0 items-center justify-center rounded-lg focus-visible:outline-2 ${isLast ? "text-gray-600 hover:bg-gray-100 focus-visible:outline-[#5865F2]" : "text-red-600 hover:bg-red-100 hover:text-red-700 focus-visible:outline-red-600"}`}
+            >
+              <Icon name={isLast ? "plus" : "minus"} />
+            </button>
+          </div>
+        );
+      })}
+    </div>
+  );
+}

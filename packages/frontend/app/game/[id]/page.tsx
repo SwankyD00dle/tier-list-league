@@ -8,14 +8,14 @@ import type {
 } from "@tier-list-league/api-schema";
 import Link from "next/link";
 import { useParams } from "next/navigation";
-import { type FormEvent, useEffect, useRef, useState } from "react";
+import { type FormEvent, useEffect, useState } from "react";
 import { type ApiResult, api } from "@/api/api";
-import { Dropdown } from "@/components/Dropdown";
+import { Badge } from "@/components/Badge";
+import { Icon } from "@/components/Icon";
 import { SignInForm } from "@/components/SignInForm";
-import { AddPlayerDropdown } from "../AddPlayerDropdown";
-import { Avatar } from "../Avatar";
 import { GameStatus } from "../GameStatus";
 import { HostSubmissionModal } from "../HostSubmissionModal";
+import { MembersDropdown } from "../MembersDropdown";
 
 type Lobby = {
   user: MeResponse;
@@ -37,15 +37,8 @@ export default function GameLobbyPage() {
   const [revision, setRevision] = useState(0);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [addingMember, setAddingMember] = useState(false);
-  const addMemberButton = useRef<HTMLButtonElement>(null);
-  function showMembers() {
-    setAddingMember(false);
-    requestAnimationFrame(() => addMemberButton.current?.focus());
-  }
   const [hostId, setHostId] = useState("");
   const [submissionRound, setSubmissionRound] = useState<GetRoundResponse["round"] | null>(null);
-  const [topic, setTopic] = useState("");
 
   // A successful mutation or explicit retry must reload the authoritative game state.
   // biome-ignore lint/correctness/useExhaustiveDependencies: revision is the reload trigger.
@@ -145,11 +138,10 @@ export default function GameLobbyPage() {
 
   function createRound(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (!topic.trim() || !hostId) return;
+    if (!hostId) return;
     void mutate(
-      () => api.createRound(id, { topic: topic.trim(), hostedBy: hostId, expectedRoundCount: 0 }),
+      () => api.createRound(id, { hostedBy: hostId, expectedRoundCount: 0 }),
       () => {
-        setTopic("");
         setHostId("");
       },
     );
@@ -215,174 +207,26 @@ export default function GameLobbyPage() {
                     title="Back to your games"
                     className="-ml-3 flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-gray-500 hover:bg-gray-100 hover:text-gray-900 focus-visible:outline-2 focus-visible:outline-[#5865F2]"
                   >
-                    <svg
-                      aria-hidden="true"
-                      width="20"
-                      height="20"
-                      viewBox="0 0 24 24"
-                      fill="none"
-                      stroke="currentColor"
-                      strokeWidth="2"
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                    >
-                      <path d="m12 5-7 7 7 7M5 12h14" />
-                    </svg>
+                    <Icon name="back" size={20} />
                   </Link>
                   <h1 className="min-w-0 break-words font-bold text-3xl leading-none">
                     {lobby.game.name}
                   </h1>
-                  {isAdmin ? (
-                    <span className="shrink-0 rounded-full bg-gray-100 px-2.5 py-0.5 font-medium text-gray-600 text-xs">
-                      Admin
-                    </span>
-                  ) : null}
-                  <span className="shrink-0 rounded-full bg-gray-100 px-2.5 py-0.5 font-medium text-gray-600 text-xs">
-                    {lobby.game.roundCount} Rounds
-                  </span>
+                  {isAdmin ? <Badge>Admin</Badge> : null}
+                  <Badge>{lobby.game.roundCount} Rounds</Badge>
                 </div>
                 <div className="flex shrink-0 items-center gap-2 text-gray-500 text-sm">
-                  <Dropdown
-                    label={`Members (${lobby.game.participants.length})`}
-                    onOpen={() => setAddingMember(false)}
-                    trigger={
-                      <>
-                        <span>{lobby.game.participants.length}</span>
-                        <svg
-                          aria-hidden="true"
-                          width="18"
-                          height="18"
-                          viewBox="0 0 24 24"
-                          fill="none"
-                          stroke="currentColor"
-                          strokeWidth="2"
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                        >
-                          <circle cx="12" cy="8" r="4" />
-                          <path d="M5 21v-2a7 7 0 0 1 14 0v2" />
-                        </svg>
-                      </>
+                  <MembersDropdown
+                    game={lobby.game}
+                    users={lobby.users}
+                    rounds={lobby.rounds}
+                    currentUserId={lobby.user.id}
+                    busy={busy}
+                    onAdd={(userId, onSuccess) =>
+                      void mutate(() => api.addParticipant(id, { userId }), onSuccess)
                     }
-                  >
-                    {() =>
-                      addingMember && isAdmin ? (
-                        <AddPlayerDropdown
-                          users={lobby.users.filter(
-                            (user) => !lobby.game.participants.includes(user.id),
-                          )}
-                          onBack={showMembers}
-                          busy={busy}
-                          onAdd={(userId, onSuccess) =>
-                            void mutate(() => api.addParticipant(id, { userId }), onSuccess)
-                          }
-                        />
-                      ) : (
-                        <>
-                          <div className="flex items-center justify-between gap-3">
-                            <h2
-                              id="members-title"
-                              className="flex items-center gap-2 font-semibold text-xl"
-                            >
-                              <svg
-                                aria-hidden="true"
-                                className="shrink-0"
-                                width="18"
-                                height="18"
-                                viewBox="0 0 24 24"
-                                fill="none"
-                                stroke="currentColor"
-                                strokeWidth="2"
-                                strokeLinecap="round"
-                                strokeLinejoin="round"
-                              >
-                                <circle cx="12" cy="8" r="4" />
-                                <path d="M5 21v-2a7 7 0 0 1 14 0v2" />
-                              </svg>
-                              Members ({lobby.game.participants.length})
-                            </h2>
-                            {isAdmin ? (
-                              <button
-                                ref={addMemberButton}
-                                type="button"
-                                aria-label="Add member"
-                                onClick={() => setAddingMember(true)}
-                                className="flex h-9 w-9 items-center justify-center rounded-lg text-gray-600 hover:bg-gray-100 focus-visible:outline-2 focus-visible:outline-[#5865F2]"
-                              >
-                                <svg
-                                  aria-hidden="true"
-                                  width="20"
-                                  height="20"
-                                  viewBox="0 0 24 24"
-                                  fill="none"
-                                  stroke="currentColor"
-                                  strokeWidth="2"
-                                  strokeLinecap="round"
-                                >
-                                  <path d="M12 5v14M5 12h14" />
-                                </svg>
-                              </button>
-                            ) : null}
-                          </div>
-                          <ul className="flex max-h-80 flex-col gap-2 overflow-y-auto">
-                            {lobby.game.participants.map((userId) => (
-                              <li
-                                key={userId}
-                                className="group flex min-h-10 items-center gap-3 rounded-lg px-2 py-1 hover:bg-gray-50 focus-within:bg-gray-50"
-                              >
-                                <Avatar
-                                  name={name(userId)}
-                                  url={lobby.users.find((user) => user.id === userId)?.avatarUrl}
-                                  size="sm"
-                                />
-                                <span className="flex min-w-0 flex-1 items-center gap-2">
-                                  <span className="min-w-0 break-words">
-                                    {name(userId)}
-                                    {userId === lobby.user.id ? " (You)" : ""}
-                                  </span>
-                                  {userId === lobby.game.createdBy ? (
-                                    <span className="shrink-0 rounded-full bg-gray-100 px-2.5 py-0.5 font-medium text-gray-600 text-xs">
-                                      Admin
-                                    </span>
-                                  ) : null}
-                                </span>
-                                {isAdmin && userId !== lobby.user.id ? (
-                                  <button
-                                    type="button"
-                                    disabled={
-                                      busy ||
-                                      lobby.rounds.some(
-                                        (round) => round.hostedBy === userId && !round.winningGuess,
-                                      )
-                                    }
-                                    className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-red-600 opacity-0 hover:bg-red-100 hover:text-red-700 focus-visible:outline-2 focus-visible:outline-red-600 disabled:cursor-not-allowed disabled:text-red-300 group-hover:opacity-100 group-focus-within:opacity-100 [@media(hover:none)]:opacity-100"
-                                    aria-label={`Remove ${name(userId)}`}
-                                    title={`Remove ${name(userId)}`}
-                                    onClick={() =>
-                                      void mutate(() => api.removeParticipant(id, userId))
-                                    }
-                                  >
-                                    <svg
-                                      aria-hidden="true"
-                                      width="20"
-                                      height="20"
-                                      viewBox="0 0 24 24"
-                                      fill="none"
-                                      stroke="currentColor"
-                                      strokeWidth="2"
-                                      strokeLinecap="round"
-                                    >
-                                      <path d="M5 12h14" />
-                                    </svg>
-                                  </button>
-                                ) : null}
-                              </li>
-                            ))}
-                          </ul>
-                        </>
-                      )
-                    }
-                  </Dropdown>
+                    onRemove={(userId) => void mutate(() => api.removeParticipant(id, userId))}
+                  />
                   <GameStatus status={lobby.game.status} />
                 </div>
               </div>
@@ -405,7 +249,7 @@ export default function GameLobbyPage() {
                 <p className="mt-3 text-gray-600">
                   No rounds yet.{" "}
                   {isAdmin
-                    ? "Choose a topic and host to start the game."
+                    ? "Choose a host to start the game."
                     : "Waiting for the admin to start the game."}
                 </p>
               ) : (
@@ -413,7 +257,8 @@ export default function GameLobbyPage() {
                   {lobby.rounds.map((round) => (
                     <li key={round.id}>
                       <h3 className="font-medium">
-                        Round {round.roundNumber}: {round.topic}
+                        Round {round.roundNumber}
+                        {round.topic ? `: ${round.topic}` : ""}
                       </h3>
                       <p className="text-gray-600 text-sm">
                         Host: {round.hostedBy ? name(round.hostedBy) : "Unassigned"} ·{" "}
@@ -445,17 +290,6 @@ export default function GameLobbyPage() {
               {isAdmin && lobby.rounds.length === 0 ? (
                 <form onSubmit={createRound} className="mt-5 flex flex-col gap-3">
                   <label className="flex flex-col gap-1">
-                    Topic
-                    <input
-                      className={inputClass}
-                      value={topic}
-                      onChange={(event) => setTopic(event.target.value)}
-                      maxLength={500}
-                      required
-                      disabled={busy}
-                    />
-                  </label>
-                  <label className="flex flex-col gap-1">
                     Host
                     <select
                       className={inputClass}
@@ -474,7 +308,7 @@ export default function GameLobbyPage() {
                   <button
                     type="submit"
                     className={`${buttonClass} self-start`}
-                    disabled={busy || !topic.trim() || !lobby.game.participants.includes(hostId)}
+                    disabled={busy || !lobby.game.participants.includes(hostId)}
                   >
                     Start first round
                   </button>

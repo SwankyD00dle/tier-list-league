@@ -1,5 +1,6 @@
 import type { ListGamesResponse, ListUsersResponse } from "@tier-list-league/api-schema";
 import Link from "next/link";
+import { Badge } from "@/components/Badge";
 import { Avatar } from "./Avatar";
 import { GameStatus } from "./GameStatus";
 
@@ -47,11 +48,7 @@ export function GameCard({ game, currentUserId, usersById, needsAction = false }
         <div className="flex items-center justify-between gap-3">
           <div className="flex min-w-0 items-center gap-2">
             <h2 className="truncate font-semibold text-gray-900 text-lg">{game.name}</h2>
-            {isAdmin ? (
-              <span className="shrink-0 rounded-full bg-gray-100 px-2.5 py-0.5 font-medium text-gray-600 text-xs">
-                Admin
-              </span>
-            ) : null}
+            {isAdmin ? <Badge>Admin</Badge> : null}
           </div>
           <div className="flex shrink-0 items-center gap-2 text-gray-600 text-sm">
             <span>

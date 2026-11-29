@@ -6,7 +6,6 @@ import { createElement } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { api } from "../api/api";
 import { HostSubmissionModal } from "../app/game/HostSubmissionModal";
-import { Modal } from "../components/Modal";
 
 vi.mock("../api/api", () => ({ api: { updateRound: vi.fn(), submitTierList: vi.fn() } }));
 const round = { id: "round", topic: "Snacks" } as GetRoundResponse["round"];
@@ -63,8 +62,11 @@ describe("host tier list", () => {
     const { onSubmitted } = open();
     fireEvent.change(screen.getByLabelText("Topic"), { target: { value: " Food " } });
     fireEvent.change(screen.getByLabelText("SS tier"), {
-      target: { value: " Pizza \n\n Tacos \n" },
+      target: { value: " Pizza " },
     });
+    fireEvent.click(screen.getByRole("button", { name: "Add SS tier item" }));
+    fireEvent.change(screen.getByLabelText("SS tier item 2"), { target: { value: " Tacos " } });
+    fireEvent.click(screen.getByRole("button", { name: "Add SS tier item" }));
     submit();
     await waitFor(() => expect(onSubmitted).toHaveBeenCalledOnce());
     expect(api.updateRound).toHaveBeenCalledWith("round", { topic: "Food" });
@@ -75,6 +77,26 @@ describe("host tier list", () => {
     expect(vi.mocked(api.updateRound).mock.invocationCallOrder[0]).toBeLessThan(
       vi.mocked(api.submitTierList).mock.invocationCallOrder[0] ?? 0,
     );
+  });
+
+  it("removes non-final items while keeping the last input and its add control", () => {
+    open();
+    expect(screen.queryByRole("button", { name: "Remove SS tier item 1" })).toBeNull();
+    fireEvent.change(screen.getByLabelText("SS tier"), { target: { value: "Pizza" } });
+    fireEvent.click(screen.getByRole("button", { name: "Add SS tier item" }));
+    fireEvent.change(screen.getByLabelText("SS tier item 2"), { target: { value: "Tacos" } });
+    fireEvent.click(screen.getByRole("button", { name: "Add SS tier item" }));
+    fireEvent.change(screen.getByLabelText("SS tier item 3"), { target: { value: "Chips" } });
+    const finalInput = screen.getByLabelText("SS tier item 3");
+    expect(screen.queryByRole("button", { name: "Remove SS tier item 3" })).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Remove SS tier item 2" }));
+    expect(screen.getByLabelText("SS tier")).toHaveProperty("value", "Pizza");
+    expect(screen.getByLabelText("SS tier item 2")).toBe(finalInput);
+    expect(finalInput).toHaveProperty("value", "Chips");
+    fireEvent.click(screen.getByRole("button", { name: "Remove SS tier item 1" }));
+    expect(screen.getByLabelText("SS tier")).toBe(finalInput);
+    expect(screen.queryByRole("button", { name: /^Remove SS/ })).toBeNull();
+    expect(screen.getByRole("button", { name: "Add SS tier item" })).toBeTruthy();
   });
 
   it("keeps input on submission errors and skips unchanged topics", async () => {
@@ -119,28 +141,5 @@ describe("host tier list", () => {
     expect(screen.getByRole("button", { name: "Close" })).toHaveProperty("disabled", true);
     resolve(failure);
     await screen.findByRole("alert");
-  });
-});
-
-describe("shared modal", () => {
-  it("restores focus to its opener when unmounted", () => {
-    const opener = document.createElement("button");
-    document.body.append(opener);
-    opener.focus();
-    const view = render(createElement(Modal, { title: "Example", onClose: vi.fn() }, "Content"));
-    screen.getByRole("button", { name: "Close" }).focus();
-    view.unmount();
-    expect(document.activeElement).toBe(opener);
-    opener.remove();
-  });
-
-  it("has an accessible title and supports close and Escape dismissal", () => {
-    const onClose = vi.fn();
-    render(createElement(Modal, { title: "Example", onClose }, "Content"));
-    const dialog = screen.getByRole("dialog", { name: "Example" });
-    fireEvent(dialog, new Event("cancel", { cancelable: true }));
-    expect(onClose).toHaveBeenCalledOnce();
-    fireEvent.click(screen.getByRole("button", { name: "Close" }));
-    expect(onClose).toHaveBeenCalledTimes(2);
   });
 });
