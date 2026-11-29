@@ -45,6 +45,7 @@ export const getUser = (config: BaseHandlerConfig) =>
           id: found.id,
           name: found.name,
           discordUserId: found.discordUserId,
+          avatarUrl: found.avatarUrl,
           activeGames: found.activeGames,
           createdAt: found.createdAt.toISOString(),
         },
@@ -58,6 +59,7 @@ function getUserFromDb(database: typeof db, id: string) {
       id: user.id,
       name: user.name,
       discordUserId: user.discordUserId,
+      avatarUrl: user.avatarUrl,
       activeGames: user.activeGames,
       createdAt: user.createdAt,
     })

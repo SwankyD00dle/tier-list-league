@@ -9,7 +9,12 @@ import { eq } from "drizzle-orm";
 import type { db } from "../../../database/client";
 import user from "../../../database/schema/user";
 import { clearAuthCookieOptions, OAUTH_STATE_COOKIE } from "../../auth/cookies";
-import { discordDisplayName, exchangeDiscordCode, fetchDiscordUser } from "../../auth/discord";
+import {
+  discordAvatarUrl,
+  discordDisplayName,
+  exchangeDiscordCode,
+  fetchDiscordUser,
+} from "../../auth/discord";
 import { createSession, setSessionCookies } from "../../auth/session";
 import { parseCookies } from "../../cookie";
 import type { BaseHandlerConfig } from "../../handler";
@@ -74,6 +79,7 @@ export const discordCallback = (config: BaseHandlerConfig) =>
         const upserted = await upsertUserByDiscordId(config.db, {
           discordUserId: discordUser.id,
           name,
+          avatarUrl: discordAvatarUrl(discordUser),
         });
 
         if (!upserted) {
@@ -106,7 +112,7 @@ export const discordCallback = (config: BaseHandlerConfig) =>
 
 async function upsertUserByDiscordId(
   database: typeof db,
-  values: { discordUserId: string; name: string },
+  values: { discordUserId: string; name: string; avatarUrl: string },
 ) {
   const [existing] = await database
     .select({
@@ -121,7 +127,7 @@ async function upsertUserByDiscordId(
   if (existing) {
     const [updated] = await database
       .update(user)
-      .set({ name: values.name })
+      .set({ name: values.name, avatarUrl: values.avatarUrl })
       .where(eq(user.id, existing.id))
       .returning({
         id: user.id,
@@ -136,6 +142,7 @@ async function upsertUserByDiscordId(
     .values({
       id: randomUUID(),
       name: values.name,
+      avatarUrl: values.avatarUrl,
       discordUserId: values.discordUserId,
     })
     .returning({

@@ -46,7 +46,12 @@ export const emailAuth = (config: BaseHandlerConfig, mode: "register" | "sign-in
             code: "TOO_MANY_ATTEMPTS",
             message: "Too many attempts. Try again in 15 minutes.",
           });
-        let identity: { id: string; name: string; discordUserId: string | null };
+        let identity: {
+          id: string;
+          name: string;
+          discordUserId: string | null;
+          avatarUrl: string | null;
+        };
         let session: Awaited<ReturnType<typeof createSession>>;
         if (mode === "register" && isRegisterRequest(req)) {
           const passwordHash = await hashPassword(req.body.password);
@@ -54,7 +59,12 @@ export const emailAuth = (config: BaseHandlerConfig, mode: "register" | "sign-in
             const [created] = await tx
               .insert(user)
               .values({ id: randomUUID(), name: req.body.name.trim() })
-              .returning({ id: user.id, name: user.name, discordUserId: user.discordUserId });
+              .returning({
+                id: user.id,
+                name: user.name,
+                avatarUrl: user.avatarUrl,
+                discordUserId: user.discordUserId,
+              });
             if (!created) throw new Error("USER_INSERT_FAILED");
             const [credential] = await tx
               .insert(emailCredential)
@@ -74,6 +84,7 @@ export const emailAuth = (config: BaseHandlerConfig, mode: "register" | "sign-in
             .select({
               id: user.id,
               name: user.name,
+              avatarUrl: user.avatarUrl,
               discordUserId: user.discordUserId,
               passwordHash: emailCredential.passwordHash,
             })
@@ -88,7 +99,12 @@ export const emailAuth = (config: BaseHandlerConfig, mode: "register" | "sign-in
               code: "INVALID_CREDENTIALS",
               message: "Email or password is incorrect",
             });
-          identity = { id: found.id, name: found.name, discordUserId: found.discordUserId };
+          identity = {
+            avatarUrl: found.avatarUrl,
+            id: found.id,
+            name: found.name,
+            discordUserId: found.discordUserId,
+          };
           session = await createSession(config.db, {
             sub: found.id,
             discordUserId: found.discordUserId,

@@ -31,6 +31,7 @@ describe("response typechecks", () => {
         id: userId,
         name: "Swanky",
         discordUserId: "1234",
+        avatarUrl: null,
         activeGames: [],
         createdAt: "2026-07-26T00:00:00.000Z",
       },

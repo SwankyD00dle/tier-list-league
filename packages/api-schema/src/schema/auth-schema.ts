@@ -51,6 +51,7 @@ export const meResponseSchema = z.extend(apiSuccessResponseSchema, {
   id: z.uuid(),
   name: z.string(),
   discordUserId: z.nullable(z.string()),
+  avatarUrl: z.nullable(z.string()),
 });
 
 export type MeResponse = ZodInfer<typeof meResponseSchema>;

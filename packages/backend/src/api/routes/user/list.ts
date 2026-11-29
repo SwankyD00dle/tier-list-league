@@ -36,6 +36,7 @@ export const listUsers = (config: BaseHandlerConfig) =>
           id: row.id,
           name: row.name,
           discordUserId: row.discordUserId,
+          avatarUrl: row.avatarUrl,
           activeGames: row.activeGames,
           createdAt: row.createdAt.toISOString(),
         })),
@@ -49,6 +50,7 @@ function listUsersFromDb(database: typeof db) {
       id: user.id,
       name: user.name,
       discordUserId: user.discordUserId,
+      avatarUrl: user.avatarUrl,
       activeGames: user.activeGames,
       createdAt: user.createdAt,
     })

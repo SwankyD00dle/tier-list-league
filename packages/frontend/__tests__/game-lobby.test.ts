@@ -32,6 +32,7 @@ const admin = {
   id: "admin",
   name: "Alex",
   discordUserId: "1",
+  avatarUrl: null,
   activeGames: [],
   createdAt: "2026-10-14T00:00:00.000Z",
 };
