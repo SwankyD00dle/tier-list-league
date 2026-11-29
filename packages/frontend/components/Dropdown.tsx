@@ -55,7 +55,7 @@ function DropdownRoot({ label, trigger, children }: Props) {
           id={id}
           aria-label={label}
           tabIndex={-1}
-          className="absolute top-full right-0 z-10 mt-2 flex w-72 max-w-[calc(100vw-5rem)] flex-col gap-3 rounded-xl border border-gray-200 bg-white p-4 text-gray-900 shadow-lg"
+          className="absolute top-full right-0 z-20 mt-2 flex w-72 max-w-[calc(100vw-5rem)] flex-col gap-3 rounded-xl border border-gray-200 bg-white p-4 text-gray-900 shadow-lg"
           onKeyDown={(event) => {
             if (event.key === "Escape") {
               event.stopPropagation();

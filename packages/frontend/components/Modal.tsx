@@ -4,6 +4,7 @@ import {
   createContext,
   type FormEventHandler,
   type ReactNode,
+  type UIEventHandler,
   useContext,
   useEffect,
   useId,
@@ -81,10 +82,20 @@ function ModalHeader({ children }: { children: ReactNode }) {
   );
 }
 
-function ModalContent({ children }: { children: ReactNode }) {
+function ModalContent({
+  children,
+  flushTop = false,
+  onScroll,
+}: {
+  children: ReactNode;
+  flushTop?: boolean;
+  onScroll?: UIEventHandler<HTMLDivElement>;
+}) {
   return (
-    <div className="min-h-0 overflow-y-auto overscroll-contain">
-      <div className="flex flex-col gap-4 px-6 py-2">{children}</div>
+    <div className="min-h-0 overflow-y-auto overscroll-contain" onScroll={onScroll}>
+      <div className={`flex flex-col gap-4 px-6 pb-2 ${flushTop ? "pt-0" : "pt-2"}`}>
+        {children}
+      </div>
     </div>
   );
 }

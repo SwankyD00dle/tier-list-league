@@ -103,13 +103,14 @@ async function open(userId = "player", currentGame = game) {
       roundId="round"
       game={currentGame}
       userId={userId}
+      users={[]}
       name={(id) => id}
       onClose={vi.fn()}
       onRefresh={onRefresh}
       onScored={onScored}
     />,
   );
-  await screen.findByRole("heading", { name: "Food" });
+  await screen.findByRole("heading", { name: /^Round 1/ });
   return { onScored, onRefresh };
 }
 async function focus() {
@@ -120,15 +121,30 @@ async function focus() {
 describe("round play", () => {
   it("renders all tiers including empties and only offers eligible text guesses", async () => {
     await open();
+    expect(screen.queryByText("Food")).toBeNull();
     expect(screen.getAllByText("Empty")).toHaveLength(7);
     expect(screen.getByText("SS")).toBeTruthy();
     expect(screen.getByText("F")).toBeTruthy();
-    expect(screen.getByLabelText(/Your guess/).tagName).toBe("TEXTAREA");
-    expect(screen.getByText("player, admin")).toBeTruthy();
+    expect(screen.getByLabelText(/Your guess/).tagName).toBe("INPUT");
+    expect(screen.queryByText("player, admin")).toBeNull();
     expect(screen.queryByRole("button", { name: "Finalize awards" })).toBeNull();
   });
   it.each(["host", "new-player"])("does not allow %s to guess", async (user) => {
     await open(user, { ...game, participants: [...game.participants, "new-player"] });
+    const topic = screen.queryByLabelText("Your topic:");
+    expect(!!topic).toBe(user === "host");
+    if (user === "host") {
+      expect(topic).toHaveProperty("type", "password");
+      expect(topic).toHaveProperty("value", "Food");
+      expect(topic).toHaveProperty("readOnly", true);
+      fireEvent.click(screen.getByRole("button", { name: "Reveal topic" }));
+      expect(topic).toHaveProperty("type", "text");
+      expect(topic).toHaveProperty("value", "Food");
+      fireEvent.click(screen.getByRole("button", { name: "Hide topic" }));
+      expect(topic).toHaveProperty("type", "password");
+    } else {
+      expect(screen.queryByRole("button", { name: "Reveal topic" })).toBeNull();
+    }
     expect(screen.queryByRole("button", { name: "Submit guess" })).toBeNull();
   });
   it("loads an existing guess, preserves edits on refresh/failure, and replaces it", async () => {
@@ -208,7 +224,7 @@ describe("round play", () => {
     await act(async () => resolve(ok(result)));
     expect(onScored).toHaveBeenCalledWith(result);
   });
-  it("shows finalized guesses, awards, deltas, and disables finished gameplay", async () => {
+  it("hides round results and disables finished gameplay", async () => {
     round = {
       ...base,
       phase: "finalized",
@@ -226,9 +242,10 @@ describe("round play", () => {
     };
     guesses = [guess];
     await open("player", { ...game, status: "finished" });
-    expect(screen.getByText("Winning guess")).toBeTruthy();
-    expect(screen.getByText("Wonderful")).toBeTruthy();
-    expect(screen.getByText(/player: \+4 points/)).toBeTruthy();
+    expect(screen.queryByText("Winning guess")).toBeNull();
+    expect(screen.queryByText("Wonderful")).toBeNull();
+    expect(screen.queryByText(/player: \+4 points/)).toBeNull();
+    expect(screen.getByLabelText("Your guess:")).toHaveProperty("readOnly", true);
     expect(
       screen.queryByRole("button", { name: /Submit guess|Finalize awards|Add your own/ }),
     ).toBeNull();
@@ -261,8 +278,9 @@ it("treats a passed deadline as a cutoff without advancing the phase locally", a
   round.endsAt = "2000-01-01T00:00:00.000Z";
   await open();
   expect(screen.queryByRole("button", { name: "Submit guess" })).toBeNull();
-  expect(screen.getByText("Guessing open")).toBeTruthy();
-  expect(screen.getByText(/Deadline passed/)).toBeTruthy();
+  expect(screen.queryByText("Guessing open")).toBeNull();
+  expect(screen.queryByText(/Guessing deadline|Deadline passed/)).toBeNull();
+  expect(screen.queryByText("Waiting for guesses")).toBeNull();
 });
 it("keeps host award choices on recoverable errors and refreshes on stale responses", async () => {
   round.phase = "judging";
@@ -280,7 +298,8 @@ it("keeps host award choices on recoverable errors and refreshes on stale respon
   await screen.findByRole("alert");
   expect(screen.getByRole("radio")).toHaveProperty("checked", true);
   fireEvent.click(screen.getByRole("button", { name: "Finalize awards" }));
-  await screen.findByRole("heading", { name: "Round results" });
+  await waitFor(() => expect(screen.queryByRole("button", { name: "Finalize awards" })).toBeNull());
+  expect(screen.queryByRole("heading", { name: "Round results" })).toBeNull();
   expect(onRefresh).toHaveBeenCalledTimes(2);
 });
 
@@ -289,6 +308,7 @@ it("clears personal guesses and drafts when the signed-in account changes", asyn
   const props = {
     roundId: "round",
     game,
+    users: [],
     name: (id: string) => id,
     onClose: vi.fn(),
     onRefresh: vi.fn(),

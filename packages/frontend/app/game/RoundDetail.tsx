@@ -5,28 +5,21 @@ import type {
   GetRoundGuessesResponse,
   GetRoundResponse,
   GetTierListResponse,
+  ListUsersResponse,
   RecordGameScoreResponse,
 } from "@tier-list-league/api-schema";
-import { useRef, useState } from "react";
+import { useId, useRef, useState } from "react";
 import { type ApiResult, api } from "@/api/api";
 import { usePolling } from "@/api/usePolling";
-import { Badge } from "@/components/Badge";
 import { Button } from "@/components/Button";
+import { Icon } from "@/components/Icon";
 import { Modal } from "@/components/Modal";
-import { RequiredMark } from "@/components/RequiredMark";
-import { TextArea } from "@/components/TextArea";
 import { TextInput } from "@/components/TextInput";
+import { Avatar } from "./Avatar";
 import { HostSubmissionModal } from "./HostSubmissionModal";
 import { RequestError } from "./RequestError";
 import { TierListDisplay } from "./TierListDisplay";
 import { expired } from "./util";
-
-const phaseLabel = {
-  awaiting_host: "Waiting for host submission",
-  guessing: "Guessing open",
-  judging: "Waiting for host to judge",
-  finalized: "Finalized",
-};
 
 type Guesses = GetRoundGuessesResponse["guesses"];
 type Detail = {
@@ -38,6 +31,7 @@ type Props = {
   roundId: string;
   game: GetGameResponse["game"];
   userId: string;
+  users: ListUsersResponse["users"];
   name: (id: string) => string;
   onClose: () => void;
   onRefresh: () => void;
@@ -46,6 +40,7 @@ type Props = {
 };
 
 export function RoundDetail(props: Props) {
+  const [topicCollapse, setTopicCollapse] = useState(0);
   const { data, error, refresh } = usePolling<Detail>(
     `${props.roundId}:${props.userId}`,
     async () => {
@@ -79,8 +74,38 @@ export function RoundDetail(props: Props) {
   };
   return (
     <Modal onClose={props.onClose}>
-      <Modal.Header>Round {data?.round.roundNumber ?? "details"}</Modal.Header>
-      <Modal.Content>
+      <Modal.Header>
+        <span className="flex flex-wrap items-center gap-x-3 gap-y-1">
+          <span>Round {data?.round.roundNumber ?? "details"}</span>
+          {data ? (
+            <span className="flex min-w-0 items-center gap-1 font-normal text-gray-600">
+              <span aria-hidden="true" className="mr-2">
+                ·
+              </span>
+              Host:
+              {data.round.hostedBy ? (
+                <span className="flex min-w-0 items-center gap-3">
+                  <Avatar
+                    showInitial
+                    name={props.name(data.round.hostedBy)}
+                    url={props.users.find((user) => user.id === data.round.hostedBy)?.avatarUrl}
+                    size="sm"
+                  />
+                  <span className="min-w-0 break-words">{props.name(data.round.hostedBy)}</span>
+                </span>
+              ) : (
+                "Unassigned"
+              )}
+            </span>
+          ) : null}
+        </span>
+      </Modal.Header>
+      <Modal.Content
+        flushTop
+        onScroll={(event) =>
+          setTopicCollapse(Math.min(1, Math.max(0, event.currentTarget.scrollTop / 96)))
+        }
+      >
         {error ? <RequestError error={error} retry={reload} /> : null}
         {!data && !error ? <p role="status">Loading round…</p> : null}
         {data ? (
@@ -88,20 +113,12 @@ export function RoundDetail(props: Props) {
             key={`${props.userId}:${data.round.id}:${data.round.hostedBy}:${data.round.tierList ?? "none"}`}
             {...props}
             detail={data}
+            topicCollapse={topicCollapse}
             refresh={reload}
             disabled={props.disabled || !!error}
           />
         ) : null}
       </Modal.Content>
-      <Modal.Footer>
-        <button
-          type="button"
-          onClick={props.onClose}
-          className="rounded-lg px-4 py-2 hover:bg-gray-100"
-        >
-          Back to game
-        </button>
-      </Modal.Footer>
     </Modal>
   );
 }
@@ -114,7 +131,8 @@ function RoundContent({
   refresh,
   onScored,
   disabled,
-}: Props & { detail: Detail; refresh: () => void }) {
+  topicCollapse,
+}: Props & { detail: Detail; refresh: () => void; topicCollapse: number }) {
   const { round, guesses, lists } = detail;
   const ownGuess = guesses.find((guess) => guess.createdBy === userId);
   const [draft, setDraft] = useState<string | null>(null);
@@ -126,6 +144,8 @@ function RoundContent({
   const [awarded, setAwarded] = useState(false);
   const [confirmed, setConfirmed] = useState(false);
   const [editingList, setEditingList] = useState(false);
+  const [topicRevealed, setTopicRevealed] = useState(false);
+  const topicId = useId();
   const host = round.hostedBy === userId;
   const memberCanPlay = game.status === "active" && game.participants.includes(userId);
   const active = memberCanPlay && !disabled;
@@ -158,26 +178,100 @@ function RoundContent({
 
   return (
     <div className="flex flex-col gap-4">
-      <div>
-        <h3 className="break-words font-semibold text-xl">{round.topic || "Topic to be chosen"}</h3>
-        <p className="text-gray-600">
-          Host: {round.hostedBy ? name(round.hostedBy) : "Unassigned"}
-        </p>
-        <Badge>{phaseLabel[round.phase]}</Badge>
-      </div>
-      {round.endsAt ? (
-        <p className="text-gray-600 text-sm">
-          Guessing deadline:{" "}
-          <time dateTime={round.endsAt}>{new Date(round.endsAt).toLocaleString()}</time>
-          {expired(round) && round.phase !== "finalized"
-            ? " · Deadline passed. The server decides whether to judge or reassign an empty round."
-            : ""}
-        </p>
-      ) : (
-        <p className="text-gray-600 text-sm">
-          A {game.timeoutDays}-day guessing window starts with the host submission.
-        </p>
-      )}
+      {host || canGuess || ownGuess ? (
+        <div className="sticky top-0 z-10 bg-white">
+          {host ? (
+            <div
+              className="grid items-center"
+              style={{ gridTemplateColumns: `${(1 - topicCollapse) * 6}rem minmax(0, 1fr)` }}
+            >
+              <div className="min-w-0 overflow-hidden">
+                <label
+                  htmlFor={topicId}
+                  className="block whitespace-nowrap motion-reduce:transform-none"
+                  style={{
+                    transform: `translateX(-${topicCollapse * 100}%)`,
+                    opacity: 1 - topicCollapse,
+                  }}
+                >
+                  Your topic:
+                </label>
+              </div>
+              <div className="relative min-w-0 flex-1">
+                <TextInput
+                  id={topicId}
+                  type={topicRevealed ? "text" : "password"}
+                  value={round.topic ?? ""}
+                  placeholder="Topic to be chosen"
+                  autoComplete="off"
+                  readOnly
+                  className="w-full pr-12 focus:outline-2 focus:-outline-offset-2 focus:outline-[#5865F2] [&::-ms-reveal]:hidden"
+                />
+                <button
+                  type="button"
+                  aria-label={topicRevealed ? "Hide topic" : "Reveal topic"}
+                  aria-controls={topicId}
+                  aria-pressed={topicRevealed}
+                  onClick={() => setTopicRevealed((revealed) => !revealed)}
+                  className="absolute inset-y-1 right-1 flex w-9 items-center justify-center rounded-md text-gray-600 hover:bg-gray-100 focus-visible:outline-2 focus-visible:outline-[#5865F2]"
+                >
+                  <Icon name={topicRevealed ? "eyeOff" : "eye"} />
+                </button>
+              </div>
+            </div>
+          ) : null}
+          {!host ? (
+            <form
+              className="flex flex-col gap-2"
+              onSubmit={(event) => {
+                event.preventDefault();
+                if (!canGuess) return;
+                const text = (draft ?? ownGuess?.data ?? "").trim();
+                if (!text) return;
+                void mutate(
+                  () => api.submitGuess(round.id, { userId, data: text }),
+                  () => {
+                    setConfirmed(true);
+                    setDraft(text);
+                  },
+                );
+              }}
+            >
+              <div className="flex flex-wrap items-center gap-2">
+                <label className="flex min-w-0 flex-[1_1_14rem] items-center gap-3">
+                  <span className="shrink-0">Your guess:</span>
+                  <TextInput
+                    className="w-full focus:outline-2 focus:-outline-offset-2 focus:outline-[#5865F2]"
+                    maxLength={2000}
+                    required={canGuess}
+                    readOnly={!canGuess}
+                    disabled={busy}
+                    value={canGuess ? (draft ?? ownGuess?.data ?? "") : (ownGuess?.data ?? "")}
+                    onChange={(event) => {
+                      setDraft(event.target.value);
+                      setConfirmed(false);
+                    }}
+                  />
+                </label>
+                {canGuess ? (
+                  <Button
+                    type="submit"
+                    aria-label={ownGuess ? "Replace guess" : "Submit guess"}
+                    disabled={busy || !(draft ?? ownGuess?.data ?? "").trim()}
+                  >
+                    {busy ? "Saving…" : ownGuess ? "Update" : "Submit"}
+                  </Button>
+                ) : null}
+              </div>
+              {ownGuess || confirmed ? (
+                <p role="status" className="text-green-800 text-sm">
+                  Guess submitted.
+                </p>
+              ) : null}
+            </form>
+          ) : null}
+        </div>
+      ) : null}
       {round.phase === "awaiting_host" ? (
         <p className="text-gray-600">
           Waiting for {round.hostedBy ? name(round.hostedBy) : "the admin to assign a host"}. Empty
@@ -199,73 +293,18 @@ function RoundContent({
           }}
         />
       ) : null}
-      {canGuess ? (
-        <form
-          onSubmit={(event) => {
-            event.preventDefault();
-            const text = (draft ?? ownGuess?.data ?? "").trim();
-            if (!text) return;
-            void mutate(
-              () => api.submitGuess(round.id, { userId, data: text }),
-              () => {
-                setConfirmed(true);
-                setDraft(text);
-              },
-            );
-          }}
-          className="flex flex-col gap-3"
-        >
-          <label className="flex flex-col gap-1 font-medium">
-            <span>
-              Your guess <RequiredMark />
-            </span>
-            <TextArea
-              rows={3}
-              maxLength={2000}
-              required
-              disabled={busy}
-              value={draft ?? ownGuess?.data ?? ""}
-              onChange={(event) => {
-                setDraft(event.target.value);
-                setConfirmed(false);
-              }}
-            />
-          </label>
-          <p className="text-gray-500 text-sm">
-            Write a text guess. You can replace it until guessing closes.
-          </p>
-          <Button type="submit" disabled={busy || !(draft ?? ownGuess?.data ?? "").trim()}>
-            {busy ? "Saving…" : ownGuess ? "Replace guess" : "Submit guess"}
-          </Button>
-        </form>
-      ) : null}
-      {ownGuess || confirmed ? (
-        <p role="status" className="text-green-800">
-          Guess submitted.{round.phase === "guessing" ? " Waiting for the other players." : ""}
-        </p>
-      ) : null}
-      {ownGuess && !canGuess && round.phase !== "finalized" ? (
-        <p className="whitespace-pre-wrap break-words">Your guess: {ownGuess.data}</p>
-      ) : null}
-      {round.phase === "guessing" ? (
-        <div>
-          <h4 className="font-medium">Waiting for guesses</h4>
-          <p className="text-gray-600">
-            {round.pendingGuessers.map(name).join(", ") || "Checking submissions…"}
-          </p>
-          {!host && !ownGuess && !round.pendingGuessers.includes(userId) ? (
-            <p>You joined after guessing opened. You can guess next round.</p>
-          ) : null}
-        </div>
+      {round.phase === "guessing" &&
+      !host &&
+      !ownGuess &&
+      !round.pendingGuessers.includes(userId) ? (
+        <p>You joined after guessing opened. You can guess next round.</p>
       ) : null}
       {round.phase === "judging" && !host ? (
         <p>
           Waiting for {round.hostedBy ? name(round.hostedBy) : "the host"} to choose the awards.
         </p>
       ) : null}
-      {awarded && round.phase !== "finalized" ? (
-        <p role="status">Awards recorded. Loading results…</p>
-      ) : null}
+      {awarded && round.phase !== "finalized" ? <p role="status">Awards recorded.</p> : null}
       {canJudge ? (
         <form
           className="flex flex-col gap-4"
@@ -371,37 +410,6 @@ function RoundContent({
             {busy ? "Recording awards…" : "Finalize awards"}
           </Button>
         </form>
-      ) : null}
-      {round.phase === "finalized" ? (
-        <section className="flex flex-col gap-3">
-          <h4 className="font-semibold text-lg">Round results</h4>
-          {guesses.map((guess) => (
-            <div key={guess.id} className="rounded-xl border border-gray-200 p-3">
-              <p className="whitespace-pre-wrap break-words">
-                <strong>{guess.createdBy ? name(guess.createdBy) : "Former player"}</strong>:{" "}
-                {guess.data}
-              </p>
-              {round.winningGuess === guess.id ? <Badge>Winning guess</Badge> : null}
-              {round.honorableMentionDetails
-                .filter((mention) => mention.guessId === guess.id)
-                .map((mention) => (
-                  <p key={mention.guessId} className="break-words text-indigo-700">
-                    {mention.title}
-                  </p>
-                ))}
-            </div>
-          ))}
-          <ul>
-            {Object.entries(round.scoreDeltas).map(([id, delta]) => (
-              <li key={id}>
-                {name(id)}: +{delta.score} points{" "}
-                <span className="text-gray-500">
-                  ({delta.entries.map((entry) => entry.reason).join(", ")})
-                </span>
-              </li>
-            ))}
-          </ul>
-        </section>
       ) : null}
       {active && !host && (round.phase === "guessing" || round.phase === "judging") ? (
         <button

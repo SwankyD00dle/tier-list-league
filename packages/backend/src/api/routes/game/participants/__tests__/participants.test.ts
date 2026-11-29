@@ -147,3 +147,19 @@ it.each([
     );
   },
 );
+
+it("rejects removal during an active game without changing membership", async () => {
+  const database = createMockDb({
+    selectResult: [
+      { createdBy: gameId, status: "active", participants: [gameId, existingId, newUserId] },
+    ],
+  });
+  const { res, state } = createMockResponse();
+  await removeParticipant(createMockConfig(database)).handler(
+    await authenticatedRequest({ params: { gameId, userId: newUserId } }),
+    res,
+  );
+  expect(state.statusCode).toBe(409);
+  expect(state.body).toMatchObject({ code: "GAME_IN_PROGRESS" });
+  expect(database.update).not.toHaveBeenCalled();
+});
