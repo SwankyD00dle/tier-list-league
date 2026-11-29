@@ -14,6 +14,9 @@ describe("buildRoutes", () => {
 
     expect(routes.map(({ method, path }) => `${method} ${path}`)).toEqual([
       "GET /api/health",
+      "GET /api/auth/methods",
+      "POST /api/auth/register",
+      "POST /api/auth/sign-in",
       "GET /api/auth/discord",
       "GET /api/auth/discord/callback",
       "POST /api/auth/refresh",

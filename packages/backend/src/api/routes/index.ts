@@ -2,8 +2,10 @@ import type { BaseHandlerConfig } from "../handler";
 import type { RegisteredRoute } from "../router";
 import { discordCallback } from "./auth/callback";
 import { startDiscordAuth } from "./auth/discord";
+import { emailAuth } from "./auth/email";
 import { logout } from "./auth/logout";
 import { getMe } from "./auth/me";
+import { getAuthMethods } from "./auth/methods";
 import { refreshAuth } from "./auth/refresh";
 import { createGame } from "./game/create";
 import { getGame } from "./game/get";
@@ -27,6 +29,9 @@ import { listUsers } from "./user/list";
 export function buildRoutes(config: BaseHandlerConfig): RegisteredRoute[] {
   return [
     { method: "GET", path: "/api/health", definition: healthCheck(config) },
+    { method: "GET", path: "/api/auth/methods", definition: getAuthMethods(config) },
+    { method: "POST", path: "/api/auth/register", definition: emailAuth(config, "register") },
+    { method: "POST", path: "/api/auth/sign-in", definition: emailAuth(config, "sign-in") },
     { method: "GET", path: "/api/auth/discord", definition: startDiscordAuth(config) },
     { method: "GET", path: "/api/auth/discord/callback", definition: discordCallback(config) },
     { method: "POST", path: "/api/auth/refresh", definition: refreshAuth(config) },

@@ -36,12 +36,15 @@ services:
     environment:
       DATABASE_URL: postgres://postgres:postgres@db:5432/tier_list_league
       PORT: "3001"
-      DISCORD_CLIENT_ID: ${DISCORD_CLIENT_ID:?Set DISCORD_CLIENT_ID}
-      DISCORD_CLIENT_SECRET: ${DISCORD_CLIENT_SECRET:?Set DISCORD_CLIENT_SECRET}
+      DISCORD_CLIENT_ID: ${DISCORD_CLIENT_ID:-}
+      DISCORD_CLIENT_SECRET: ${DISCORD_CLIENT_SECRET:-}
       JWT_SECRET: ${JWT_SECRET:?Set JWT_SECRET}
       FRONTEND_URL: ${APP_PUBLIC_URL:-http://localhost:3000}
-      DISCORD_REDIRECT_URI: ${APP_PUBLIC_URL:-http://localhost:3000}/api/auth/discord/callback
+      DISCORD_REDIRECT_URI: ${DISCORD_REDIRECT_URI:-${APP_PUBLIC_URL:-http://localhost:3000}/api/auth/discord/callback}
       COOKIE_SECURE: ${COOKIE_SECURE:-true}
+      ACCESS_TOKEN_TTL_SECONDS: ${ACCESS_TOKEN_TTL_SECONDS:-900}
+      REFRESH_TOKEN_TTL_SECONDS: ${REFRESH_TOKEN_TTL_SECONDS:-2592000}
+      BLOB_READ_WRITE_TOKEN: ${BLOB_READ_WRITE_TOKEN:-}
     depends_on:
       migrate:
         condition: service_completed_successfully
@@ -58,6 +61,7 @@ services:
       args:
         APP_PUBLIC_URL: ${APP_PUBLIC_URL:-http://localhost:3000}
         BACKEND_URL: http://backend:3001
+        NEXT_PUBLIC_API_BASE_URL: ${NEXT_PUBLIC_API_BASE_URL:-}
     init: true
     restart: unless-stopped
     environment:

@@ -1,4 +1,4 @@
-import { getAuthConfig } from "../routes/auth/config";
+import { getDiscordConfig } from "../routes/auth/config";
 
 const DISCORD_AUTHORIZE_URL = "https://discord.com/api/oauth2/authorize";
 const DISCORD_TOKEN_URL = "https://discord.com/api/oauth2/token";
@@ -11,7 +11,7 @@ export interface DiscordUser {
 }
 
 export function buildDiscordAuthorizeUrl(state: string): string {
-  const { discordClientId, discordRedirectUri } = getAuthConfig();
+  const { discordClientId, discordRedirectUri } = requireDiscordConfig();
   const url = new URL(DISCORD_AUTHORIZE_URL);
   url.searchParams.set("client_id", discordClientId);
   url.searchParams.set("redirect_uri", discordRedirectUri);
@@ -31,7 +31,7 @@ function isDiscordAccessTokenResponse(data: unknown): data is { access_token: st
 }
 
 export async function exchangeDiscordCode(code: string): Promise<string> {
-  const { discordClientId, discordClientSecret, discordRedirectUri } = getAuthConfig();
+  const { discordClientId, discordClientSecret, discordRedirectUri } = requireDiscordConfig();
 
   const body = new URLSearchParams({
     client_id: discordClientId,
@@ -100,4 +100,10 @@ export function discordDisplayName(user: DiscordUser): string {
     return user.global_name;
   }
   return user.username;
+}
+
+function requireDiscordConfig() {
+  const config = getDiscordConfig();
+  if (!config) throw new Error("Discord authentication is disabled");
+  return config;
 }

@@ -7,15 +7,14 @@ import { eq } from "drizzle-orm";
 import user from "../../../database/schema/user";
 import {
   ACCESS_TOKEN_COOKIE,
-  authCookieOptions,
   clearAuthCookieOptions,
   REFRESH_TOKEN_COOKIE,
 } from "../../auth/cookies";
+import { setSessionCookies } from "../../auth/session";
 import { rotateRefreshToken, signAccessToken } from "../../auth/tokens";
 import { parseCookies } from "../../cookie";
 import type { BaseHandlerConfig } from "../../handler";
 import { type ApiRequest, type ApiResponse, defineRoute } from "../../route-helper";
-import { getAuthConfig } from "./config";
 
 export const refreshAuth = (config: BaseHandlerConfig) =>
   defineRoute(config.log, {
@@ -26,7 +25,6 @@ export const refreshAuth = (config: BaseHandlerConfig) =>
     response: refreshAuthResponseSchema,
     handler: async (req: ApiRequest, res: ApiResponse<RefreshAuthResponse>) => {
       const { log } = config;
-      const { accessTokenTtlSeconds, refreshTokenTtlSeconds } = getAuthConfig();
 
       try {
         const cookies = parseCookies(req.headers?.cookie);
@@ -75,12 +73,7 @@ export const refreshAuth = (config: BaseHandlerConfig) =>
           discordUserId: found.discordUserId,
         });
 
-        res.setCookie(ACCESS_TOKEN_COOKIE, accessToken, authCookieOptions(accessTokenTtlSeconds));
-        res.setCookie(
-          REFRESH_TOKEN_COOKIE,
-          rotated.token,
-          authCookieOptions(refreshTokenTtlSeconds),
-        );
+        setSessionCookies(res, { accessToken, refreshToken: rotated.token });
 
         return res.status(200).json({ ok: true });
       } catch (error) {

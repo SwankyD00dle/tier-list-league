@@ -1,5 +1,6 @@
 export type { ApiErrorResponse, ApiRequest, ApiSuccessResponse } from "./api-schema";
 export type {
+  AuthMethodsResponse,
   AuthRedirectResponse,
   DiscordCallbackRequest,
   LogoutRequest,
@@ -8,6 +9,8 @@ export type {
   MeResponse,
   RefreshAuthRequest,
   RefreshAuthResponse,
+  RegisterRequest,
+  SignInRequest,
   StartDiscordAuthRequest,
 } from "./auth-schema";
 export type {

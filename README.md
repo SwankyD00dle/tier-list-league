@@ -13,6 +13,8 @@ Web app monorepo (npm workspaces).
 ```bash
 nvm use
 npm install
+cp .env.example .env
+# Start local PostgreSQL; npm run dev generates JWT_SECRET if missing.
 npm run db:migrate --workspace @tier-list-league/backend
 npm run dev
 ```
@@ -25,6 +27,10 @@ curl http://localhost:3000/api/users
 ```
 
 Two processes cannot bind the same TCP port. Port 3001 is an implementation detail used only between the Next proxy and backend; browser and frontend code should use relative `/api/*` URLs on port 3000.
+
+All application configuration lives in the repository root `.env`; see [`.env.example`](.env.example) for supported variables. Backend dev/start, Drizzle commands, avatar seeding, integration tests, and frontend dev/build/start load it automatically, including when invoked from a package directory. Exported environment variables take precedence. Unit tests remain independent of local configuration. Move existing package `.env` or `.env.local` settings into this file and remove the old files. Never put secrets in `NEXT_PUBLIC_*` variables.
+
+`npm run compose -- up --build -d` uses the same root `.env`. Compose substitutes its internal database and proxy addresses and fixed container ports; local `DATABASE_URL`, `BACKEND_URL`, and `PORT` apply to host processes. Injected deployment variables still work without a file via the deployment script.
 
 ## Tooling
 

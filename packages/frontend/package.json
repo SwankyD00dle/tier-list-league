@@ -4,9 +4,9 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "next dev",
-    "build": "next build",
-    "start": "next start",
+    "dev": "node --import ../../scripts/load-env.mjs ../../node_modules/next/dist/bin/next dev --port 3000",
+    "build": "node --import ../../scripts/load-env.mjs ../../node_modules/next/dist/bin/next build",
+    "start": "node --import ../../scripts/load-env.mjs ../../node_modules/next/dist/bin/next start --port 3000",
     "test": "vitest run",
     "test:production": "node scripts/verify-production.mjs",
     "typecheck": "node ../../node_modules/tsc-native/bin/tsc -p tsconfig.json"
