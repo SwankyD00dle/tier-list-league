@@ -8,10 +8,11 @@ From the repository root:
 
 ```bash
 nvm use
-npm install
+corepack enable pnpm
+pnpm install
 cp .env.example .env  # once
 # Set JWT_SECRET in .env to a random value (e.g. openssl rand -hex 32).
-npm run dev
+pnpm run dev
 ```
 
 Open http://localhost:3000. Next.js serves the frontend and proxies `/api/*` to the backend, so frontend code should use the typed `api` client. For a plain fetch or OAuth anchor, use `apiUrl(routes.users)` / `apiUrl(routes.discordAuth)` to retain the configured public prefix.
@@ -47,8 +48,8 @@ fragments, noncanonical paths (dot segments, repeated slashes), and path segment
 URL-unreserved characters (`A-Z a-z 0-9 - . _ ~`) fail configuration instead of losing the prefix.
 
 ```bash
-APP_PUBLIC_URL=https://example.com/ingress/my-app npm run build --workspace @tier-list-league/frontend
-APP_PUBLIC_URL=https://example.com/ingress/my-app npm run start --workspace @tier-list-league/frontend
+APP_PUBLIC_URL=https://example.com/ingress/my-app pnpm --filter @tier-list-league/frontend run build
+APP_PUBLIC_URL=https://example.com/ingress/my-app pnpm --filter @tier-list-league/frontend run start
 ```
 
 - The ingress must forward the **entire pathname** to Next. Do not strip the prefix.

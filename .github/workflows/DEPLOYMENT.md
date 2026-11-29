@@ -33,6 +33,8 @@ rollback after successful cleanup.
 The base Compose file continues to support local builds. The deployment override,
 `packages/backend/docker-compose.images.yml`, removes build definitions and selects
 published images while keeping the existing Compose project and PostgreSQL volume.
+All images install dependencies using the pinned pnpm version and `pnpm-lock.yaml`
+with `--frozen-lockfile`; the sandbox host does not need pnpm installed.
 The frontend image contains Next's standalone server, traced runtime dependencies,
 and static assets rather than the entire build workspace.
 

@@ -4,22 +4,22 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "node --import ../../scripts/load-env.mjs ../../node_modules/tsx/dist/cli.mjs watch src/index.ts",
+    "dev": "node --import ../../scripts/load-env.mjs ./node_modules/tsx/dist/cli.mjs watch src/index.ts",
     "start": "node --import ../../scripts/load-env.mjs --import tsx src/index.ts",
     "typecheck": "node ../../node_modules/tsc-native/bin/tsc -p tsconfig.json",
     "test": "vitest run",
     "test:watch": "vitest",
-    "db:generate": "node --import ../../scripts/load-env.mjs ../../node_modules/drizzle-kit/bin.cjs generate",
-    "db:migrate": "node --import ../../scripts/load-env.mjs ../../node_modules/drizzle-kit/bin.cjs migrate",
-    "db:push": "node --import ../../scripts/load-env.mjs ../../node_modules/drizzle-kit/bin.cjs push",
-    "db:studio": "node --import ../../scripts/load-env.mjs ../../node_modules/drizzle-kit/bin.cjs studio",
-    "test:integration": "node --import ../../scripts/load-env.mjs ../../node_modules/vitest/vitest.mjs run --config vitest.integration.config.ts"
+    "db:generate": "node --import ../../scripts/load-env.mjs ./node_modules/drizzle-kit/bin.cjs generate",
+    "db:migrate": "node --import ../../scripts/load-env.mjs ./node_modules/drizzle-kit/bin.cjs migrate",
+    "db:push": "node --import ../../scripts/load-env.mjs ./node_modules/drizzle-kit/bin.cjs push",
+    "db:studio": "node --import ../../scripts/load-env.mjs ./node_modules/drizzle-kit/bin.cjs studio",
+    "test:integration": "node --import ../../scripts/load-env.mjs ./node_modules/vitest/vitest.mjs run --config vitest.integration.config.ts"
   },
   "exports": {
     "./schema": "./src/database/schema/types.ts"
   },
   "dependencies": {
-    "@tier-list-league/api-schema": "*",
+    "@tier-list-league/api-schema": "workspace:*",
     "drizzle-orm": "1.0.0-rc.4",
     "jose": "^6.2.4",
     "postgres": "^3.4.9",

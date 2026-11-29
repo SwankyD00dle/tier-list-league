@@ -8,11 +8,12 @@ Run the full app from the repository root:
 
 ```bash
 nvm use
-npm install
+corepack enable pnpm
+pnpm install
 cp .env.example .env  # once, from the repository root
 # Set JWT_SECRET in .env to a random value (e.g. openssl rand -hex 32).
-npm run db:migrate --workspace @tier-list-league/backend
-npm run dev
+pnpm --filter @tier-list-league/backend run db:migrate
+pnpm run dev
 ```
 
 The frontend and API share http://localhost:3000. Next.js proxies `/api/*` to the backend's internal listener on port 3001.
@@ -22,7 +23,7 @@ To run only the backend:
 ```bash
 cp .env.example .env  # once, from the repository root
 # Set JWT_SECRET in .env or export it; missing or blank values stop startup.
-npm run dev --workspace @tier-list-league/backend
+pnpm --filter @tier-list-league/backend run dev
 ```
 
 ## Run the full app with Docker Compose
@@ -32,7 +33,7 @@ From the repository root:
 ```bash
 cp .env.example .env  # once
 # Fill in a random JWT_SECRET; Discord credentials are optional.
-npm run compose -- up --build -d
+pnpm run compose up --build -d
 ```
 
 Open http://localhost:3000. Compose starts PostgreSQL, runs migrations once,
@@ -47,28 +48,27 @@ slash**, set `COOKIE_SECURE=true`, and, if using Discord, register
 `<APP_PUBLIC_URL>/api/auth/discord/callback` before starting. Compose
 uses the same public URL for the frontend build/start and backend OAuth configuration.
 Rebuild when the public URL changes. Keep the root `.env` out of version control;
-Docker builds exclude environment files. The frontend image retains build dependencies
-because Next loads its TypeScript configuration at startup.
+Docker builds exclude environment files. The frontend runtime image contains the standalone server and its traced dependencies.
 
 ```bash
-npm run compose -- ps -a
-npm run compose -- logs migrate backend frontend
+pnpm run compose ps -a
+pnpm run compose logs migrate backend frontend
 curl http://localhost:3000/api/health
 ```
 
 For a prefixed endpoint, include its prefix in the health-check URL. Database data
 lives in a Docker volume on the sandbox disk; it is disposable when the sandbox is
-deleted. `npm run compose -- down` retains the volume; adding
+deleted. `pnpm run compose down` retains the volume; adding
 `--volumes` deletes it. Configure the sandbox lifetime explicitly for ongoing hosting.
 
-For host-based `npm run dev`, start a separate local PostgreSQL instance exposing
+For host-based `pnpm run dev`, start a separate local PostgreSQL instance exposing
 localhost:5432; this deployment Compose intentionally keeps database ports internal.
 
 ## Migrations (Drizzle)
 
 ```bash
-npm run db:generate --workspace @tier-list-league/backend
-npm run db:migrate --workspace @tier-list-league/backend
+pnpm --filter @tier-list-league/backend run db:generate
+pnpm --filter @tier-list-league/backend run db:migrate
 ```
 
 `db:push` (dev-only sync) and `db:studio` are also available.
@@ -304,14 +304,14 @@ remain a game participant. A game-row lock serializes that check with removal.
 
 ## PostgreSQL integration tests
 
-Unit tests (`npm test`) need no database. Refresh-token and game-flow integration tests use the
+Unit tests (`pnpm test`) need no database. Refresh-token and game-flow integration tests use the
 existing `postgres` client and Drizzle against a real PostgreSQL server, including
 two connections competing for the same token and rollback on failed replacement.
 
 From the repository root, run the isolated Docker suite:
 
 ```bash
-npm run test:integration --workspace @tier-list-league/backend
+pnpm --filter @tier-list-league/backend run test:integration
 ```
 
 Vitest global setup starts PostgreSQL 17 with Docker Compose on a dynamically
@@ -323,7 +323,7 @@ Or supply an existing disposable database:
 
 ```bash
 TEST_DATABASE_URL=postgres://postgres:postgres@localhost:5432/tier_list_league_test \
-  npm run test:integration --workspace @tier-list-league/backend
+  pnpm --filter @tier-list-league/backend run test:integration
 ```
 
 When `TEST_DATABASE_URL` is supplied, global setup uses that database without

@@ -22,7 +22,7 @@ function stop(signal = "SIGTERM") {
 }
 
 function start(args, env) {
-  const child = spawn("npm", args, { env: { ...process.env, ...env }, stdio: "inherit" });
+  const child = spawn("pnpm", args, { env: { ...process.env, ...env }, stdio: "inherit" });
   children.push(child);
   child.on("exit", (code, signal) => {
     if (!stopping) {
@@ -59,11 +59,11 @@ process.on("SIGINT", () => stop("SIGINT"));
 process.on("SIGTERM", () => stop("SIGTERM"));
 
 const backendPort = Number(process.env.PORT ?? 3001);
-start(["run", "dev", "--workspace", "@tier-list-league/backend"], {});
+start(["--filter", "@tier-list-league/backend", "run", "dev"], {});
 
 try {
   await waitForPort(backendPort);
-  start(["run", "dev", "--workspace", "@tier-list-league/frontend", "--", "-p", "3000"], {
+  start(["--filter", "@tier-list-league/frontend", "run", "dev", "-p", "3000"], {
     BACKEND_URL: process.env.BACKEND_URL ?? `http://localhost:${backendPort}`,
   });
 } catch (error) {
