@@ -104,11 +104,6 @@ makes tier-list reads share the submission item-string schema; route and schema 
   Browser runs reported no uncaught page errors. Honorable-mention titles/caps are covered by
   component tests and the backend integration suite; the browser games had three players.
 
-[Desktop guessing](../../artifacts/remaining-ui/02-guess-desktop.png),
-[host judging](../../artifacts/remaining-ui/03-judging.png),
-[round results](../../artifacts/remaining-ui/04-round-results.png),
-[joint winners](../../artifacts/remaining-ui/06-finished-game.png),
-[mobile settings](../../artifacts/remaining-ui/09-settings-mobile.png), and
-[mobile points winner](../../artifacts/remaining-ui/10-points-winner-mobile.png).
+Screenshots are attached to [PR #37](https://github.com/SwankyD00dle/tier-list-league/pull/37).
 
 This verifies local Chrome behavior, not a deployed environment or other browser engines.
