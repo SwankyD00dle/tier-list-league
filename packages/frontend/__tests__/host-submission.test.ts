@@ -162,3 +162,34 @@ it("preserves existing custom tiers when submitting again", async () => {
   await screen.findByRole("alert");
   expect(api.submitTierList).toHaveBeenCalledWith("round", { userId: "host", data: initialData });
 });
+
+it("renames a tier without losing focus or its items", async () => {
+  vi.mocked(api.submitTierList).mockResolvedValue(failure);
+  open();
+  fireEvent.change(screen.getByLabelText("S tier"), { target: { value: "Pizza" } });
+  const name = screen.getByLabelText("Tier 1 name");
+  name.focus();
+  fireEvent.change(name, { target: { value: "Favorites" } });
+  expect(document.activeElement).toBe(name);
+  expect(screen.getByLabelText("Favorites tier")).toHaveProperty("value", "Pizza");
+  submit();
+  await screen.findByRole("alert");
+  expect(api.submitTierList).toHaveBeenCalledWith("round", {
+    userId: "host",
+    data: { Favorites: ["Pizza"], A: [], B: [], C: [], D: [], F: [] },
+  });
+  expect(name).toHaveProperty("value", "Favorites");
+});
+
+it.each([" ", " A "])("blocks invalid tier name %j without dropping items", (value) => {
+  open();
+  fireEvent.change(screen.getByLabelText("S tier"), { target: { value: "Pizza" } });
+  fireEvent.change(screen.getByLabelText("Tier 1 name"), { target: { value } });
+  expect(screen.getByRole("button", { name: "Submit tier list" })).toHaveProperty("disabled", true);
+  submit();
+  expect(api.submitTierList).not.toHaveBeenCalled();
+  expect(screen.getByRole("alert")).toBeTruthy();
+  fireEvent.change(screen.getByLabelText("Tier 1 name"), { target: { value: "Favorites" } });
+  expect(screen.getByLabelText("Favorites tier")).toHaveProperty("value", "Pizza");
+  expect(screen.queryByRole("alert")).toBeNull();
+});

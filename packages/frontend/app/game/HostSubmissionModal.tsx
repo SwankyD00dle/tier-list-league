@@ -33,29 +33,30 @@ export function HostSubmissionModal({
   initialData,
   disabled = false,
 }: HostSubmissionModalProps) {
-  const [tiers] = useState(() => (initialData ? Object.keys(initialData) : [...defaultTiers]));
   const [topic, setTopic] = useState(round.topic);
-  const [items, setItems] = useState<Record<keyof TierData, TextItem[]>>(
-    () =>
-      Object.fromEntries(
-        tiers.map((tier) => [
-          tier,
-          (initialData?.[tier]?.length ? initialData[tier] : [""]).map((value, index) => ({
-            id: `${tier}-${index}`,
-            value,
-          })),
-        ]),
-      ) as Record<keyof TierData, TextItem[]>,
+  const [tiers, setTiers] = useState(() =>
+    (initialData ? Object.keys(initialData) : [...defaultTiers]).map((name, index) => ({
+      id: `tier-${index}`,
+      name,
+      items: (initialData?.[name]?.length ? initialData[name] : [""]).map((value, itemIndex) => ({
+        id: `tier-${index}-${itemIndex}`,
+        value,
+      })) as TextItem[],
+    })),
   );
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const hasItems = Object.values(items).some((tierItems) =>
-    tierItems.some((item) => item.value.trim()),
-  );
+  const hasItems = tiers.some((tier) => tier.items.some((item) => item.value.trim()));
+  const tierNames = tiers.map((tier) => tier.name.trim());
+  const nameError = tierNames.some((name) => !name)
+    ? "Give each tier a name."
+    : new Set(tierNames).size !== tierNames.length
+      ? "Each tier needs a unique name."
+      : null;
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (disabled || submitting || !topic.trim() || !hasItems) return;
+    if (disabled || submitting || !topic.trim() || !hasItems || nameError) return;
     setSubmitting(true);
     setError(null);
     try {
@@ -68,9 +69,9 @@ export function HostSubmissionModal({
         }
       }
       const data: TierData = Object.fromEntries(
-        Object.entries(items).map(([tier, tierItems]) => [
-          tier,
-          tierItems.map((item) => item.value.trim()).filter(Boolean),
+        tiers.map((tier) => [
+          tier.name.trim(),
+          tier.items.map((item) => item.value.trim()).filter(Boolean),
         ]),
       );
       const result = await api.submitTierList(round.id, { userId, data });
@@ -108,17 +109,42 @@ export function HostSubmissionModal({
             <p>This optional tier list is separate from your text guess.</p>
           )}
           <p className="text-gray-600 text-sm">You can leave tiers empty.</p>
-          {Object.entries(items).map(([tier, tierItems]) => (
-            <div key={tier} className="flex items-start gap-3">
-              <span className="w-8 shrink-0 pt-2 font-semibold">{tier}</span>
+          {tiers.map((tier, index) => (
+            <div key={tier.id} className="flex items-start gap-3">
+              <TextInput
+                aria-label={`Tier ${index + 1} name`}
+                value={tier.name}
+                required
+                aria-invalid={!!nameError}
+                aria-describedby={nameError ? "tier-name-error" : undefined}
+                onChange={(event) =>
+                  setTiers((current) =>
+                    current.map((entry) =>
+                      entry.id === tier.id ? { ...entry, name: event.target.value } : entry,
+                    ),
+                  )
+                }
+                className="w-24 shrink-0 font-semibold sm:w-32"
+              />
               <ItemInputs
-                label={`${tier} tier`}
-                items={tierItems}
-                onChange={(next) => setItems((current) => ({ ...current, [tier]: next }))}
+                label={`${tier.name} tier`}
+                items={tier.items}
+                onChange={(next) =>
+                  setTiers((current) =>
+                    current.map((entry) =>
+                      entry.id === tier.id ? { ...entry, items: next } : entry,
+                    ),
+                  )
+                }
               />
             </div>
           ))}
         </fieldset>
+        {nameError ? (
+          <p id="tier-name-error" role="alert" className="text-red-700 text-sm">
+            {nameError}
+          </p>
+        ) : null}
         {error ? (
           <p role="alert" className="text-red-700 text-sm">
             {error}
@@ -126,7 +152,10 @@ export function HostSubmissionModal({
         ) : null}
       </Modal.Content>
       <Modal.Footer>
-        <Button type="submit" disabled={disabled || submitting || !topic.trim() || !hasItems}>
+        <Button
+          type="submit"
+          disabled={disabled || submitting || !topic.trim() || !hasItems || !!nameError}
+        >
           {submitting ? "Submitting…" : "Submit tier list"}
         </Button>
       </Modal.Footer>
