@@ -1,8 +1,3 @@
----
-name: typescript-style
-description: Apply TypeScript styling conventions for tier-list-league. Use when writing or editing TypeScript/JavaScript code in this repository, adding variables, types, or casts.
----
-
 # TypeScript Style
 
 When writing code for tier-list-league, follow the following styling conventions:

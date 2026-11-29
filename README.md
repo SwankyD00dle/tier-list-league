@@ -8,6 +8,11 @@ Web app monorepo (pnpm workspaces).
 - `packages/backend` — Node API with a PostgreSQL database managed by Drizzle, runnable via Docker.
 - `packages/api-schema` — shared zod mini request/response schemas plus a typecheck per payload. Import `@tier-list-league/api-schema` for schemas and typechecks, or `@tier-list-league/api-schema/types` for types only.
 
+## Documentation
+
+- [Game flow and rules](docs/game-flow.md)
+- [TypeScript style](docs/typescript-style.md)
+
 ## Local development
 
 ```bash
@@ -44,7 +49,7 @@ All application configuration lives in the repository root `.env`; see [`.env.ex
   `pnpm-workspace.yaml` defines the workspaces and dependency overrides; commit
   `pnpm-lock.yaml` when dependencies change. CI and Docker use frozen installs.
 - TypeScript 7 for type-checking (installed as the `tsc-native` alias; each package exposes `pnpm run typecheck`).
-- Biome for lint + format (`pnpm run check`, `pnpm run format`). Format-on-save is preconfigured for VS Code in `.vscode/`.
+- Biome for lint + format (`pnpm run check`, `pnpm run format`).
 
 ## Common commands
 
