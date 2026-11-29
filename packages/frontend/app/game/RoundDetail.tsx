@@ -1,7 +1,10 @@
 "use client";
 
 import type {
+  GetGameResponse,
   GetRoundGuessesResponse,
+  GetRoundResponse,
+  GetTierListResponse,
   RecordGameScoreResponse,
 } from "@tier-list-league/api-schema";
 import { useRef, useState } from "react";
@@ -12,7 +15,7 @@ import { Button } from "@/components/Button";
 import { Input } from "@/components/Input";
 import { Modal } from "@/components/Modal";
 import { RequiredMark } from "@/components/RequiredMark";
-import { expired, type Game, type Round, type TierList } from "./game-ui";
+import { expired } from "./game-ui";
 import { HostSubmissionModal } from "./HostSubmissionModal";
 import { RequestError } from "./RequestError";
 import { TierListDisplay } from "./TierListDisplay";
@@ -25,10 +28,14 @@ const phaseLabel = {
 };
 
 type Guesses = GetRoundGuessesResponse["guesses"];
-type Detail = { round: Round; guesses: Guesses; lists: TierList[] };
+type Detail = {
+  round: GetRoundResponse["round"];
+  guesses: Guesses;
+  lists: GetTierListResponse["tierList"][];
+};
 type Props = {
   roundId: string;
-  game: Game;
+  game: GetGameResponse["game"];
   userId: string;
   name: (id: string) => string;
   onClose: () => void;

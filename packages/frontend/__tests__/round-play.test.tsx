@@ -2,12 +2,13 @@
 import "./dialog";
 import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import type {
+  GetGameResponse,
   GetRoundGuessesResponse,
+  GetRoundResponse,
   RecordGameScoreResponse,
 } from "@tier-list-league/api-schema";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { api } from "../api/api";
-import type { Game, Round } from "../app/game/game-ui";
 import { RoundDetail } from "../app/game/RoundDetail";
 
 vi.mock("../api/api", () => ({
@@ -19,7 +20,7 @@ vi.mock("../api/api", () => ({
     recordGameScore: vi.fn(),
   },
 }));
-const game: Game = {
+const game: GetGameResponse["game"] = {
   id: "game",
   name: "League",
   description: "",
@@ -35,7 +36,7 @@ const game: Game = {
   createdAt: "",
   updatedAt: "",
 };
-const base: Round = {
+const base: GetRoundResponse["round"] = {
   id: "round",
   game: "game",
   roundNumber: 1,
@@ -68,7 +69,7 @@ const failure = {
   code: "ROUND_PHASE",
   message: "Guessing closed",
 };
-let round: Round;
+let round: GetRoundResponse["round"];
 let guesses: GetRoundGuessesResponse["guesses"];
 const ok = <T,>(data: T) => ({
   ok: true as const,

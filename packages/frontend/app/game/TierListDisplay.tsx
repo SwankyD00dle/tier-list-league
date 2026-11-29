@@ -1,6 +1,7 @@
-import { type TierList, tiers } from "./game-ui";
+import type { GetTierListResponse } from "@tier-list-league/api-schema";
+import { tiers } from "./game-ui";
 
-export function TierListDisplay({ data }: { data: TierList["data"] }) {
+export function TierListDisplay({ data }: { data: GetTierListResponse["tierList"]["data"] }) {
   return (
     <dl className="overflow-hidden rounded-xl border border-gray-200" aria-label="Tier list">
       {tiers.map((tier) => (

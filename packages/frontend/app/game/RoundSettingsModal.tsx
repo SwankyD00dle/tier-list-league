@@ -1,10 +1,10 @@
 "use client";
+import type { GetGameResponse, GetRoundResponse } from "@tier-list-league/api-schema";
 import { useState } from "react";
 import { type ApiResult, api } from "@/api/api";
 import { Button } from "@/components/Button";
 import { Input } from "@/components/Input";
 import { Modal } from "@/components/Modal";
-import type { Game, Round } from "./game-ui";
 
 function localDate(value: string | null) {
   if (!value) return "";
@@ -20,8 +20,8 @@ export function RoundSettingsModal({
   onRefresh,
   disabled = false,
 }: {
-  round: Round;
-  game: Game;
+  round: GetRoundResponse["round"];
+  game: GetGameResponse["game"];
   name: (id: string) => string;
   onClose: () => void;
   onSaved: () => void;
