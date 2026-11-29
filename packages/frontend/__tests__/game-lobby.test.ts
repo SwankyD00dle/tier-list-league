@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import "./dialog";
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { createElement } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -11,6 +12,7 @@ vi.mock("next/navigation", () => ({ useParams: () => ({ id: "game-1" }) }));
 vi.mock("../api/api", () => ({
   api: {
     me: vi.fn(),
+    authMethods: vi.fn(),
     getGame: vi.fn(),
     listUsers: vi.fn(),
     getUser: vi.fn(),
@@ -19,6 +21,8 @@ vi.mock("../api/api", () => ({
     removeParticipant: vi.fn(),
     createRound: vi.fn(),
     createGame: vi.fn(),
+    updateRound: vi.fn(),
+    submitTierList: vi.fn(),
   },
   apiUrl: (path: string) => path,
   routes: { discordAuth: "/api/auth/discord" },
@@ -76,6 +80,11 @@ const round = {
 
 beforeEach(() => {
   vi.resetAllMocks();
+  vi.mocked(api.authMethods).mockResolvedValue({
+    ok: true,
+    status: 200,
+    data: { ok: true, emailPassword: true, discord: false },
+  });
   vi.mocked(api.me).mockResolvedValue({ ok: true, status: 200, data: { ...admin, ok: true } });
   vi.mocked(api.getGame).mockResolvedValue({ ok: true, status: 200, data: { ok: true, game } });
   vi.mocked(api.listUsers).mockResolvedValue({
@@ -200,7 +209,10 @@ describe("game lobby", () => {
     vi.mocked(api.getRound).mockResolvedValue({
       ok: true,
       status: 200,
-      data: { ok: true, round: { ...round, hostedBy: formerHost.id, winningGuess: "winner" } },
+      data: {
+        ok: true,
+        round: { ...round, hostedBy: formerHost.id, phase: "finalized", winningGuess: "winner" },
+      },
     });
     vi.mocked(api.getUser).mockImplementation(async (id) => ({
       ok: true,
@@ -297,5 +309,93 @@ describe("game lobby", () => {
     fireEvent.change(screen.getByLabelText("Game name"), { target: { value: game.name } });
     fireEvent.click(screen.getByRole("button", { name: "Create game" }));
     await waitFor(() => expect(onCreated).toHaveBeenCalledWith(game.id));
+  });
+});
+
+describe("host submission access", () => {
+  it("lets a non-admin host open the form", async () => {
+    vi.mocked(api.me).mockResolvedValue({ ok: true, status: 200, data: { ...player, ok: true } });
+    vi.mocked(api.getGame).mockResolvedValue({
+      ok: true,
+      status: 200,
+      data: {
+        ok: true,
+        game: {
+          ...game,
+          status: "active",
+          participants: [admin.id, player.id],
+          rounds: [round.id],
+        },
+      },
+    });
+    vi.mocked(api.getRound).mockResolvedValue({
+      ok: true,
+      status: 200,
+      data: { ok: true, round: { ...round, hostedBy: player.id } },
+    });
+    await renderLobby();
+    fireEvent.click(screen.getByRole("button", { name: "Submit tier list" }));
+    expect(screen.getByRole("dialog", { name: "Submit your tier list" })).toBeTruthy();
+  });
+
+  it.each([
+    ["admin", "awaiting_host", "active", true],
+    ["player", "awaiting_host", "active", false],
+    ["admin", "guessing", "active", false],
+    ["admin", "judging", "active", false],
+    ["admin", "finalized", "finished", false],
+  ] as const)("shows the action for %s in %s / %s", async (hostedBy, phase, status, visible) => {
+    vi.mocked(api.getGame).mockResolvedValue({
+      ok: true,
+      status: 200,
+      data: {
+        ok: true,
+        game: { ...game, status, participants: [admin.id, player.id], rounds: [round.id] },
+      },
+    });
+    vi.mocked(api.getRound).mockResolvedValue({
+      ok: true,
+      status: 200,
+      data: { ok: true, round: { ...round, hostedBy, phase } },
+    });
+    await renderLobby();
+    expect(Boolean(screen.queryByRole("button", { name: "Submit tier list" }))).toBe(visible);
+  });
+
+  it("refreshes the round after the host submits", async () => {
+    vi.mocked(api.getGame).mockResolvedValue({
+      ok: true,
+      status: 200,
+      data: { ok: true, game: { ...game, status: "active", rounds: [round.id] } },
+    });
+    vi.mocked(api.getRound)
+      .mockResolvedValueOnce({ ok: true, status: 200, data: { ok: true, round } })
+      .mockResolvedValue({
+        ok: true,
+        status: 200,
+        data: { ok: true, round: { ...round, phase: "guessing" } },
+      });
+    vi.mocked(api.submitTierList).mockResolvedValue({
+      ok: true,
+      status: 201,
+      data: {
+        ok: true,
+        role: "host",
+        tierList: {
+          id: "list",
+          createdBy: admin.id,
+          data: { SS: ["Pizza"], S: [], A: [], B: [], C: [], D: [], E: [], F: [] },
+          createdAt: admin.createdAt,
+          updatedAt: admin.createdAt,
+        },
+      },
+    });
+    await renderLobby();
+    fireEvent.click(screen.getByRole("button", { name: "Submit tier list" }));
+    fireEvent.change(screen.getByLabelText("SS tier"), { target: { value: "Pizza" } });
+    fireEvent.submit(screen.getByRole("dialog").querySelector("form") as HTMLFormElement);
+    await screen.findByText(/Guessing open/);
+    expect(screen.queryByRole("dialog")).toBeNull();
+    expect(screen.queryByRole("button", { name: "Submit tier list" })).toBeNull();
   });
 });

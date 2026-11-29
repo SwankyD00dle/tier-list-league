@@ -1,9 +1,6 @@
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
-import { once } from "node:events";
-import { createServer } from "node:http";
 import { setTimeout as delay } from "node:timers/promises";
-import { fileURLToPath } from "node:url";
 import type {
   CreateGameResponse,
   GetGameResponse,
@@ -18,27 +15,19 @@ import {
   isRecordGameScoreResponse,
 } from "@tier-list-league/api-schema";
 import { eq } from "drizzle-orm";
-import { drizzle } from "drizzle-orm/postgres-js";
-import { migrate } from "drizzle-orm/postgres-js/migrator";
-import postgres from "postgres";
 import { afterAll, beforeAll, describe, inject, it, vi } from "vitest";
 import roundEvent from "../../../../database/schema/round-event";
 import scoreEntry from "../../../../database/schema/score-entry";
 import user from "../../../../database/schema/user";
+import { createTestApp } from "../../../../test/http-app";
 import { signAccessToken } from "../../../auth/tokens";
-import { createRouter } from "../../../router";
-import { createMockLogger } from "../../../test-helpers";
 import { resetAuthConfigCache } from "../../auth/config";
-import { buildRoutes } from "../../index";
 
 describe("complete games over HTTP and PostgreSQL", () => {
   const url = inject("testDatabaseUrl");
-  const databaseName = `game_test_${randomUUID().replaceAll("-", "")}`;
-  const admin = postgres(url, { max: 1 });
-  const databaseUrl = new URL(url);
-  databaseUrl.pathname = `/${databaseName}`;
-  const connection = postgres(databaseUrl.toString(), { max: 10 });
-  const db = drizzle({ client: connection });
+  let app: Awaited<ReturnType<typeof createTestApp>>;
+  let db: Awaited<ReturnType<typeof createTestApp>>["db"];
+  let connection: Awaited<ReturnType<typeof createTestApp>>["connection"];
   const players = Array.from({ length: 10 }, (_, index) => ({
     id: String(randomUUID()),
     name: `Game test ${index}`,
@@ -51,19 +40,9 @@ describe("complete games over HTTP and PostgreSQL", () => {
   }
   let cookies: string[] = [];
   let origin: string;
-  const router = createRouter(buildRoutes({ db, log: createMockLogger() }));
-  const server = createServer((request, response) => {
-    void router(request, response).catch((error) => {
-      response.statusCode = 500;
-      response.end(String(error));
-    });
-  });
   beforeAll(async () => {
-    // The initial migration explicitly references public, so use a separate database.
-    await admin.unsafe(`CREATE DATABASE ${databaseName} TEMPLATE template0 ENCODING 'UTF8'`);
-    await migrate(db, {
-      migrationsFolder: fileURLToPath(new URL("../../../../../drizzle", import.meta.url)),
-    });
+    app = await createTestApp(url);
+    ({ db, connection, origin } = app);
     for (const [key, value] of Object.entries({
       JWT_SECRET: randomUUID() + randomUUID(),
       DISCORD_CLIENT_ID: "local-test",
@@ -80,30 +59,13 @@ describe("complete games over HTTP and PostgreSQL", () => {
           `access_token=${await signAccessToken({ sub: player.id, discordUserId: player.discordUserId })}`,
       ),
     );
-    server.listen(0, "127.0.0.1");
-    await once(server, "listening");
-    const address = server.address();
-    assert(address && typeof address === "object");
-    origin = `http://127.0.0.1:${address.port}/api`;
   });
   afterAll(async () => {
     try {
-      if (server.listening)
-        await new Promise<void>((resolve, reject) =>
-          server.close((error) => (error ? reject(error) : resolve())),
-        );
+      await app?.close();
     } finally {
-      try {
-        await connection.end();
-      } finally {
-        try {
-          await admin.unsafe(`DROP DATABASE IF EXISTS ${databaseName}`);
-        } finally {
-          await admin.end();
-          vi.unstubAllEnvs();
-          resetAuthConfigCache();
-        }
-      }
+      vi.unstubAllEnvs();
+      resetAuthConfigCache();
     }
   });
   async function call<T = unknown>(

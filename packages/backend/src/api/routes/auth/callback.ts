@@ -8,15 +8,9 @@ import {
 import { eq } from "drizzle-orm";
 import type { db } from "../../../database/client";
 import user from "../../../database/schema/user";
-import {
-  ACCESS_TOKEN_COOKIE,
-  authCookieOptions,
-  clearAuthCookieOptions,
-  OAUTH_STATE_COOKIE,
-  REFRESH_TOKEN_COOKIE,
-} from "../../auth/cookies";
+import { clearAuthCookieOptions, OAUTH_STATE_COOKIE } from "../../auth/cookies";
 import { discordDisplayName, exchangeDiscordCode, fetchDiscordUser } from "../../auth/discord";
-import { createRefreshToken, signAccessToken } from "../../auth/tokens";
+import { createSession, setSessionCookies } from "../../auth/session";
 import { parseCookies } from "../../cookie";
 import type { BaseHandlerConfig } from "../../handler";
 import {
@@ -25,7 +19,7 @@ import {
   defineRoute,
   requestSchemaFailure,
 } from "../../route-helper";
-import { getAuthConfig } from "./config";
+import { getAuthConfig, getDiscordConfig } from "./config";
 
 export const discordCallback = (config: BaseHandlerConfig) =>
   defineRoute(config.log, {
@@ -35,8 +29,14 @@ export const discordCallback = (config: BaseHandlerConfig) =>
     request: discordCallbackRequestSchema,
     response: authRedirectResponseSchema,
     handler: async (req: ApiRequest, res: ApiResponse<AuthRedirectResponse>) => {
+      if (!getDiscordConfig())
+        return res.status(404).json({
+          ok: false,
+          code: "PROVIDER_DISABLED",
+          message: "Discord sign-in is not available",
+        });
       const { log } = config;
-      const { frontendUrl, accessTokenTtlSeconds, refreshTokenTtlSeconds } = getAuthConfig();
+      const { frontendUrl } = getAuthConfig();
 
       try {
         if (!isDiscordCallbackRequest(req)) {
@@ -84,19 +84,12 @@ export const discordCallback = (config: BaseHandlerConfig) =>
           });
         }
 
-        const accessToken = await signAccessToken({
+        const session = await createSession(config.db, {
           sub: upserted.id,
           discordUserId: upserted.discordUserId,
         });
-        const refresh = await createRefreshToken(config.db, upserted.id);
-
         res.clearCookie(OAUTH_STATE_COOKIE, clearAuthCookieOptions());
-        res.setCookie(ACCESS_TOKEN_COOKIE, accessToken, authCookieOptions(accessTokenTtlSeconds));
-        res.setCookie(
-          REFRESH_TOKEN_COOKIE,
-          refresh.token,
-          authCookieOptions(refreshTokenTtlSeconds),
-        );
+        setSessionCookies(res, session);
 
         log.info({ id: upserted.id, discordUserId: upserted.discordUserId }, "Discord login");
         return res.redirect(`${frontendUrl.replace(/\/$/, "")}/`);

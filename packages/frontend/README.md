@@ -14,7 +14,7 @@ npm run dev
 
 Open http://localhost:3000. Next.js serves the frontend and proxies `/api/*` to the backend, so frontend code should use the typed `api` client. For a plain fetch or OAuth anchor, use `apiUrl(routes.users)` / `apiUrl(routes.discordAuth)` to retain the configured public prefix.
 
-`BACKEND_URL` controls the internal proxy destination and defaults to `http://localhost:3001`. See `.env.example`.
+`BACKEND_URL` controls the internal proxy destination and defaults to `http://localhost:3001`. See the repository root [`.env.example`](../../.env.example). Dev, build, and start load the root `.env`; no package env file is needed. The frontend listens on port 3000 (override with `-- --port <port>`); `PORT` configures the backend.
 
 ## Scripts
 
@@ -26,8 +26,11 @@ Open http://localhost:3000. Next.js serves the frontend and proxies `/api/*` to 
 
 ## Notes
 
+- Sign-in forms support email/password registration (display name, email, password) and sign-in. No email verification is required. Discord appears only when `/api/auth/methods` reports it enabled.
+- The reusable `components/Modal.tsx` uses the native dialog element with Escape dismissal and focus restoration. No modal/auth UI packages are required.
+
 - `/game` lists the session user's games. Game titles open `/game/[id]`, and creating a game navigates directly to its lobby.
-- The lobby shows members and rounds. Admins can add registered players, remove other members, and start the first round with a topic and participant host. Round submission screens and invite-link joining are follow-up work.
+- The lobby shows members and rounds. Admins can add registered players, remove other members, and start the first round with a topic and participant host. The active host can edit the topic and submit tier items through a shared native-dialog modal. Invite-link joining and guessing/judging screens remain follow-up work.
 
 - Styling uses Tailwind CSS v4 via `@tailwindcss/postcss`; global styles live in `app/globals.css`.
 - Type-checking runs on TypeScript 7. Next's own toolchain still resolves `typescript` 5.9 (Next needs the TS compiler API, which the native TS 7 package does not expose until 7.1), so both are declared intentionally.

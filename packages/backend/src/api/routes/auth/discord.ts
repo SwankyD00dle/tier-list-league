@@ -9,6 +9,8 @@ import { buildDiscordAuthorizeUrl } from "../../auth/discord";
 import type { BaseHandlerConfig } from "../../handler";
 import { type ApiRequest, type ApiResponse, defineRoute } from "../../route-helper";
 
+import { getDiscordConfig } from "./config";
+
 const OAUTH_STATE_TTL_SECONDS = 600;
 
 export const startDiscordAuth = (config: BaseHandlerConfig) =>
@@ -19,6 +21,12 @@ export const startDiscordAuth = (config: BaseHandlerConfig) =>
     request: startDiscordAuthRequestSchema,
     response: authRedirectResponseSchema,
     handler: async (_req: ApiRequest, res: ApiResponse<AuthRedirectResponse>) => {
+      if (!getDiscordConfig())
+        return res.status(404).json({
+          ok: false,
+          code: "PROVIDER_DISABLED",
+          message: "Discord sign-in is not available",
+        });
       try {
         const state = randomBytes(24).toString("base64url");
         res.setCookie(OAUTH_STATE_COOKIE, state, authCookieOptions(OAUTH_STATE_TTL_SECONDS));

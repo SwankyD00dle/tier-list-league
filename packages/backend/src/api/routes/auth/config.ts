@@ -1,7 +1,4 @@
 export interface AuthConfig {
-  discordClientId: string;
-  discordClientSecret: string;
-  discordRedirectUri: string;
   jwtSecret: string;
   frontendUrl: string;
   accessTokenTtlSeconds: number;
@@ -30,9 +27,6 @@ export function getAuthConfig(): AuthConfig {
   const cookieSecure = process.env.COOKIE_SECURE === "true";
 
   cached = {
-    discordClientId: requireEnv("DISCORD_CLIENT_ID"),
-    discordClientSecret: requireEnv("DISCORD_CLIENT_SECRET"),
-    discordRedirectUri: requireEnv("DISCORD_REDIRECT_URI"),
     jwtSecret: requireEnv("JWT_SECRET"),
     frontendUrl,
     accessTokenTtlSeconds,
@@ -46,4 +40,14 @@ export function getAuthConfig(): AuthConfig {
 /** Test helper to reset cached config between cases. */
 export function resetAuthConfigCache(): void {
   cached = undefined;
+}
+
+/** Discord is enabled only when all three settings are provided. */
+export function getDiscordConfig() {
+  const discordClientId = process.env.DISCORD_CLIENT_ID?.trim();
+  const discordClientSecret = process.env.DISCORD_CLIENT_SECRET?.trim();
+  const discordRedirectUri = process.env.DISCORD_REDIRECT_URI?.trim();
+  return discordClientId && discordClientSecret && discordRedirectUri
+    ? { discordClientId, discordClientSecret, discordRedirectUri }
+    : undefined;
 }

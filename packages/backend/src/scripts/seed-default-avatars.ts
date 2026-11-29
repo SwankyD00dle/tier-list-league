@@ -25,7 +25,7 @@ async function seedDefaultAvatars(): Promise<void> {
   const token = process.env.BLOB_READ_WRITE_TOKEN;
   if (!token) {
     throw new Error(
-      "BLOB_READ_WRITE_TOKEN is required to upload default avatars. See packages/backend/.env.example.",
+      "BLOB_READ_WRITE_TOKEN is required to upload default avatars. See the repository root .env.example.",
     );
   }
 

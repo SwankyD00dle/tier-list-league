@@ -4,17 +4,17 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "tsx watch src/index.ts",
-    "start": "tsx src/index.ts",
+    "dev": "node --import ../../scripts/load-env.mjs ../../node_modules/tsx/dist/cli.mjs watch src/index.ts",
+    "start": "node --import ../../scripts/load-env.mjs --import tsx src/index.ts",
     "typecheck": "node ../../node_modules/tsc-native/bin/tsc -p tsconfig.json",
     "test": "vitest run",
     "test:watch": "vitest",
-    "db:generate": "drizzle-kit generate",
-    "db:migrate": "node --env-file-if-exists=../../.env --env-file-if-exists=../../.env.local ../../node_modules/drizzle-kit/bin.cjs migrate",
-    "db:push": "drizzle-kit push",
-    "db:studio": "drizzle-kit studio",
-    "seed:default-avatars": "node --env-file-if-exists=../../.env --env-file-if-exists=../../.env.local --env-file-if-exists=.env --import tsx src/scripts/seed-default-avatars.ts",
-    "test:integration": "vitest run --config vitest.integration.config.ts"
+    "db:generate": "node --import ../../scripts/load-env.mjs ../../node_modules/drizzle-kit/bin.cjs generate",
+    "db:migrate": "node --import ../../scripts/load-env.mjs ../../node_modules/drizzle-kit/bin.cjs migrate",
+    "db:push": "node --import ../../scripts/load-env.mjs ../../node_modules/drizzle-kit/bin.cjs push",
+    "db:studio": "node --import ../../scripts/load-env.mjs ../../node_modules/drizzle-kit/bin.cjs studio",
+    "seed:default-avatars": "node --import ../../scripts/load-env.mjs --import tsx src/scripts/seed-default-avatars.ts",
+    "test:integration": "node --import ../../scripts/load-env.mjs ../../node_modules/vitest/vitest.mjs run --config vitest.integration.config.ts"
   },
   "exports": {
     "./schema": "./src/database/schema/types.ts"

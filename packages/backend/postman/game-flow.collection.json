@@ -1,7 +1,7 @@
 {
   "name": "Tier List League",
   "$kind": "collection",
-  "description": "Run either group in order against a migrated backend. Set baseUrl including /api (default http://localhost:3000/api). Sign in through Discord as three distinct users and put their access_token cookies in local environment variables adminAccessToken, playerBAccessToken, and playerCAccessToken. Keep tokens local; sign in again if expired. Requests disable the cookie jar and select the player explicitly. Each group creates a separate game and captures IDs automatically. Regular game flow plays one hosted round per player and finishes with three joint winners on three points each. Points-target flow finishes at three points after one round, overriding the hosting quota. Only the first round is created explicitly: scoring returns each automatic next round. Hosts retrieve guesses for judging, retries preserve progression, and finalized guesses are revealed. Three players allow zero honorable mentions under max(0, floor(player count / 5) - 1). Settings lock at game start. timeoutDays sets the guessing deadline after host submission. These flows do not wait for deadline expiry; the PostgreSQL integration suite covers that path.",
+  "description": "Run either group in order against a migrated backend. Set baseUrl including /api (default http://localhost:3000/api). Sign in with email/password or Discord as three distinct users and put their access_token cookies in local environment variables adminAccessToken, playerBAccessToken, and playerCAccessToken. Keep tokens local; sign in again if expired. Requests disable the cookie jar and select the player explicitly. Each group creates a separate game and captures IDs automatically. Regular game flow plays one hosted round per player and finishes with three joint winners on three points each. Points-target flow finishes at three points after one round, overriding the hosting quota. Only the first round is created explicitly: scoring returns each automatic next round. Hosts retrieve guesses for judging, retries preserve progression, and finalized guesses are revealed. Three players allow zero honorable mentions under max(0, floor(player count / 5) - 1). Settings lock at game start. timeoutDays sets the guessing deadline after host submission. These flows do not wait for deadline expiry; the PostgreSQL integration suite covers that path.",
   "variables": [
     {
       "key": "baseUrl",
@@ -45,7 +45,7 @@
           "scripts": [
             {
               "type": "beforeRequest",
-              "code": "if (!pm.variables.get(\"adminAccessToken\")) { pm.execution.setNextRequest(null); throw new Error(\"Set adminAccessToken to a valid Discord session access_token\"); }"
+              "code": "if (!pm.variables.get(\"adminAccessToken\")) { pm.execution.setNextRequest(null); throw new Error(\"Set adminAccessToken to a valid session access_token\"); }"
             },
             {
               "type": "afterResponse",
@@ -70,7 +70,7 @@
           "scripts": [
             {
               "type": "beforeRequest",
-              "code": "if (!pm.variables.get(\"playerBAccessToken\")) { pm.execution.setNextRequest(null); throw new Error(\"Set playerBAccessToken to a valid Discord session access_token\"); }"
+              "code": "if (!pm.variables.get(\"playerBAccessToken\")) { pm.execution.setNextRequest(null); throw new Error(\"Set playerBAccessToken to a valid session access_token\"); }"
             },
             {
               "type": "afterResponse",
@@ -95,7 +95,7 @@
           "scripts": [
             {
               "type": "beforeRequest",
-              "code": "if (!pm.variables.get(\"playerCAccessToken\")) { pm.execution.setNextRequest(null); throw new Error(\"Set playerCAccessToken to a valid Discord session access_token\"); }"
+              "code": "if (!pm.variables.get(\"playerCAccessToken\")) { pm.execution.setNextRequest(null); throw new Error(\"Set playerCAccessToken to a valid session access_token\"); }"
             },
             {
               "type": "afterResponse",
@@ -124,7 +124,7 @@
           "scripts": [
             {
               "type": "beforeRequest",
-              "code": "if (!pm.variables.get(\"adminAccessToken\")) { pm.execution.setNextRequest(null); throw new Error(\"Set adminAccessToken to a valid Discord session access_token\"); }"
+              "code": "if (!pm.variables.get(\"adminAccessToken\")) { pm.execution.setNextRequest(null); throw new Error(\"Set adminAccessToken to a valid session access_token\"); }"
             },
             {
               "type": "afterResponse",
@@ -157,7 +157,7 @@
           "scripts": [
             {
               "type": "beforeRequest",
-              "code": "if (!pm.variables.get(\"adminAccessToken\")) { pm.execution.setNextRequest(null); throw new Error(\"Set adminAccessToken to a valid Discord session access_token\"); }"
+              "code": "if (!pm.variables.get(\"adminAccessToken\")) { pm.execution.setNextRequest(null); throw new Error(\"Set adminAccessToken to a valid session access_token\"); }"
             },
             {
               "type": "afterResponse",
@@ -190,7 +190,7 @@
           "scripts": [
             {
               "type": "beforeRequest",
-              "code": "if (!pm.variables.get(\"adminAccessToken\")) { pm.execution.setNextRequest(null); throw new Error(\"Set adminAccessToken to a valid Discord session access_token\"); }"
+              "code": "if (!pm.variables.get(\"adminAccessToken\")) { pm.execution.setNextRequest(null); throw new Error(\"Set adminAccessToken to a valid session access_token\"); }"
             },
             {
               "type": "afterResponse",
@@ -223,7 +223,7 @@
           "scripts": [
             {
               "type": "beforeRequest",
-              "code": "if (!pm.variables.get(\"adminAccessToken\")) { pm.execution.setNextRequest(null); throw new Error(\"Set adminAccessToken to a valid Discord session access_token\"); }"
+              "code": "if (!pm.variables.get(\"adminAccessToken\")) { pm.execution.setNextRequest(null); throw new Error(\"Set adminAccessToken to a valid session access_token\"); }"
             },
             {
               "type": "afterResponse",
@@ -256,7 +256,7 @@
           "scripts": [
             {
               "type": "beforeRequest",
-              "code": "if (!pm.variables.get(\"adminAccessToken\")) { pm.execution.setNextRequest(null); throw new Error(\"Set adminAccessToken to a valid Discord session access_token\"); }"
+              "code": "if (!pm.variables.get(\"adminAccessToken\")) { pm.execution.setNextRequest(null); throw new Error(\"Set adminAccessToken to a valid session access_token\"); }"
             },
             {
               "type": "afterResponse",
@@ -289,7 +289,7 @@
           "scripts": [
             {
               "type": "beforeRequest",
-              "code": "if (!pm.variables.get(\"adminAccessToken\")) { pm.execution.setNextRequest(null); throw new Error(\"Set adminAccessToken to a valid Discord session access_token\"); }"
+              "code": "if (!pm.variables.get(\"adminAccessToken\")) { pm.execution.setNextRequest(null); throw new Error(\"Set adminAccessToken to a valid session access_token\"); }"
             },
             {
               "type": "afterResponse",
@@ -322,7 +322,7 @@
           "scripts": [
             {
               "type": "beforeRequest",
-              "code": "if (!pm.variables.get(\"playerBAccessToken\")) { pm.execution.setNextRequest(null); throw new Error(\"Set playerBAccessToken to a valid Discord session access_token\"); }"
+              "code": "if (!pm.variables.get(\"playerBAccessToken\")) { pm.execution.setNextRequest(null); throw new Error(\"Set playerBAccessToken to a valid session access_token\"); }"
             },
             {
               "type": "afterResponse",
@@ -355,7 +355,7 @@
           "scripts": [
             {
               "type": "beforeRequest",
-              "code": "if (!pm.variables.get(\"playerCAccessToken\")) { pm.execution.setNextRequest(null); throw new Error(\"Set playerCAccessToken to a valid Discord session access_token\"); }"
+              "code": "if (!pm.variables.get(\"playerCAccessToken\")) { pm.execution.setNextRequest(null); throw new Error(\"Set playerCAccessToken to a valid session access_token\"); }"
             },
             {
               "type": "afterResponse",
@@ -384,7 +384,7 @@
           "scripts": [
             {
               "type": "beforeRequest",
-              "code": "if (!pm.variables.get(\"adminAccessToken\")) { pm.execution.setNextRequest(null); throw new Error(\"Set adminAccessToken to a valid Discord session access_token\"); }"
+              "code": "if (!pm.variables.get(\"adminAccessToken\")) { pm.execution.setNextRequest(null); throw new Error(\"Set adminAccessToken to a valid session access_token\"); }"
             },
             {
               "type": "afterResponse",
@@ -413,7 +413,7 @@
           "scripts": [
             {
               "type": "beforeRequest",
-              "code": "if (!pm.variables.get(\"playerBAccessToken\")) { pm.execution.setNextRequest(null); throw new Error(\"Set playerBAccessToken to a valid Discord session access_token\"); }"
+              "code": "if (!pm.variables.get(\"playerBAccessToken\")) { pm.execution.setNextRequest(null); throw new Error(\"Set playerBAccessToken to a valid session access_token\"); }"
             },
             {
               "type": "afterResponse",
@@ -446,7 +446,7 @@
           "scripts": [
             {
               "type": "beforeRequest",
-              "code": "if (!pm.variables.get(\"adminAccessToken\")) { pm.execution.setNextRequest(null); throw new Error(\"Set adminAccessToken to a valid Discord session access_token\"); }"
+              "code": "if (!pm.variables.get(\"adminAccessToken\")) { pm.execution.setNextRequest(null); throw new Error(\"Set adminAccessToken to a valid session access_token\"); }"
             },
             {
               "type": "afterResponse",
@@ -479,7 +479,7 @@
           "scripts": [
             {
               "type": "beforeRequest",
-              "code": "if (!pm.variables.get(\"adminAccessToken\")) { pm.execution.setNextRequest(null); throw new Error(\"Set adminAccessToken to a valid Discord session access_token\"); }"
+              "code": "if (!pm.variables.get(\"adminAccessToken\")) { pm.execution.setNextRequest(null); throw new Error(\"Set adminAccessToken to a valid session access_token\"); }"
             },
             {
               "type": "afterResponse",
@@ -508,7 +508,7 @@
           "scripts": [
             {
               "type": "beforeRequest",
-              "code": "if (!pm.variables.get(\"playerBAccessToken\")) { pm.execution.setNextRequest(null); throw new Error(\"Set playerBAccessToken to a valid Discord session access_token\"); }"
+              "code": "if (!pm.variables.get(\"playerBAccessToken\")) { pm.execution.setNextRequest(null); throw new Error(\"Set playerBAccessToken to a valid session access_token\"); }"
             },
             {
               "type": "afterResponse",
@@ -537,7 +537,7 @@
           "scripts": [
             {
               "type": "beforeRequest",
-              "code": "if (!pm.variables.get(\"playerBAccessToken\")) { pm.execution.setNextRequest(null); throw new Error(\"Set playerBAccessToken to a valid Discord session access_token\"); }"
+              "code": "if (!pm.variables.get(\"playerBAccessToken\")) { pm.execution.setNextRequest(null); throw new Error(\"Set playerBAccessToken to a valid session access_token\"); }"
             },
             {
               "type": "afterResponse",
@@ -570,7 +570,7 @@
           "scripts": [
             {
               "type": "beforeRequest",
-              "code": "if (!pm.variables.get(\"playerBAccessToken\")) { pm.execution.setNextRequest(null); throw new Error(\"Set playerBAccessToken to a valid Discord session access_token\"); }"
+              "code": "if (!pm.variables.get(\"playerBAccessToken\")) { pm.execution.setNextRequest(null); throw new Error(\"Set playerBAccessToken to a valid session access_token\"); }"
             },
             {
               "type": "afterResponse",
@@ -603,7 +603,7 @@
           "scripts": [
             {
               "type": "beforeRequest",
-              "code": "if (!pm.variables.get(\"adminAccessToken\")) { pm.execution.setNextRequest(null); throw new Error(\"Set adminAccessToken to a valid Discord session access_token\"); }"
+              "code": "if (!pm.variables.get(\"adminAccessToken\")) { pm.execution.setNextRequest(null); throw new Error(\"Set adminAccessToken to a valid session access_token\"); }"
             },
             {
               "type": "afterResponse",
@@ -636,7 +636,7 @@
           "scripts": [
             {
               "type": "beforeRequest",
-              "code": "if (!pm.variables.get(\"playerCAccessToken\")) { pm.execution.setNextRequest(null); throw new Error(\"Set playerCAccessToken to a valid Discord session access_token\"); }"
+              "code": "if (!pm.variables.get(\"playerCAccessToken\")) { pm.execution.setNextRequest(null); throw new Error(\"Set playerCAccessToken to a valid session access_token\"); }"
             },
             {
               "type": "afterResponse",
@@ -665,7 +665,7 @@
           "scripts": [
             {
               "type": "beforeRequest",
-              "code": "if (!pm.variables.get(\"playerBAccessToken\")) { pm.execution.setNextRequest(null); throw new Error(\"Set playerBAccessToken to a valid Discord session access_token\"); }"
+              "code": "if (!pm.variables.get(\"playerBAccessToken\")) { pm.execution.setNextRequest(null); throw new Error(\"Set playerBAccessToken to a valid session access_token\"); }"
             },
             {
               "type": "afterResponse",
@@ -694,7 +694,7 @@
           "scripts": [
             {
               "type": "beforeRequest",
-              "code": "if (!pm.variables.get(\"playerCAccessToken\")) { pm.execution.setNextRequest(null); throw new Error(\"Set playerCAccessToken to a valid Discord session access_token\"); }"
+              "code": "if (!pm.variables.get(\"playerCAccessToken\")) { pm.execution.setNextRequest(null); throw new Error(\"Set playerCAccessToken to a valid session access_token\"); }"
             },
             {
               "type": "afterResponse",
@@ -727,7 +727,7 @@
           "scripts": [
             {
               "type": "beforeRequest",
-              "code": "if (!pm.variables.get(\"playerBAccessToken\")) { pm.execution.setNextRequest(null); throw new Error(\"Set playerBAccessToken to a valid Discord session access_token\"); }"
+              "code": "if (!pm.variables.get(\"playerBAccessToken\")) { pm.execution.setNextRequest(null); throw new Error(\"Set playerBAccessToken to a valid session access_token\"); }"
             },
             {
               "type": "afterResponse",
@@ -760,7 +760,7 @@
           "scripts": [
             {
               "type": "beforeRequest",
-              "code": "if (!pm.variables.get(\"playerBAccessToken\")) { pm.execution.setNextRequest(null); throw new Error(\"Set playerBAccessToken to a valid Discord session access_token\"); }"
+              "code": "if (!pm.variables.get(\"playerBAccessToken\")) { pm.execution.setNextRequest(null); throw new Error(\"Set playerBAccessToken to a valid session access_token\"); }"
             },
             {
               "type": "afterResponse",
@@ -789,7 +789,7 @@
           "scripts": [
             {
               "type": "beforeRequest",
-              "code": "if (!pm.variables.get(\"playerCAccessToken\")) { pm.execution.setNextRequest(null); throw new Error(\"Set playerCAccessToken to a valid Discord session access_token\"); }"
+              "code": "if (!pm.variables.get(\"playerCAccessToken\")) { pm.execution.setNextRequest(null); throw new Error(\"Set playerCAccessToken to a valid session access_token\"); }"
             },
             {
               "type": "afterResponse",
@@ -818,7 +818,7 @@
           "scripts": [
             {
               "type": "beforeRequest",
-              "code": "if (!pm.variables.get(\"playerCAccessToken\")) { pm.execution.setNextRequest(null); throw new Error(\"Set playerCAccessToken to a valid Discord session access_token\"); }"
+              "code": "if (!pm.variables.get(\"playerCAccessToken\")) { pm.execution.setNextRequest(null); throw new Error(\"Set playerCAccessToken to a valid session access_token\"); }"
             },
             {
               "type": "afterResponse",
@@ -851,7 +851,7 @@
           "scripts": [
             {
               "type": "beforeRequest",
-              "code": "if (!pm.variables.get(\"playerCAccessToken\")) { pm.execution.setNextRequest(null); throw new Error(\"Set playerCAccessToken to a valid Discord session access_token\"); }"
+              "code": "if (!pm.variables.get(\"playerCAccessToken\")) { pm.execution.setNextRequest(null); throw new Error(\"Set playerCAccessToken to a valid session access_token\"); }"
             },
             {
               "type": "afterResponse",
@@ -884,7 +884,7 @@
           "scripts": [
             {
               "type": "beforeRequest",
-              "code": "if (!pm.variables.get(\"adminAccessToken\")) { pm.execution.setNextRequest(null); throw new Error(\"Set adminAccessToken to a valid Discord session access_token\"); }"
+              "code": "if (!pm.variables.get(\"adminAccessToken\")) { pm.execution.setNextRequest(null); throw new Error(\"Set adminAccessToken to a valid session access_token\"); }"
             },
             {
               "type": "afterResponse",
@@ -917,7 +917,7 @@
           "scripts": [
             {
               "type": "beforeRequest",
-              "code": "if (!pm.variables.get(\"playerBAccessToken\")) { pm.execution.setNextRequest(null); throw new Error(\"Set playerBAccessToken to a valid Discord session access_token\"); }"
+              "code": "if (!pm.variables.get(\"playerBAccessToken\")) { pm.execution.setNextRequest(null); throw new Error(\"Set playerBAccessToken to a valid session access_token\"); }"
             },
             {
               "type": "afterResponse",
@@ -946,7 +946,7 @@
           "scripts": [
             {
               "type": "beforeRequest",
-              "code": "if (!pm.variables.get(\"playerCAccessToken\")) { pm.execution.setNextRequest(null); throw new Error(\"Set playerCAccessToken to a valid Discord session access_token\"); }"
+              "code": "if (!pm.variables.get(\"playerCAccessToken\")) { pm.execution.setNextRequest(null); throw new Error(\"Set playerCAccessToken to a valid session access_token\"); }"
             },
             {
               "type": "afterResponse",
@@ -975,7 +975,7 @@
           "scripts": [
             {
               "type": "beforeRequest",
-              "code": "if (!pm.variables.get(\"adminAccessToken\")) { pm.execution.setNextRequest(null); throw new Error(\"Set adminAccessToken to a valid Discord session access_token\"); }"
+              "code": "if (!pm.variables.get(\"adminAccessToken\")) { pm.execution.setNextRequest(null); throw new Error(\"Set adminAccessToken to a valid session access_token\"); }"
             },
             {
               "type": "afterResponse",
@@ -1008,7 +1008,7 @@
           "scripts": [
             {
               "type": "beforeRequest",
-              "code": "if (!pm.variables.get(\"playerCAccessToken\")) { pm.execution.setNextRequest(null); throw new Error(\"Set playerCAccessToken to a valid Discord session access_token\"); }"
+              "code": "if (!pm.variables.get(\"playerCAccessToken\")) { pm.execution.setNextRequest(null); throw new Error(\"Set playerCAccessToken to a valid session access_token\"); }"
             },
             {
               "type": "afterResponse",
@@ -1041,7 +1041,7 @@
           "scripts": [
             {
               "type": "beforeRequest",
-              "code": "if (!pm.variables.get(\"playerCAccessToken\")) { pm.execution.setNextRequest(null); throw new Error(\"Set playerCAccessToken to a valid Discord session access_token\"); }"
+              "code": "if (!pm.variables.get(\"playerCAccessToken\")) { pm.execution.setNextRequest(null); throw new Error(\"Set playerCAccessToken to a valid session access_token\"); }"
             },
             {
               "type": "afterResponse",
@@ -1070,7 +1070,7 @@
           "scripts": [
             {
               "type": "beforeRequest",
-              "code": "if (!pm.variables.get(\"adminAccessToken\")) { pm.execution.setNextRequest(null); throw new Error(\"Set adminAccessToken to a valid Discord session access_token\"); }"
+              "code": "if (!pm.variables.get(\"adminAccessToken\")) { pm.execution.setNextRequest(null); throw new Error(\"Set adminAccessToken to a valid session access_token\"); }"
             },
             {
               "type": "afterResponse",
@@ -1095,7 +1095,7 @@
           "scripts": [
             {
               "type": "beforeRequest",
-              "code": "if (!pm.variables.get(\"adminAccessToken\")) { pm.execution.setNextRequest(null); throw new Error(\"Set adminAccessToken to a valid Discord session access_token\"); }"
+              "code": "if (!pm.variables.get(\"adminAccessToken\")) { pm.execution.setNextRequest(null); throw new Error(\"Set adminAccessToken to a valid session access_token\"); }"
             },
             {
               "type": "afterResponse",
@@ -1120,7 +1120,7 @@
           "scripts": [
             {
               "type": "beforeRequest",
-              "code": "if (!pm.variables.get(\"adminAccessToken\")) { pm.execution.setNextRequest(null); throw new Error(\"Set adminAccessToken to a valid Discord session access_token\"); }"
+              "code": "if (!pm.variables.get(\"adminAccessToken\")) { pm.execution.setNextRequest(null); throw new Error(\"Set adminAccessToken to a valid session access_token\"); }"
             },
             {
               "type": "afterResponse",
@@ -1149,7 +1149,7 @@
           "scripts": [
             {
               "type": "beforeRequest",
-              "code": "if (!pm.variables.get(\"adminAccessToken\")) { pm.execution.setNextRequest(null); throw new Error(\"Set adminAccessToken to a valid Discord session access_token\"); }"
+              "code": "if (!pm.variables.get(\"adminAccessToken\")) { pm.execution.setNextRequest(null); throw new Error(\"Set adminAccessToken to a valid session access_token\"); }"
             },
             {
               "type": "afterResponse",
@@ -1184,7 +1184,7 @@
           "scripts": [
             {
               "type": "beforeRequest",
-              "code": "if (!pm.variables.get(\"adminAccessToken\")) { pm.execution.setNextRequest(null); throw new Error(\"Set adminAccessToken to a valid Discord session access_token\"); }"
+              "code": "if (!pm.variables.get(\"adminAccessToken\")) { pm.execution.setNextRequest(null); throw new Error(\"Set adminAccessToken to a valid session access_token\"); }"
             },
             {
               "type": "afterResponse",
@@ -1209,7 +1209,7 @@
           "scripts": [
             {
               "type": "beforeRequest",
-              "code": "if (!pm.variables.get(\"playerBAccessToken\")) { pm.execution.setNextRequest(null); throw new Error(\"Set playerBAccessToken to a valid Discord session access_token\"); }"
+              "code": "if (!pm.variables.get(\"playerBAccessToken\")) { pm.execution.setNextRequest(null); throw new Error(\"Set playerBAccessToken to a valid session access_token\"); }"
             },
             {
               "type": "afterResponse",
@@ -1234,7 +1234,7 @@
           "scripts": [
             {
               "type": "beforeRequest",
-              "code": "if (!pm.variables.get(\"playerCAccessToken\")) { pm.execution.setNextRequest(null); throw new Error(\"Set playerCAccessToken to a valid Discord session access_token\"); }"
+              "code": "if (!pm.variables.get(\"playerCAccessToken\")) { pm.execution.setNextRequest(null); throw new Error(\"Set playerCAccessToken to a valid session access_token\"); }"
             },
             {
               "type": "afterResponse",
@@ -1263,7 +1263,7 @@
           "scripts": [
             {
               "type": "beforeRequest",
-              "code": "if (!pm.variables.get(\"adminAccessToken\")) { pm.execution.setNextRequest(null); throw new Error(\"Set adminAccessToken to a valid Discord session access_token\"); }"
+              "code": "if (!pm.variables.get(\"adminAccessToken\")) { pm.execution.setNextRequest(null); throw new Error(\"Set adminAccessToken to a valid session access_token\"); }"
             },
             {
               "type": "afterResponse",
@@ -1296,7 +1296,7 @@
           "scripts": [
             {
               "type": "beforeRequest",
-              "code": "if (!pm.variables.get(\"adminAccessToken\")) { pm.execution.setNextRequest(null); throw new Error(\"Set adminAccessToken to a valid Discord session access_token\"); }"
+              "code": "if (!pm.variables.get(\"adminAccessToken\")) { pm.execution.setNextRequest(null); throw new Error(\"Set adminAccessToken to a valid session access_token\"); }"
             },
             {
               "type": "afterResponse",
@@ -1329,7 +1329,7 @@
           "scripts": [
             {
               "type": "beforeRequest",
-              "code": "if (!pm.variables.get(\"adminAccessToken\")) { pm.execution.setNextRequest(null); throw new Error(\"Set adminAccessToken to a valid Discord session access_token\"); }"
+              "code": "if (!pm.variables.get(\"adminAccessToken\")) { pm.execution.setNextRequest(null); throw new Error(\"Set adminAccessToken to a valid session access_token\"); }"
             },
             {
               "type": "afterResponse",
@@ -1362,7 +1362,7 @@
           "scripts": [
             {
               "type": "beforeRequest",
-              "code": "if (!pm.variables.get(\"adminAccessToken\")) { pm.execution.setNextRequest(null); throw new Error(\"Set adminAccessToken to a valid Discord session access_token\"); }"
+              "code": "if (!pm.variables.get(\"adminAccessToken\")) { pm.execution.setNextRequest(null); throw new Error(\"Set adminAccessToken to a valid session access_token\"); }"
             },
             {
               "type": "afterResponse",
@@ -1395,7 +1395,7 @@
           "scripts": [
             {
               "type": "beforeRequest",
-              "code": "if (!pm.variables.get(\"adminAccessToken\")) { pm.execution.setNextRequest(null); throw new Error(\"Set adminAccessToken to a valid Discord session access_token\"); }"
+              "code": "if (!pm.variables.get(\"adminAccessToken\")) { pm.execution.setNextRequest(null); throw new Error(\"Set adminAccessToken to a valid session access_token\"); }"
             },
             {
               "type": "afterResponse",
@@ -1428,7 +1428,7 @@
           "scripts": [
             {
               "type": "beforeRequest",
-              "code": "if (!pm.variables.get(\"adminAccessToken\")) { pm.execution.setNextRequest(null); throw new Error(\"Set adminAccessToken to a valid Discord session access_token\"); }"
+              "code": "if (!pm.variables.get(\"adminAccessToken\")) { pm.execution.setNextRequest(null); throw new Error(\"Set adminAccessToken to a valid session access_token\"); }"
             },
             {
               "type": "afterResponse",
@@ -1461,7 +1461,7 @@
           "scripts": [
             {
               "type": "beforeRequest",
-              "code": "if (!pm.variables.get(\"playerBAccessToken\")) { pm.execution.setNextRequest(null); throw new Error(\"Set playerBAccessToken to a valid Discord session access_token\"); }"
+              "code": "if (!pm.variables.get(\"playerBAccessToken\")) { pm.execution.setNextRequest(null); throw new Error(\"Set playerBAccessToken to a valid session access_token\"); }"
             },
             {
               "type": "afterResponse",
@@ -1494,7 +1494,7 @@
           "scripts": [
             {
               "type": "beforeRequest",
-              "code": "if (!pm.variables.get(\"playerCAccessToken\")) { pm.execution.setNextRequest(null); throw new Error(\"Set playerCAccessToken to a valid Discord session access_token\"); }"
+              "code": "if (!pm.variables.get(\"playerCAccessToken\")) { pm.execution.setNextRequest(null); throw new Error(\"Set playerCAccessToken to a valid session access_token\"); }"
             },
             {
               "type": "afterResponse",
@@ -1523,7 +1523,7 @@
           "scripts": [
             {
               "type": "beforeRequest",
-              "code": "if (!pm.variables.get(\"adminAccessToken\")) { pm.execution.setNextRequest(null); throw new Error(\"Set adminAccessToken to a valid Discord session access_token\"); }"
+              "code": "if (!pm.variables.get(\"adminAccessToken\")) { pm.execution.setNextRequest(null); throw new Error(\"Set adminAccessToken to a valid session access_token\"); }"
             },
             {
               "type": "afterResponse",
@@ -1552,7 +1552,7 @@
           "scripts": [
             {
               "type": "beforeRequest",
-              "code": "if (!pm.variables.get(\"playerBAccessToken\")) { pm.execution.setNextRequest(null); throw new Error(\"Set playerBAccessToken to a valid Discord session access_token\"); }"
+              "code": "if (!pm.variables.get(\"playerBAccessToken\")) { pm.execution.setNextRequest(null); throw new Error(\"Set playerBAccessToken to a valid session access_token\"); }"
             },
             {
               "type": "afterResponse",
@@ -1585,7 +1585,7 @@
           "scripts": [
             {
               "type": "beforeRequest",
-              "code": "if (!pm.variables.get(\"adminAccessToken\")) { pm.execution.setNextRequest(null); throw new Error(\"Set adminAccessToken to a valid Discord session access_token\"); }"
+              "code": "if (!pm.variables.get(\"adminAccessToken\")) { pm.execution.setNextRequest(null); throw new Error(\"Set adminAccessToken to a valid session access_token\"); }"
             },
             {
               "type": "afterResponse",
@@ -1618,7 +1618,7 @@
           "scripts": [
             {
               "type": "beforeRequest",
-              "code": "if (!pm.variables.get(\"adminAccessToken\")) { pm.execution.setNextRequest(null); throw new Error(\"Set adminAccessToken to a valid Discord session access_token\"); }"
+              "code": "if (!pm.variables.get(\"adminAccessToken\")) { pm.execution.setNextRequest(null); throw new Error(\"Set adminAccessToken to a valid session access_token\"); }"
             },
             {
               "type": "afterResponse",
@@ -1647,7 +1647,7 @@
           "scripts": [
             {
               "type": "beforeRequest",
-              "code": "if (!pm.variables.get(\"playerBAccessToken\")) { pm.execution.setNextRequest(null); throw new Error(\"Set playerBAccessToken to a valid Discord session access_token\"); }"
+              "code": "if (!pm.variables.get(\"playerBAccessToken\")) { pm.execution.setNextRequest(null); throw new Error(\"Set playerBAccessToken to a valid session access_token\"); }"
             },
             {
               "type": "afterResponse",
@@ -1672,7 +1672,7 @@
           "scripts": [
             {
               "type": "beforeRequest",
-              "code": "if (!pm.variables.get(\"adminAccessToken\")) { pm.execution.setNextRequest(null); throw new Error(\"Set adminAccessToken to a valid Discord session access_token\"); }"
+              "code": "if (!pm.variables.get(\"adminAccessToken\")) { pm.execution.setNextRequest(null); throw new Error(\"Set adminAccessToken to a valid session access_token\"); }"
             },
             {
               "type": "afterResponse",
