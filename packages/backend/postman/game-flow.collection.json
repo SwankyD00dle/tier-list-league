@@ -298,7 +298,7 @@
           ],
           "body": {
             "type": "json",
-            "content": "{\n  \"userId\": \"{{adminId}}\",\n  \"data\": {\n    \"SS\": [\n      \"Pepperoni\"\n    ],\n    \"S\": [\n      \"Mushrooms\"\n    ],\n    \"A\": [\n      \"Pineapple\"\n    ],\n    \"B\": [],\n    \"C\": [],\n    \"D\": [],\n    \"E\": [],\n    \"F\": []\n  }\n}"
+            "content": "{\n  \"userId\": \"{{adminId}}\",\n  \"entries\": [\n    {\n      \"label\": \"SS\",\n      \"entries\": [\n        {\n          \"label\": \"Pepperoni\",\n          \"photoUrl\": null\n        }\n      ]\n    },\n    {\n      \"label\": \"S\",\n      \"entries\": [\n        {\n          \"label\": \"Mushrooms\",\n          \"photoUrl\": null\n        }\n      ]\n    },\n    {\n      \"label\": \"A\",\n      \"entries\": [\n        {\n          \"label\": \"Pineapple\",\n          \"photoUrl\": null\n        }\n      ]\n    },\n    {\n      \"label\": \"B\",\n      \"entries\": []\n    },\n    {\n      \"label\": \"C\",\n      \"entries\": []\n    },\n    {\n      \"label\": \"D\",\n      \"entries\": []\n    },\n    {\n      \"label\": \"E\",\n      \"entries\": []\n    },\n    {\n      \"label\": \"F\",\n      \"entries\": []\n    }\n  ]\n}"
           }
         },
         {
@@ -422,7 +422,7 @@
           ],
           "body": {
             "type": "json",
-            "content": "{\n  \"userId\": \"{{playerBId}}\",\n  \"data\": {\n    \"SS\": [\n      \"Pepperoni\"\n    ],\n    \"S\": [\n      \"Mushrooms\"\n    ],\n    \"A\": [\n      \"Pineapple\"\n    ],\n    \"B\": [],\n    \"C\": [],\n    \"D\": [],\n    \"E\": [],\n    \"F\": []\n  }\n}"
+            "content": "{\n  \"userId\": \"{{playerBId}}\",\n  \"entries\": [\n    {\n      \"label\": \"SS\",\n      \"entries\": [\n        {\n          \"label\": \"Pepperoni\",\n          \"photoUrl\": null\n        }\n      ]\n    },\n    {\n      \"label\": \"S\",\n      \"entries\": [\n        {\n          \"label\": \"Mushrooms\",\n          \"photoUrl\": null\n        }\n      ]\n    },\n    {\n      \"label\": \"A\",\n      \"entries\": [\n        {\n          \"label\": \"Pineapple\",\n          \"photoUrl\": null\n        }\n      ]\n    },\n    {\n      \"label\": \"B\",\n      \"entries\": []\n    },\n    {\n      \"label\": \"C\",\n      \"entries\": []\n    },\n    {\n      \"label\": \"D\",\n      \"entries\": []\n    },\n    {\n      \"label\": \"E\",\n      \"entries\": []\n    },\n    {\n      \"label\": \"F\",\n      \"entries\": []\n    }\n  ]\n}"
           }
         },
         {
@@ -579,7 +579,7 @@
           ],
           "body": {
             "type": "json",
-            "content": "{\n  \"userId\": \"{{playerBId}}\",\n  \"data\": {\n    \"SS\": [\n      \"Pepperoni\"\n    ],\n    \"S\": [\n      \"Mushrooms\"\n    ],\n    \"A\": [\n      \"Pineapple\"\n    ],\n    \"B\": [],\n    \"C\": [],\n    \"D\": [],\n    \"E\": [],\n    \"F\": []\n  }\n}"
+            "content": "{\n  \"userId\": \"{{playerBId}}\",\n  \"entries\": [\n    {\n      \"label\": \"SS\",\n      \"entries\": [\n        {\n          \"label\": \"Pepperoni\",\n          \"photoUrl\": null\n        }\n      ]\n    },\n    {\n      \"label\": \"S\",\n      \"entries\": [\n        {\n          \"label\": \"Mushrooms\",\n          \"photoUrl\": null\n        }\n      ]\n    },\n    {\n      \"label\": \"A\",\n      \"entries\": [\n        {\n          \"label\": \"Pineapple\",\n          \"photoUrl\": null\n        }\n      ]\n    },\n    {\n      \"label\": \"B\",\n      \"entries\": []\n    },\n    {\n      \"label\": \"C\",\n      \"entries\": []\n    },\n    {\n      \"label\": \"D\",\n      \"entries\": []\n    },\n    {\n      \"label\": \"E\",\n      \"entries\": []\n    },\n    {\n      \"label\": \"F\",\n      \"entries\": []\n    }\n  ]\n}"
           }
         },
         {
@@ -703,7 +703,7 @@
           ],
           "body": {
             "type": "json",
-            "content": "{\n  \"userId\": \"{{playerCId}}\",\n  \"data\": {\n    \"SS\": [\n      \"Pepperoni\"\n    ],\n    \"S\": [\n      \"Mushrooms\"\n    ],\n    \"A\": [\n      \"Pineapple\"\n    ],\n    \"B\": [],\n    \"C\": [],\n    \"D\": [],\n    \"E\": [],\n    \"F\": []\n  }\n}"
+            "content": "{\n  \"userId\": \"{{playerCId}}\",\n  \"entries\": [\n    {\n      \"label\": \"SS\",\n      \"entries\": [\n        {\n          \"label\": \"Pepperoni\",\n          \"photoUrl\": null\n        }\n      ]\n    },\n    {\n      \"label\": \"S\",\n      \"entries\": [\n        {\n          \"label\": \"Mushrooms\",\n          \"photoUrl\": null\n        }\n      ]\n    },\n    {\n      \"label\": \"A\",\n      \"entries\": [\n        {\n          \"label\": \"Pineapple\",\n          \"photoUrl\": null\n        }\n      ]\n    },\n    {\n      \"label\": \"B\",\n      \"entries\": []\n    },\n    {\n      \"label\": \"C\",\n      \"entries\": []\n    },\n    {\n      \"label\": \"D\",\n      \"entries\": []\n    },\n    {\n      \"label\": \"E\",\n      \"entries\": []\n    },\n    {\n      \"label\": \"F\",\n      \"entries\": []\n    }\n  ]\n}"
           }
         },
         {
@@ -860,7 +860,7 @@
           ],
           "body": {
             "type": "json",
-            "content": "{\n  \"userId\": \"{{playerCId}}\",\n  \"data\": {\n    \"SS\": [\n      \"Pepperoni\"\n    ],\n    \"S\": [\n      \"Mushrooms\"\n    ],\n    \"A\": [\n      \"Pineapple\"\n    ],\n    \"B\": [],\n    \"C\": [],\n    \"D\": [],\n    \"E\": [],\n    \"F\": []\n  }\n}"
+            "content": "{\n  \"userId\": \"{{playerCId}}\",\n  \"entries\": [\n    {\n      \"label\": \"SS\",\n      \"entries\": [\n        {\n          \"label\": \"Pepperoni\",\n          \"photoUrl\": null\n        }\n      ]\n    },\n    {\n      \"label\": \"S\",\n      \"entries\": [\n        {\n          \"label\": \"Mushrooms\",\n          \"photoUrl\": null\n        }\n      ]\n    },\n    {\n      \"label\": \"A\",\n      \"entries\": [\n        {\n          \"label\": \"Pineapple\",\n          \"photoUrl\": null\n        }\n      ]\n    },\n    {\n      \"label\": \"B\",\n      \"entries\": []\n    },\n    {\n      \"label\": \"C\",\n      \"entries\": []\n    },\n    {\n      \"label\": \"D\",\n      \"entries\": []\n    },\n    {\n      \"label\": \"E\",\n      \"entries\": []\n    },\n    {\n      \"label\": \"F\",\n      \"entries\": []\n    }\n  ]\n}"
           }
         },
         {
@@ -984,7 +984,7 @@
           ],
           "body": {
             "type": "json",
-            "content": "{\n  \"userId\": \"{{adminId}}\",\n  \"data\": {\n    \"SS\": [\n      \"Pepperoni\"\n    ],\n    \"S\": [\n      \"Mushrooms\"\n    ],\n    \"A\": [\n      \"Pineapple\"\n    ],\n    \"B\": [],\n    \"C\": [],\n    \"D\": [],\n    \"E\": [],\n    \"F\": []\n  }\n}"
+            "content": "{\n  \"userId\": \"{{adminId}}\",\n  \"entries\": [\n    {\n      \"label\": \"SS\",\n      \"entries\": [\n        {\n          \"label\": \"Pepperoni\",\n          \"photoUrl\": null\n        }\n      ]\n    },\n    {\n      \"label\": \"S\",\n      \"entries\": [\n        {\n          \"label\": \"Mushrooms\",\n          \"photoUrl\": null\n        }\n      ]\n    },\n    {\n      \"label\": \"A\",\n      \"entries\": [\n        {\n          \"label\": \"Pineapple\",\n          \"photoUrl\": null\n        }\n      ]\n    },\n    {\n      \"label\": \"B\",\n      \"entries\": []\n    },\n    {\n      \"label\": \"C\",\n      \"entries\": []\n    },\n    {\n      \"label\": \"D\",\n      \"entries\": []\n    },\n    {\n      \"label\": \"E\",\n      \"entries\": []\n    },\n    {\n      \"label\": \"F\",\n      \"entries\": []\n    }\n  ]\n}"
           }
         },
         {
@@ -1437,7 +1437,7 @@
           ],
           "body": {
             "type": "json",
-            "content": "{\n  \"userId\": \"{{adminId}}\",\n  \"data\": {\n    \"SS\": [\n      \"Pepperoni\"\n    ],\n    \"S\": [\n      \"Mushrooms\"\n    ],\n    \"A\": [\n      \"Pineapple\"\n    ],\n    \"B\": [],\n    \"C\": [],\n    \"D\": [],\n    \"E\": [],\n    \"F\": []\n  }\n}"
+            "content": "{\n  \"userId\": \"{{adminId}}\",\n  \"entries\": [\n    {\n      \"label\": \"SS\",\n      \"entries\": [\n        {\n          \"label\": \"Pepperoni\",\n          \"photoUrl\": null\n        }\n      ]\n    },\n    {\n      \"label\": \"S\",\n      \"entries\": [\n        {\n          \"label\": \"Mushrooms\",\n          \"photoUrl\": null\n        }\n      ]\n    },\n    {\n      \"label\": \"A\",\n      \"entries\": [\n        {\n          \"label\": \"Pineapple\",\n          \"photoUrl\": null\n        }\n      ]\n    },\n    {\n      \"label\": \"B\",\n      \"entries\": []\n    },\n    {\n      \"label\": \"C\",\n      \"entries\": []\n    },\n    {\n      \"label\": \"D\",\n      \"entries\": []\n    },\n    {\n      \"label\": \"E\",\n      \"entries\": []\n    },\n    {\n      \"label\": \"F\",\n      \"entries\": []\n    }\n  ]\n}"
           }
         },
         {
@@ -1561,7 +1561,7 @@
           ],
           "body": {
             "type": "json",
-            "content": "{\n  \"userId\": \"{{playerBId}}\",\n  \"data\": {\n    \"SS\": [\n      \"Pepperoni\"\n    ],\n    \"S\": [\n      \"Mushrooms\"\n    ],\n    \"A\": [\n      \"Pineapple\"\n    ],\n    \"B\": [],\n    \"C\": [],\n    \"D\": [],\n    \"E\": [],\n    \"F\": []\n  }\n}"
+            "content": "{\n  \"userId\": \"{{playerBId}}\",\n  \"entries\": [\n    {\n      \"label\": \"SS\",\n      \"entries\": [\n        {\n          \"label\": \"Pepperoni\",\n          \"photoUrl\": null\n        }\n      ]\n    },\n    {\n      \"label\": \"S\",\n      \"entries\": [\n        {\n          \"label\": \"Mushrooms\",\n          \"photoUrl\": null\n        }\n      ]\n    },\n    {\n      \"label\": \"A\",\n      \"entries\": [\n        {\n          \"label\": \"Pineapple\",\n          \"photoUrl\": null\n        }\n      ]\n    },\n    {\n      \"label\": \"B\",\n      \"entries\": []\n    },\n    {\n      \"label\": \"C\",\n      \"entries\": []\n    },\n    {\n      \"label\": \"D\",\n      \"entries\": []\n    },\n    {\n      \"label\": \"E\",\n      \"entries\": []\n    },\n    {\n      \"label\": \"F\",\n      \"entries\": []\n    }\n  ]\n}"
           }
         },
         {

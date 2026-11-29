@@ -4,11 +4,10 @@ import {
   getTierListResponseSchema,
   isGetTierListRequest,
 } from "@tier-list-league/api-schema";
-import { and, arrayContains, eq, or } from "drizzle-orm";
-import type { db } from "../../../database/client";
+import { and, arrayContains, eq, inArray, or } from "drizzle-orm";
 import game from "../../../database/schema/game";
 import round from "../../../database/schema/round";
-import tierList from "../../../database/schema/tier-list";
+import tierList, { tier, tieredEntry } from "../../../database/schema/tier-list";
 import { forbiddenResponse } from "../../auth/game-access";
 import { requireAuth } from "../../auth/require-auth";
 import type { BaseHandlerConfig } from "../../handler";
@@ -18,6 +17,8 @@ import {
   defineRoute,
   requestSchemaFailure,
 } from "../../route-helper";
+
+import { serializeTieredEntry } from "../tiered-entry/serialize";
 
 export const getTierList = (config: BaseHandlerConfig) =>
   defineRoute(config.log, {
@@ -35,7 +36,11 @@ export const getTierList = (config: BaseHandlerConfig) =>
         return requestSchemaFailure(res);
       }
 
-      const [found] = await getTierListFromDb(config.db, req.params.id);
+      const [found] = await config.db
+        .select()
+        .from(tierList)
+        .where(eq(tierList.id, req.params.id))
+        .limit(1);
       if (!found) {
         return res.status(404).json({
           ok: false,
@@ -59,29 +64,44 @@ export const getTierList = (config: BaseHandlerConfig) =>
         return forbiddenResponse(res);
       }
 
+      // Resolve the IDs from this list snapshot, including entries retired by a
+      // concurrent replacement, so the read cannot lose tiers mid-request.
+      const entries = found.entries.length
+        ? await config.db.select().from(tier).where(inArray(tier.id, found.entries))
+        : [];
+      const itemIds = entries.flatMap((entry) => entry.entries);
+      const items = itemIds.length
+        ? await config.db.select().from(tieredEntry).where(inArray(tieredEntry.id, itemIds))
+        : [];
+      const itemsById = new Map(items.map((item) => [item.id, item]));
+      const byId = new Map(entries.map((entry) => [entry.id, entry]));
+      const orderedEntries = found.entries.map((id) => {
+        const entry = byId.get(id);
+        if (!entry) throw new Error("Tier list references a missing tier entry");
+        const { colorHex, ...fields } = entry;
+        return {
+          ...fields,
+          entries: entry.entries.map((itemId) => {
+            const item = itemsById.get(itemId);
+            if (!item) throw new Error("Tier references a missing tiered entry");
+            return serializeTieredEntry(item);
+          }),
+          ...(colorHex != null ? { colorHex } : {}),
+          createdAt: entry.createdAt.toISOString(),
+          updatedAt: entry.updatedAt.toISOString(),
+          deletedAt: entry.deletedAt?.toISOString() ?? null,
+        };
+      });
+
       return res.status(200).json({
         ok: true,
         tierList: {
           id: found.id,
           createdBy: found.createdBy,
-          data: found.data,
+          entries: orderedEntries,
           createdAt: found.createdAt.toISOString(),
           updatedAt: found.updatedAt.toISOString(),
         },
       });
     },
   });
-
-function getTierListFromDb(database: typeof db, id: string) {
-  return database
-    .select({
-      id: tierList.id,
-      createdBy: tierList.createdBy,
-      data: tierList.data,
-      createdAt: tierList.createdAt,
-      updatedAt: tierList.updatedAt,
-    })
-    .from(tierList)
-    .where(eq(tierList.id, id))
-    .limit(1);
-}

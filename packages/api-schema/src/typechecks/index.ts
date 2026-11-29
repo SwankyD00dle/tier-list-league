@@ -8,4 +8,5 @@ export * from "./round-guess-typechecks";
 export * from "./round-tier-list-typechecks";
 export * from "./round-typechecks";
 export * from "./tier-list-typechecks";
+export * from "./tiered-entry-typechecks";
 export * from "./user-typechecks";

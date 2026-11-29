@@ -15,7 +15,16 @@ const playerId = "550e8400-e29b-41d4-a716-446655440003";
 const tierListId = "550e8400-e29b-41d4-a716-446655440004";
 const createdAt = new Date("2026-01-01T00:00:00.000Z");
 
-const data = { SS: [playerId], S: [], A: [], B: [], C: [], D: [], E: [], F: [] };
+const data = Object.entries({
+  SS: [playerId],
+  S: [],
+  A: [],
+  B: [],
+  C: [],
+  D: [],
+  E: [],
+  F: [],
+}).map(([label, data]) => ({ label, entries: data.map((label) => ({ label, photoUrl: null })) }));
 
 describe("submitTierList", () => {
   it("stores the host submission as the round's canonical tier list", async () => {
@@ -40,7 +49,10 @@ describe("submitTierList", () => {
     const { res, state } = createMockResponse();
 
     await submitTierList(createMockConfig(database)).handler(
-      await authenticatedRequest({ params: { roundId }, body: { userId: hostId, data } }, hostId),
+      await authenticatedRequest(
+        { params: { roundId }, body: { userId: hostId, entries: data } },
+        hostId,
+      ),
       res,
     );
 
@@ -68,14 +80,14 @@ describe("submitTierList", () => {
         [{ participants: [hostId, playerId] }],
       ],
       insertResult: [
-        { id: tierListId, createdBy: playerId, data, createdAt, updatedAt: createdAt },
+        { id: tierListId, createdBy: playerId, entries: [], createdAt, updatedAt: createdAt },
       ],
     });
     const { res, state } = createMockResponse();
 
     await submitTierList(createMockConfig(database)).handler(
       await authenticatedRequest(
-        { params: { roundId }, body: { userId: playerId, data } },
+        { params: { roundId }, body: { userId: playerId, entries: data } },
         playerId,
       ),
       res,
@@ -101,16 +113,17 @@ describe("submitTierList", () => {
         ],
         [{ participants: [hostId, playerId] }],
         [{ id: tierListId }],
+        [{ entries: [roundId] }],
       ],
       updateResult: [
-        { id: tierListId, createdBy: playerId, data, createdAt, updatedAt: createdAt },
+        { id: tierListId, createdBy: playerId, entries: [], createdAt, updatedAt: createdAt },
       ],
     });
     const { res, state } = createMockResponse();
 
     await submitTierList(createMockConfig(database)).handler(
       await authenticatedRequest(
-        { params: { roundId }, body: { userId: playerId, data } },
+        { params: { roundId }, body: { userId: playerId, entries: data } },
         playerId,
       ),
       res,
@@ -141,7 +154,7 @@ describe("submitTierList", () => {
 
     await submitTierList(createMockConfig(database)).handler(
       await authenticatedRequest(
-        { params: { roundId }, body: { userId: playerId, data } },
+        { params: { roundId }, body: { userId: playerId, entries: data } },
         playerId,
       ),
       res,
@@ -161,7 +174,10 @@ it.each(["guessing", "judging"])("locks the host tier list during %s", async (ph
   });
   const { res, state } = createMockResponse();
   await submitTierList(createMockConfig(database)).handler(
-    await authenticatedRequest({ params: { roundId }, body: { userId: hostId, data } }, hostId),
+    await authenticatedRequest(
+      { params: { roundId }, body: { userId: hostId, entries: data } },
+      hostId,
+    ),
     res,
   );
   expect(state.statusCode).toBe(409);
@@ -194,7 +210,10 @@ it("renews the guessing window when the replacement host submits", async () => {
   });
   const { res, state } = createMockResponse();
   await submitTierList(createMockConfig(database)).handler(
-    await authenticatedRequest({ params: { roundId }, body: { userId: hostId, data } }, hostId),
+    await authenticatedRequest(
+      { params: { roundId }, body: { userId: hostId, entries: data } },
+      hostId,
+    ),
     res,
   );
   expect(state.statusCode).toBe(201);

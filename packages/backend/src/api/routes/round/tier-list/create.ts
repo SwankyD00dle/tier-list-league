@@ -6,10 +6,12 @@ import {
   submitTierListResponseSchema,
 } from "@tier-list-league/api-schema";
 import { and, eq, inArray } from "drizzle-orm";
+import type { Transaction } from "../../../../database/client";
+import type { TierList } from "../../../../database/schema/types";
 import guess from "../../../../database/schema/guess";
 import round from "../../../../database/schema/round";
 import roundEvent from "../../../../database/schema/round-event";
-import tierList from "../../../../database/schema/tier-list";
+import tierList, { tier, tieredEntry } from "../../../../database/schema/tier-list";
 import { forbiddenResponse } from "../../../auth/game-access";
 import { requireAuth } from "../../../auth/require-auth";
 import type { BaseHandlerConfig } from "../../../handler";
@@ -19,6 +21,8 @@ import {
   defineRoute,
   requestSchemaFailure,
 } from "../../../route-helper";
+
+import { serializeTieredEntry } from "../../tiered-entry/serialize";
 
 import { getSubmissionContext } from "../round-context";
 
@@ -40,7 +44,7 @@ export const submitTierList = (config: BaseHandlerConfig) =>
       }
 
       const { roundId } = req.params;
-      const { userId, data } = req.body;
+      const { userId, entries: submittedEntries } = req.body;
       if (userId !== auth.sub) {
         return forbiddenResponse(res);
       }
@@ -86,94 +90,123 @@ export const submitTierList = (config: BaseHandlerConfig) =>
             ? roundRow.tierList
             : await findParticipantTierListId(tx, roundRow.participantTierLists, userId);
 
+          const entries = submittedEntries.map(({ label, entries: items }) => ({
+            id: randomUUID(),
+            label,
+            entries: items.map((item) => ({
+              id: randomUUID(),
+              createdBy: auth.sub,
+              createdAt: now,
+              lastUsedAt: now,
+              deletedAt: null,
+              label: item.label,
+              photoUrl: item.photoUrl ?? null,
+            })),
+            createdAt: now,
+            updatedAt: now,
+            deletedAt: null,
+          }));
+          const itemRows = entries.flatMap((entry) => entry.entries);
+          if (itemRows.length) await tx.insert(tieredEntry).values(itemRows);
+          if (entries.length)
+            await tx.insert(tier).values(
+              entries.map(({ entries: items, ...fields }) => ({
+                ...fields,
+                entries: items.map((item) => item.id),
+              })),
+            );
+          const entryIds = entries.map((entry) => entry.id);
+
+          let saved: TierList;
           if (existingId) {
+            const [previous] = await tx
+              .select({ entries: tierList.entries })
+              .from(tierList)
+              .where(eq(tierList.id, existingId));
+            if (!previous) throw new Error("Existing tier list not found");
+            if (previous.entries.length) {
+              const retired = await tx
+                .update(tier)
+                .set({ deletedAt: now, updatedAt: now })
+                .where(inArray(tier.id, previous.entries))
+                .returning({ entries: tier.entries });
+              const retiredIds = retired.flatMap((entry) => entry.entries);
+              if (retiredIds.length)
+                await tx
+                  .update(tieredEntry)
+                  .set({ deletedAt: now })
+                  .where(inArray(tieredEntry.id, retiredIds));
+            }
             const [updated] = await tx
               .update(tierList)
-              .set({ data, updatedAt: new Date() })
+              .set({ entries: entryIds, updatedAt: now })
               .where(eq(tierList.id, existingId))
               .returning();
             if (!updated) {
               throw new Error("Submission write returned no row");
             }
-            await tx.insert(roundEvent).values({
-              round: roundId,
-              actor: auth.sub,
-              kind: "tier_list_submitted",
-              payload: {
-                kind: "tier_list_submitted",
-                submissionId: updated.id,
-                operation: "updated",
-                role: isHost ? "host" : "participant",
-                data: updated.data,
-              },
-            });
+            saved = updated;
+          } else {
+            const [inserted] = await tx
+              .insert(tierList)
+              .values({ id: randomUUID(), createdBy: userId, entries: entryIds })
+              .returning();
+            if (!inserted) {
+              throw new Error("Submission write returned no row");
+            }
 
-            return { saved: updated, created: false, isHost };
+            await tx
+              .update(round)
+              .set({
+                ...(isHost
+                  ? {
+                      tierList: inserted.id,
+                      endsAt,
+                      guessingDurationMs,
+                      phase:
+                        pendingGuessers.length === 0 ? ("judging" as const) : ("guessing" as const),
+                      pendingGuessers,
+                    }
+                  : {
+                      participantTierLists: [...(roundRow.participantTierLists ?? []), inserted.id],
+                    }),
+                updatedAt: new Date(),
+              })
+              .where(eq(round.id, roundId));
+
+            saved = inserted;
           }
 
-          const [inserted] = await tx
-            .insert(tierList)
-            .values({ id: randomUUID(), createdBy: userId, data })
-            .returning();
-          if (!inserted) {
-            return { error: "INSERT_FAILED" as const };
-          }
-
-          await tx
-            .update(round)
-            .set({
-              ...(isHost
-                ? {
-                    tierList: inserted.id,
-                    endsAt,
-                    guessingDurationMs,
-                    phase:
-                      pendingGuessers.length === 0 ? ("judging" as const) : ("guessing" as const),
-                    pendingGuessers,
-                  }
-                : {
-                    participantTierLists: [...(roundRow.participantTierLists ?? []), inserted.id],
-                  }),
-              updatedAt: new Date(),
-            })
-            .where(eq(round.id, roundId));
-
-          if (!inserted) {
-            throw new Error("Submission write returned no row");
-          }
           await tx.insert(roundEvent).values({
             round: roundId,
             actor: auth.sub,
             kind: "tier_list_submitted",
             payload: {
               kind: "tier_list_submitted",
-              submissionId: inserted.id,
-              operation: "created",
+              submissionId: saved.id,
+              operation: existingId ? "updated" : "created",
               role: isHost ? "host" : "participant",
-              data: inserted.data,
+              data: submittedEntries,
             },
           });
 
-          return { saved: inserted, created: true, isHost };
+          return { saved, entries, created: !existingId, isHost };
         });
 
         if ("error" in result && result.error !== undefined) {
           return tierListErrorResponse(res, result.error);
         }
-        if (!result.saved) {
-          return res.status(500).json({
-            ok: false,
-            code: "INTERNAL_ERROR",
-            message: "Failed to submit tier list",
-          });
-        }
-
         return res.status(result.created ? 201 : 200).json({
           ok: true,
           tierList: {
             id: result.saved.id,
             createdBy: result.saved.createdBy,
-            data: result.saved.data,
+            entries: result.entries.map((entry) => ({
+              ...entry,
+              entries: entry.entries.map(serializeTieredEntry),
+              createdAt: entry.createdAt.toISOString(),
+              updatedAt: entry.updatedAt.toISOString(),
+            })),
             createdAt: result.saved.createdAt.toISOString(),
             updatedAt: result.saved.updatedAt.toISOString(),
           },
@@ -191,7 +224,7 @@ export const submitTierList = (config: BaseHandlerConfig) =>
   });
 
 async function findParticipantTierListId(
-  tx: Parameters<Parameters<BaseHandlerConfig["db"]["transaction"]>[0]>[0],
+  tx: Transaction,
   participantTierLists: string[] | null,
   userId: string,
 ) {
@@ -213,8 +246,7 @@ function tierListErrorResponse(
     | "INVALID_PHASE"
     | "ROUND_NOT_FOUND"
     | "ROUND_FINALIZED"
-    | "PLAYER_NOT_IN_GAME"
-    | "INSERT_FAILED",
+    | "PLAYER_NOT_IN_GAME",
 ) {
   switch (error) {
     case "GAME_FINISHED":
@@ -240,12 +272,6 @@ function tierListErrorResponse(
         ok: false,
         code: "FORBIDDEN",
         message: "Only game participants can submit tier lists",
-      });
-    case "INSERT_FAILED":
-      return res.status(500).json({
-        ok: false,
-        code: "INTERNAL_ERROR",
-        message: "Failed to submit tier list",
       });
   }
 }

@@ -23,6 +23,9 @@ import { getRoundGuesses } from "./round/guess/get";
 import { submitTierList } from "./round/tier-list/create";
 import { updateRound } from "./round/update";
 import { getTierList } from "./tier-list/get";
+import { createTieredEntry } from "./tiered-entry/create";
+import { searchTieredEntries } from "./tiered-entry/search";
+import { updateTieredEntry } from "./tiered-entry/update";
 import { getUser } from "./user/get";
 import { listUsers } from "./user/list";
 
@@ -63,5 +66,8 @@ export function buildRoutes(config: BaseHandlerConfig): RegisteredRoute[] {
     { method: "POST", path: "/api/rounds/:roundId/guesses", definition: submitGuess(config) },
     { method: "POST", path: "/api/rounds/:roundId/tier-lists", definition: submitTierList(config) },
     { method: "GET", path: "/api/tier-lists/:id", definition: getTierList(config) },
+    { method: "POST", path: "/api/tiered-entries", definition: createTieredEntry(config) },
+    { method: "PATCH", path: "/api/tiered-entries/:id", definition: updateTieredEntry(config) },
+    { method: "GET", path: "/api/tiered-entries/search", definition: searchTieredEntries(config) },
   ];
 }

@@ -10,6 +10,7 @@ import type {
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { api } from "../api/api";
 import { RoundDetail } from "../app/game/RoundDetail";
+import { TierListDisplay } from "../app/game/TierListDisplay";
 
 vi.mock("../api/api", () => ({
   api: {
@@ -87,7 +88,7 @@ beforeEach(() => {
       tierList: {
         id: "list",
         createdBy: "host",
-        data: { SS: ["Pizza"], S: [], A: [], B: [], C: [], D: [], E: [], F: [] },
+        entries: tiers({ SS: ["Pizza"], S: [], A: [], B: [], C: [], D: [], E: [], F: [] }),
         createdAt: "",
         updatedAt: "",
       },
@@ -322,3 +323,30 @@ it("clears personal guesses and drafts when the signed-in account changes", asyn
   await waitFor(() => expect(screen.getByLabelText(/Your guess/)).toHaveProperty("value", ""));
   expect(screen.queryByText(/Private draft/)).toBeNull();
 });
+
+it("renders custom tier names without requiring default tiers", () => {
+  render(<TierListDisplay entries={tiers({ Favorites: ["Pizza"], "No thanks": [] })} />);
+  expect(screen.getByText("Favorites")).toBeTruthy();
+  expect(screen.getByText("Pizza")).toBeTruthy();
+  expect(screen.getByText("No thanks")).toBeTruthy();
+  expect(screen.getAllByText("Empty")).toHaveLength(1);
+});
+
+function tiers(data: Record<string, string[]>) {
+  return Object.entries(data).map(([label, items], index) => ({
+    id: `tier-${index}`,
+    label,
+    entries: items.map((label, itemIndex) => ({
+      id: `item-${index}-${itemIndex}`,
+      label,
+      photoUrl: null,
+      createdBy: "host",
+      lastUsedAt: null,
+      createdAt: "2026-11-28T00:00:00.000Z",
+      deletedAt: null,
+    })),
+    createdAt: "2026-11-28T00:00:00.000Z",
+    updatedAt: "2026-11-28T00:00:00.000Z",
+    deletedAt: null,
+  }));
+}

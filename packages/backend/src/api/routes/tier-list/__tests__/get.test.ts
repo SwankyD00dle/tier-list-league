@@ -15,16 +15,33 @@ const tierListId = "550e8400-e29b-41d4-a716-446655440000";
 const callerId = "550e8400-e29b-41d4-a716-446655440001";
 const createdAt = new Date("2026-01-01T00:00:00.000Z");
 const updatedAt = new Date("2026-01-02T00:00:00.000Z");
-const emptyTiers = {
-  SS: [],
-  S: [],
-  A: [],
-  B: [],
-  C: [],
-  D: [],
-  E: [],
-  F: [],
-};
+const items = ["Pizza", "日本語"].map((label, index) => ({
+  id: `550e8400-e29b-41d4-a716-44665544000${index + 4}`,
+  createdBy: callerId,
+  lastUsedAt: null,
+  createdAt,
+  deletedAt: null,
+  label,
+  photoUrl: null,
+}));
+const entries = [
+  {
+    id: "550e8400-e29b-41d4-a716-446655440002",
+    label: "Favorites",
+    entries: items.map((item) => item.id),
+    createdAt,
+    updatedAt,
+    deletedAt: null,
+  },
+  {
+    id: "550e8400-e29b-41d4-a716-446655440003",
+    label: "Empty tier",
+    entries: [],
+    createdAt,
+    updatedAt,
+    deletedAt: null,
+  },
+];
 
 describe("getTierList", () => {
   it("returns a tier list by id", async () => {
@@ -34,12 +51,14 @@ describe("getTierList", () => {
           {
             id: tierListId,
             createdBy: null,
-            data: { ...emptyTiers, SS: ["Pizza", "日本語"], F: ["Not a UUID"] },
+            entries: entries.map((entry) => entry.id),
             createdAt,
             updatedAt,
           },
         ],
         [{ id: tierListId }],
+        [...entries].reverse(),
+        [...items].reverse(),
       ],
     });
     const { res, state } = createMockResponse();
@@ -54,7 +73,15 @@ describe("getTierList", () => {
       tierList: {
         id: tierListId,
         createdBy: null,
-        data: { ...emptyTiers, SS: ["Pizza", "日本語"], F: ["Not a UUID"] },
+        entries: entries.map((entry) => ({
+          ...entry,
+          entries: entry.entries.map((id) => ({
+            ...items.find((item) => item.id === id),
+            createdAt: createdAt.toISOString(),
+          })),
+          createdAt: createdAt.toISOString(),
+          updatedAt: updatedAt.toISOString(),
+        })),
         createdAt: "2026-01-01T00:00:00.000Z",
         updatedAt: "2026-01-02T00:00:00.000Z",
       },

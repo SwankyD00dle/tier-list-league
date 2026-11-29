@@ -1,23 +1,25 @@
 import type { GetTierListResponse } from "@tier-list-league/api-schema";
-import { tiers } from "./util";
 
-export function TierListDisplay({ data }: { data: GetTierListResponse["tierList"]["data"] }) {
+export function TierListDisplay({
+  entries,
+}: {
+  entries: GetTierListResponse["tierList"]["entries"];
+}) {
   return (
     <dl className="overflow-hidden rounded-xl border border-gray-200" aria-label="Tier list">
-      {tiers.map((tier) => (
-        <div key={tier} className="flex border-gray-200 border-b last:border-b-0">
-          <dt className="flex w-12 shrink-0 items-center justify-center bg-indigo-50 p-3 font-bold text-indigo-900">
+      {entries.map(({ id, label: tier, entries: items }) => (
+        <div key={id} className="flex border-gray-200 border-b last:border-b-0">
+          <dt className="flex w-24 shrink-0 items-center justify-center break-words text-center sm:w-32 bg-indigo-50 p-3 font-bold text-indigo-900">
             {tier}
           </dt>
           <dd className="flex min-w-0 flex-1 flex-wrap items-center gap-2 p-3">
-            {data[tier].length ? (
-              data[tier].map((item, index) => (
+            {items.length ? (
+              items.map((item) => (
                 <span
-                  // biome-ignore lint/suspicious/noArrayIndexKey: Read-only text can repeat and has no item identity.
-                  key={`${index}-${item}`}
+                  key={item.id}
                   className="max-w-full break-words rounded-lg bg-gray-100 px-3 py-1"
                 >
-                  {item}
+                  {item.label}
                 </span>
               ))
             ) : (

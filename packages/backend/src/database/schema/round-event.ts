@@ -1,7 +1,7 @@
+import type { SubmitTierListRequest } from "@tier-list-league/api-schema";
 import { sql } from "drizzle-orm";
 import { check, index, jsonb, pgTable, text, timestamp, uuid } from "drizzle-orm/pg-core";
 import round from "./round";
-import type { TierListEntry } from "./tier-list";
 import user from "./user";
 
 export type RoundEventKind =
@@ -14,7 +14,15 @@ type SubmissionPayload = {
   operation: "created" | "updated";
 } & (
   | { kind: "guess_submitted"; data: string }
-  | { kind: "tier_list_submitted"; role: "host" | "participant"; data: TierListEntry }
+  | {
+      kind: "tier_list_submitted";
+      role: "host" | "participant";
+      // Older audit snapshots retain their original label-to-items record.
+      data:
+        | SubmitTierListRequest["body"]["entries"]
+        | { label: string; data: string[] }[]
+        | Record<string, string[]>;
+    }
 );
 
 export type RoundEventPayload =

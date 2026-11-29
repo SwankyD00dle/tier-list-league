@@ -40,6 +40,9 @@ describe("buildRoutes", () => {
       "POST /api/rounds/:roundId/guesses",
       "POST /api/rounds/:roundId/tier-lists",
       "GET /api/tier-lists/:id",
+      "POST /api/tiered-entries",
+      "PATCH /api/tiered-entries/:id",
+      "GET /api/tiered-entries/search",
     ]);
     expect(routes.every(({ path }) => path.startsWith("/api/"))).toBe(true);
   });

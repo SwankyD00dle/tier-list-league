@@ -36,7 +36,7 @@ describe("host tier list", () => {
       "disabled",
       true,
     );
-    fireEvent.change(screen.getByLabelText("SS tier"), { target: { value: "Pizza" } });
+    fireEvent.change(screen.getByLabelText("S tier"), { target: { value: "Pizza" } });
     fireEvent.change(screen.getByLabelText("Topic"), { target: { value: " " } });
     submit();
     expect(api.submitTierList).not.toHaveBeenCalled();
@@ -53,7 +53,7 @@ describe("host tier list", () => {
         tierList: {
           id: "list",
           createdBy: "host",
-          data: { SS: ["Pizza", "Tacos"], S: [], A: [], B: [], C: [], D: [], E: [], F: [] },
+          entries: tiers({ S: ["Pizza", "Tacos"], A: [], B: [], C: [], D: [], F: [] }),
           createdAt: "",
           updatedAt: "",
         },
@@ -61,18 +61,23 @@ describe("host tier list", () => {
     });
     const { onSubmitted } = open();
     fireEvent.change(screen.getByLabelText("Topic"), { target: { value: " Food " } });
-    fireEvent.change(screen.getByLabelText("SS tier"), {
+    fireEvent.change(screen.getByLabelText("S tier"), {
       target: { value: " Pizza " },
     });
-    fireEvent.click(screen.getByRole("button", { name: "Add SS tier item" }));
-    fireEvent.change(screen.getByLabelText("SS tier item 2"), { target: { value: " Tacos " } });
-    fireEvent.click(screen.getByRole("button", { name: "Add SS tier item" }));
+    fireEvent.click(screen.getByRole("button", { name: "Add S tier item" }));
+    fireEvent.change(screen.getByLabelText("S tier item 2"), { target: { value: " Tacos " } });
+    fireEvent.click(screen.getByRole("button", { name: "Add S tier item" }));
     submit();
     await waitFor(() => expect(onSubmitted).toHaveBeenCalledOnce());
     expect(api.updateRound).toHaveBeenCalledWith("round", { topic: "Food" });
     expect(api.submitTierList).toHaveBeenCalledWith("round", {
       userId: "host",
-      data: { SS: ["Pizza", "Tacos"], S: [], A: [], B: [], C: [], D: [], E: [], F: [] },
+      entries: tiers({ S: ["Pizza", "Tacos"], A: [], B: [], C: [], D: [], F: [] }).map(
+        ({ label, entries }) => ({
+          label,
+          entries: entries.map(({ label, photoUrl }) => ({ label, photoUrl })),
+        }),
+      ),
     });
     expect(vi.mocked(api.updateRound).mock.invocationCallOrder[0]).toBeLessThan(
       vi.mocked(api.submitTierList).mock.invocationCallOrder[0] ?? 0,
@@ -81,22 +86,22 @@ describe("host tier list", () => {
 
   it("removes non-final items while keeping the last input and its add control", () => {
     open();
-    expect(screen.queryByRole("button", { name: "Remove SS tier item 1" })).toBeNull();
-    fireEvent.change(screen.getByLabelText("SS tier"), { target: { value: "Pizza" } });
-    fireEvent.click(screen.getByRole("button", { name: "Add SS tier item" }));
-    fireEvent.change(screen.getByLabelText("SS tier item 2"), { target: { value: "Tacos" } });
-    fireEvent.click(screen.getByRole("button", { name: "Add SS tier item" }));
-    fireEvent.change(screen.getByLabelText("SS tier item 3"), { target: { value: "Chips" } });
-    const finalInput = screen.getByLabelText("SS tier item 3");
-    expect(screen.queryByRole("button", { name: "Remove SS tier item 3" })).toBeNull();
-    fireEvent.click(screen.getByRole("button", { name: "Remove SS tier item 2" }));
-    expect(screen.getByLabelText("SS tier")).toHaveProperty("value", "Pizza");
-    expect(screen.getByLabelText("SS tier item 2")).toBe(finalInput);
+    expect(screen.queryByRole("button", { name: "Remove S tier item 1" })).toBeNull();
+    fireEvent.change(screen.getByLabelText("S tier"), { target: { value: "Pizza" } });
+    fireEvent.click(screen.getByRole("button", { name: "Add S tier item" }));
+    fireEvent.change(screen.getByLabelText("S tier item 2"), { target: { value: "Tacos" } });
+    fireEvent.click(screen.getByRole("button", { name: "Add S tier item" }));
+    fireEvent.change(screen.getByLabelText("S tier item 3"), { target: { value: "Chips" } });
+    const finalInput = screen.getByLabelText("S tier item 3");
+    expect(screen.queryByRole("button", { name: "Remove S tier item 3" })).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Remove S tier item 2" }));
+    expect(screen.getByLabelText("S tier")).toHaveProperty("value", "Pizza");
+    expect(screen.getByLabelText("S tier item 2")).toBe(finalInput);
     expect(finalInput).toHaveProperty("value", "Chips");
-    fireEvent.click(screen.getByRole("button", { name: "Remove SS tier item 1" }));
-    expect(screen.getByLabelText("SS tier")).toBe(finalInput);
-    expect(screen.queryByRole("button", { name: /^Remove SS/ })).toBeNull();
-    expect(screen.getByRole("button", { name: "Add SS tier item" })).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Remove S tier item 1" }));
+    expect(screen.getByLabelText("S tier")).toBe(finalInput);
+    expect(screen.queryByRole("button", { name: /^Remove S/ })).toBeNull();
+    expect(screen.getByRole("button", { name: "Add S tier item" })).toBeTruthy();
   });
 
   it("keeps input on submission errors and skips unchanged topics", async () => {
@@ -141,5 +146,112 @@ describe("host tier list", () => {
     expect(screen.getByRole("button", { name: "Close" })).toHaveProperty("disabled", true);
     resolve(failure);
     await screen.findByRole("alert");
+  });
+});
+
+it("preserves existing custom tiers when submitting again", async () => {
+  vi.mocked(api.submitTierList).mockResolvedValue(failure);
+  const initialData = tiers({ Favorites: ["Pizza"], "No thanks": [], SS: ["Tacos"] });
+  render(
+    createElement(HostSubmissionModal, {
+      round,
+      userId: "host",
+      initialData,
+      onClose: vi.fn(),
+      onSubmitted: vi.fn(),
+    }),
+  );
+  expect(screen.getByLabelText("Favorites tier")).toHaveProperty("value", "Pizza");
+  expect(screen.queryByLabelText("S tier")).toBeNull();
+  submit();
+  await screen.findByRole("alert");
+  expect(api.submitTierList).toHaveBeenCalledWith("round", {
+    userId: "host",
+    entries: initialData.map(({ label, entries }) => ({
+      label,
+      entries: entries.map(({ label, photoUrl }) => ({ label, photoUrl })),
+    })),
+  });
+});
+
+it("renames a tier without losing focus or its items", async () => {
+  vi.mocked(api.submitTierList).mockResolvedValue(failure);
+  open();
+  fireEvent.change(screen.getByLabelText("S tier"), { target: { value: "Pizza" } });
+  const name = screen.getByLabelText("Tier 1 name");
+  name.focus();
+  fireEvent.change(name, { target: { value: "Favorites" } });
+  expect(document.activeElement).toBe(name);
+  expect(screen.getByLabelText("Favorites tier")).toHaveProperty("value", "Pizza");
+  submit();
+  await screen.findByRole("alert");
+  expect(api.submitTierList).toHaveBeenCalledWith("round", {
+    userId: "host",
+    entries: tiers({ Favorites: ["Pizza"], A: [], B: [], C: [], D: [], F: [] }).map(
+      ({ label, entries }) => ({
+        label,
+        entries: entries.map(({ label, photoUrl }) => ({ label, photoUrl })),
+      }),
+    ),
+  });
+  expect(name).toHaveProperty("value", "Favorites");
+});
+
+it.each([" ", " A "])("blocks invalid tier name %j without dropping items", (value) => {
+  open();
+  fireEvent.change(screen.getByLabelText("S tier"), { target: { value: "Pizza" } });
+  fireEvent.change(screen.getByLabelText("Tier 1 name"), { target: { value } });
+  expect(screen.getByRole("button", { name: "Submit tier list" })).toHaveProperty("disabled", true);
+  submit();
+  expect(api.submitTierList).not.toHaveBeenCalled();
+  expect(screen.getByRole("alert")).toBeTruthy();
+  fireEvent.change(screen.getByLabelText("Tier 1 name"), { target: { value: "Favorites" } });
+  expect(screen.getByLabelText("Favorites tier")).toHaveProperty("value", "Pizza");
+  expect(screen.queryByRole("alert")).toBeNull();
+});
+
+function tiers(data: Record<string, string[]>) {
+  return Object.entries(data).map(([label, items], index) => ({
+    id: `tier-${index}`,
+    label,
+    entries: items.map((label, itemIndex) => ({
+      id: `item-${index}-${itemIndex}`,
+      label,
+      photoUrl: null,
+      createdBy: "host",
+      lastUsedAt: null,
+      createdAt: "2026-11-28T00:00:00.000Z",
+      deletedAt: null,
+    })),
+    createdAt: "2026-11-28T00:00:00.000Z",
+    updatedAt: "2026-11-28T00:00:00.000Z",
+    deletedAt: null,
+  }));
+}
+
+it("preserves an existing photo URL while editing an item's label", async () => {
+  vi.mocked(api.submitTierList).mockResolvedValue(failure);
+  render(
+    createElement(HostSubmissionModal, {
+      round,
+      userId: "host",
+      onClose: vi.fn(),
+      onSubmitted: vi.fn(),
+      initialData: [
+        { label: "S", entries: [{ label: "Pizza", photoUrl: "https://example.com/pizza.jpg" }] },
+      ],
+    }),
+  );
+  fireEvent.change(screen.getByLabelText("S tier"), { target: { value: "Cheese pizza" } });
+  submit();
+  await screen.findByRole("alert");
+  expect(api.submitTierList).toHaveBeenCalledWith("round", {
+    userId: "host",
+    entries: [
+      {
+        label: "S",
+        entries: [{ label: "Cheese pizza", photoUrl: "https://example.com/pizza.jpg" }],
+      },
+    ],
   });
 });

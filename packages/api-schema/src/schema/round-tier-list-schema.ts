@@ -2,9 +2,7 @@ import type { infer as ZodInfer } from "zod/mini";
 import * as z from "zod/mini";
 import { apiRequestSchema, apiSuccessResponseSchema } from "./api-schema";
 
-import { tierListEntrySchema, tierListSchema } from "./tier-list-schema";
-
-export const tierListDataSchema = tierListEntrySchema;
+import { tierInputSchema, tierListSchema } from "./tier-list-schema";
 
 export const submitTierListRequestSchema = z.extend(apiRequestSchema, {
   params: z.object({
@@ -12,7 +10,7 @@ export const submitTierListRequestSchema = z.extend(apiRequestSchema, {
   }),
   body: z.object({
     userId: z.uuid(),
-    data: tierListDataSchema,
+    entries: z.array(tierInputSchema),
   }),
 });
 

@@ -280,7 +280,7 @@ function RoundContent({
         </p>
       ) : null}
       {canonical ? (
-        <TierListDisplay data={canonical.data} />
+        <TierListDisplay entries={canonical.entries} />
       ) : (
         <p className="text-gray-500">No host tier list submitted yet.</p>
       )}
@@ -429,7 +429,7 @@ function RoundContent({
           userId={userId}
           participant
           disabled={disabled}
-          initialData={ownList?.data}
+          initialData={ownList?.entries}
           onClose={() => setEditingList(false)}
           onSubmitted={() => {
             setEditingList(false);
@@ -445,7 +445,7 @@ function RoundContent({
             <summary className="cursor-pointer text-[#5865F2]">
               {list.createdBy ? name(list.createdBy) : "Former player"}’s tier list
             </summary>
-            <TierListDisplay data={list.data} />
+            <TierListDisplay entries={list.entries} />
           </details>
         ))}
     </div>

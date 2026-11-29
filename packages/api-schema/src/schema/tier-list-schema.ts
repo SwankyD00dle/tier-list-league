@@ -2,21 +2,39 @@ import type { infer as ZodInfer } from "zod/mini";
 import * as z from "zod/mini";
 import { apiRequestSchema, apiSuccessResponseSchema } from "./api-schema";
 
-export const tierListEntrySchema = z.object({
-  SS: z.array(z.string()),
-  S: z.array(z.string()),
-  A: z.array(z.string()),
-  B: z.array(z.string()),
-  C: z.array(z.string()),
-  D: z.array(z.string()),
-  E: z.array(z.string()),
-  F: z.array(z.string()),
+export const tieredEntryInputSchema = z.object({
+  label: z.string(),
+  photoUrl: z.optional(z.nullable(z.string())),
+});
+
+export const tieredEntrySchema = z.object({
+  id: z.uuid(),
+  createdBy: z.uuid(),
+  createdAt: z.iso.datetime(),
+  lastUsedAt: z.nullable(z.iso.datetime()),
+  deletedAt: z.nullable(z.iso.datetime()),
+  label: z.string(),
+  photoUrl: z.nullable(z.string()),
+});
+
+export const tierInputSchema = z.object({
+  label: z.string(),
+  entries: z.array(tieredEntryInputSchema),
+});
+
+export const tierSchema = z.extend(tierInputSchema, {
+  id: z.uuid(),
+  entries: z.array(tieredEntrySchema),
+  colorHex: z.optional(z.string()),
+  createdAt: z.iso.datetime(),
+  updatedAt: z.iso.datetime(),
+  deletedAt: z.nullable(z.iso.datetime()),
 });
 
 export const tierListSchema = z.object({
   id: z.uuid(),
   createdBy: z.nullable(z.uuid()),
-  data: tierListEntrySchema,
+  entries: z.array(tierSchema),
   createdAt: z.iso.datetime(),
   updatedAt: z.iso.datetime(),
 });

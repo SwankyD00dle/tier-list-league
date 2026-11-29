@@ -8,4 +8,5 @@ export * from "./round-guess-schema";
 export * from "./round-schema";
 export * from "./round-tier-list-schema";
 export * from "./tier-list-schema";
+export * from "./tiered-entry-schema";
 export * from "./user-schema";
