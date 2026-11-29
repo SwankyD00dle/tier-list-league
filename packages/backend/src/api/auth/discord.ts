@@ -8,6 +8,8 @@ export interface DiscordUser {
   id: string;
   username: string;
   global_name: string | null;
+  avatar: string | null;
+  discriminator: string;
 }
 
 export function buildDiscordAuthorizeUrl(state: string): string {
@@ -92,6 +94,9 @@ export async function fetchDiscordUser(accessToken: string): Promise<DiscordUser
     id: data.id,
     username: data.username,
     global_name: globalName,
+    avatar: "avatar" in data && typeof data.avatar === "string" ? data.avatar : null,
+    discriminator:
+      "discriminator" in data && typeof data.discriminator === "string" ? data.discriminator : "0",
   };
 }
 
@@ -106,4 +111,16 @@ function requireDiscordConfig() {
   const config = getDiscordConfig();
   if (!config) throw new Error("Discord authentication is disabled");
   return config;
+}
+
+// Discord CDN URLs are public; OAuth access tokens must never be included.
+export function discordAvatarUrl(user: DiscordUser): string {
+  if (user.avatar) {
+    return `https://cdn.discordapp.com/avatars/${encodeURIComponent(user.id)}/${encodeURIComponent(user.avatar)}.webp?size=128&animated=true`;
+  }
+  const index =
+    user.discriminator === "0"
+      ? Number((BigInt(user.id) >> 22n) % 6n)
+      : Number(user.discriminator) % 5;
+  return `https://cdn.discordapp.com/embed/avatars/${index}.png`;
 }

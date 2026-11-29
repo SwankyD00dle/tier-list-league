@@ -10,7 +10,13 @@ vi.mock("../api/api", () => ({
   apiUrl: (p: string) => p,
   routes: { discordAuth: "/api/auth/discord" },
 }));
-const identity = { ok: true as const, id: "user", name: "Alex", discordUserId: null };
+const identity = {
+  ok: true as const,
+  id: "user",
+  name: "Alex",
+  discordUserId: null,
+  avatarUrl: null,
+};
 beforeEach(() => {
   vi.resetAllMocks();
   vi.mocked(api.authMethods).mockResolvedValue({

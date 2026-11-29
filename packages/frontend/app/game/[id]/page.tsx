@@ -211,7 +211,11 @@ export default function GameLobbyPage() {
               <ul className="my-4 flex flex-col gap-3">
                 {lobby.game.participants.map((userId) => (
                   <li key={userId} className="flex items-center gap-3">
-                    <Avatar name={name(userId)} seed={userId} size="sm" />
+                    <Avatar
+                      name={name(userId)}
+                      url={lobby.users.find((user) => user.id === userId)?.avatarUrl}
+                      size="sm"
+                    />
                     <span className="flex-1">
                       {name(userId)}
                       {userId === lobby.user.id ? " (You)" : ""}

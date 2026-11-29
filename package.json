@@ -16,7 +16,6 @@
     "lint": "biome lint .",
     "typecheck": "npm run typecheck --workspaces --if-present",
     "test": "node --test scripts/load-env.test.mjs scripts/dev-secret.test.mjs && npm run test --workspaces --if-present",
-    "generate:avatars": "node scripts/generate-default-avatars.mjs",
     "compose": "docker compose --env-file .env -f packages/backend/docker-compose.yml"
   },
   "devDependencies": {

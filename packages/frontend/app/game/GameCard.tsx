@@ -84,7 +84,12 @@ export function GameCard({ game, currentUserId, usersById, needsAction = false }
         <div className="flex items-center">
           <div className="flex -space-x-2">
             {visibleParticipants.map((userId) => (
-              <Avatar key={userId} name={displayName(userId)} seed={userId} size="sm" />
+              <Avatar
+                key={userId}
+                name={displayName(userId)}
+                url={usersById.get(userId)?.avatarUrl}
+                size="sm"
+              />
             ))}
           </div>
           {hiddenCount > 0 ? (

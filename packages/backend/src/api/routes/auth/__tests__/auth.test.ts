@@ -86,7 +86,12 @@ describe("auth routes", () => {
         }
         if (url.includes("/users/@me")) {
           return new Response(
-            JSON.stringify({ id: "discord-99", username: "swanky", global_name: "Swanky" }),
+            JSON.stringify({
+              id: "123456789012345678",
+              username: "swanky",
+              global_name: "Swanky",
+              avatar: "abc123",
+            }),
             { status: 200, headers: { "content-type": "application/json" } },
           );
         }
@@ -94,13 +99,15 @@ describe("auth routes", () => {
       }),
     );
 
+    const onInsertValues = vi.fn();
     const database = createMockDb({
+      onInsertValues,
       selectResult: [],
       insertResult: [
         {
           id: userId,
           name: "Swanky",
-          discordUserId: "discord-99",
+          discordUserId: "123456789012345678",
         },
       ],
     });
@@ -117,12 +124,58 @@ describe("auth routes", () => {
 
     expect(state.statusCode).toBe(302);
     expect(state.redirectUrl).toBe(`${frontendUrl.replace(/\/$/, "")}/`);
+    expect(onInsertValues).toHaveBeenCalledWith(
+      expect.objectContaining({
+        avatarUrl:
+          "https://cdn.discordapp.com/avatars/123456789012345678/abc123.webp?size=128&animated=true",
+      }),
+    );
     expect(
       state.cookies.some((cookie: string) => cookie.startsWith(`${ACCESS_TOKEN_COOKIE}=`)),
     ).toBe(true);
     expect(
       state.cookies.some((cookie: string) => cookie.startsWith(`${REFRESH_TOKEN_COOKIE}=`)),
     ).toBe(true);
+  });
+
+  it("refreshes a returning user's Discord picture", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi
+        .fn()
+        .mockResolvedValueOnce(new Response(JSON.stringify({ access_token: "access" })))
+        .mockResolvedValueOnce(
+          new Response(
+            JSON.stringify({
+              id: "123456789012345678",
+              username: "Ryan",
+              avatar: "updated",
+              discriminator: "0",
+            }),
+          ),
+        ),
+    );
+    const onUpdateSet = vi.fn();
+    const identity = { id: userId, discordUserId: "123456789012345678", name: "Ryan" };
+    const database = createMockDb({
+      selectResult: [identity],
+      updateResult: [identity],
+      onUpdateSet,
+    });
+    const { res, state } = createMockResponse();
+    await discordCallback(createMockConfig(database)).handler(
+      {
+        query: { code: "code", state: "state" },
+        headers: { cookie: `${OAUTH_STATE_COOKIE}=state` },
+      },
+      res,
+    );
+    expect(state.statusCode).toBe(302);
+    expect(onUpdateSet).toHaveBeenCalledWith({
+      name: "Ryan",
+      avatarUrl:
+        "https://cdn.discordapp.com/avatars/123456789012345678/updated.webp?size=128&animated=true",
+    });
   });
 
   it.each(["https://example.test", "https://example.test/ingress/app-19/"])(
@@ -215,6 +268,7 @@ describe("auth routes", () => {
         {
           id: userId,
           name: "Ryan",
+          avatarUrl: null,
           discordUserId: "discord-1",
         },
       ],
@@ -234,6 +288,7 @@ describe("auth routes", () => {
       ok: true,
       id: userId,
       name: "Ryan",
+      avatarUrl: null,
       discordUserId: "discord-1",
     });
   });

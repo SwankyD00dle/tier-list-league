@@ -13,7 +13,6 @@
     "db:migrate": "node --import ../../scripts/load-env.mjs ../../node_modules/drizzle-kit/bin.cjs migrate",
     "db:push": "node --import ../../scripts/load-env.mjs ../../node_modules/drizzle-kit/bin.cjs push",
     "db:studio": "node --import ../../scripts/load-env.mjs ../../node_modules/drizzle-kit/bin.cjs studio",
-    "seed:default-avatars": "node --import ../../scripts/load-env.mjs --import tsx src/scripts/seed-default-avatars.ts",
     "test:integration": "node --import ../../scripts/load-env.mjs ../../node_modules/vitest/vitest.mjs run --config vitest.integration.config.ts"
   },
   "exports": {
@@ -21,7 +20,6 @@
   },
   "dependencies": {
     "@tier-list-league/api-schema": "*",
-    "@vercel/blob": "^2.0.0",
     "drizzle-orm": "1.0.0-rc.4",
     "jose": "^6.2.4",
     "postgres": "^3.4.9",

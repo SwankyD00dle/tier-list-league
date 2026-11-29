@@ -6,6 +6,7 @@ export const userSchema = z.object({
   id: z.uuid(),
   name: z.string(),
   discordUserId: z.nullable(z.string()),
+  avatarUrl: z.nullable(z.string()),
   activeGames: z.array(z.uuid()),
   createdAt: z.iso.datetime(),
 });

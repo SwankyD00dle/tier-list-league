@@ -40,6 +40,7 @@ export const getMe = (config: BaseHandlerConfig) =>
             id: user.id,
             name: user.name,
             discordUserId: user.discordUserId,
+            avatarUrl: user.avatarUrl,
           })
           .from(user)
           .where(eq(user.id, auth.sub))
@@ -58,6 +59,7 @@ export const getMe = (config: BaseHandlerConfig) =>
           id: found.id,
           name: found.name,
           discordUserId: found.discordUserId,
+          avatarUrl: found.avatarUrl,
         });
       } catch (error) {
         log.error({ error: String(error) }, "Get me error");
