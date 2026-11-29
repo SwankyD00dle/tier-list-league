@@ -1,8 +1,10 @@
 import assert from "node:assert/strict";
 import { spawn, spawnSync } from "node:child_process";
 import { once } from "node:events";
-import { readFile } from "node:fs/promises";
+import { cp, mkdtemp, readFile, rm } from "node:fs/promises";
 import { createServer } from "node:http";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { setTimeout } from "node:timers/promises";
 
 // Real production Next builds/listeners; only the internal API is a test double.
@@ -43,20 +45,16 @@ try {
     const address = portReservation.address();
     assert(address && typeof address !== "string");
     await new Promise((resolve) => portReservation.close(resolve));
-    // Also exercise config loading when Next is launched from the monorepo root.
-    const frontend = spawn(
-      process.execPath,
-      [
-        "node_modules/next/dist/bin/next",
-        "start",
-        "packages/frontend",
-        "--hostname",
-        "127.0.0.1",
-        "--port",
-        String(address.port),
-      ],
-      { env, cwd: "../..", stdio: ["ignore", "pipe", "pipe"] },
-    );
+    // Run an isolated copy of exactly the standalone runtime layout. It cannot
+    // accidentally resolve development dependencies from the source checkout.
+    const runtime = await mkdtemp(join(tmpdir(), "tier-standalone-"));
+    await cp(".next/standalone", runtime, { recursive: true });
+    await cp(".next/static", join(runtime, "packages/frontend/.next/static"), { recursive: true });
+    const frontend = spawn(process.execPath, ["packages/frontend/server.js"], {
+      env: { ...env, HOSTNAME: "127.0.0.1", PORT: String(address.port) },
+      cwd: runtime,
+      stdio: ["ignore", "pipe", "pipe"],
+    });
     let logs = "";
     for (const stream of [frontend.stdout, frontend.stderr]) {
       stream.on("data", (chunk) => {
@@ -117,6 +115,7 @@ try {
     } finally {
       frontend.kill("SIGTERM");
       await Promise.race([stopped, setTimeout(5000).then(() => frontend.kill("SIGKILL"))]);
+      await rm(runtime, { recursive: true, force: true });
     }
   }
 } finally {

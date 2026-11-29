@@ -29,11 +29,59 @@ jobs:
       - run: node --test scripts/deploy-sandbox.test.mjs
       - run: npm run test:integration --workspace @tier-list-league/backend
 
-  deploy:
+  images:
     if: github.ref == 'refs/heads/main'
     needs: validate
     runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    environment: sandbox
+    permissions:
+      contents: read
+      packages: write
+    outputs:
+      backend: ${{ steps.publish.outputs.backend }}
+      migrate: ${{ steps.publish.outputs.migrate }}
+      frontend: ${{ steps.publish.outputs.frontend }}
+      base_path: ${{ steps.publish.outputs.base_path }}
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version-file: .nvmrc
+          package-manager-cache: false
+      - name: Build and smoke-test runtime images
+        run: bash scripts/build-images.sh
+        env:
+          APP_PUBLIC_URL: ${{ vars.APP_PUBLIC_URL || 'http://localhost:3000' }}
+      - name: Publish tested images
+        id: publish
+        shell: bash
+        run: |
+          set -euo pipefail
+          printf '%s' "$REGISTRY_TOKEN" | docker login ghcr.io --username "$REGISTRY_USER" --password-stdin
+          trap 'docker logout ghcr.io >/dev/null' EXIT
+          repository="ghcr.io/${GITHUB_REPOSITORY,,}"
+          for service in backend migrate frontend; do
+            image="$repository-$service:$GITHUB_SHA"
+            docker tag "tier-list-league-$service:test" "$image"
+            docker push "$image"
+            digest=$(docker image inspect --format '{{index .RepoDigests 0}}' "$image")
+            echo "$service=$digest" >>"$GITHUB_OUTPUT"
+          done
+          node --input-type=module -e 'console.log("base_path=" + new URL(process.env.APP_PUBLIC_URL).pathname.replace(/\/$/, ""))' >>"$GITHUB_OUTPUT"
+        env:
+          REGISTRY_TOKEN: ${{ github.token }}
+          REGISTRY_USER: ${{ github.actor }}
+          APP_PUBLIC_URL: ${{ vars.APP_PUBLIC_URL || 'http://localhost:3000' }}
+
+  deploy:
+    if: github.ref == 'refs/heads/main'
+    needs: images
+    runs-on: ubuntu-24.04
     timeout-minutes: 35
+    permissions:
+      contents: read
+      packages: read
     environment: sandbox
     steps:
       - uses: actions/checkout@v6
@@ -55,7 +103,11 @@ jobs:
               --output "$response" "$@"
           }
           payload=$(jq -n --rawfile script scripts/sandbox-deploy.sh \
-            '{argv: ["bash", "-lc", $script], cwd: "/app", timeoutMs: 900000}')
+            '{argv: ["bash", "-lc", $script], cwd: "/app", timeoutMs: 900000,
+              env: {DEPLOY_SHA: env.GITHUB_SHA, BACKEND_IMAGE: env.BACKEND_IMAGE,
+                MIGRATE_IMAGE: env.MIGRATE_IMAGE, FRONTEND_IMAGE: env.FRONTEND_IMAGE,
+                DEPLOY_BASE_PATH: env.DEPLOY_BASE_PATH,
+                REGISTRY_USER: env.REGISTRY_USER, REGISTRY_TOKEN: env.REGISTRY_TOKEN}}')
           # curl retries reuse this key so a lost response cannot start a second deployment.
           request --request POST --header "Idempotency-Key: $(cat /proc/sys/kernel/random/uuid)" \
             --data "$payload" "$PLATFORM_API_URL/v1/sandboxes/$PLATFORM_SANDBOX_ID/exec"
@@ -76,6 +128,12 @@ jobs:
           echo "Deployment exec $execution_id did not finish. Inspect it before retrying." >&2
           exit 1
         env:
+          REGISTRY_USER: ${{ github.actor }}
+          REGISTRY_TOKEN: ${{ github.token }}
+          BACKEND_IMAGE: ${{ needs.images.outputs.backend }}
+          MIGRATE_IMAGE: ${{ needs.images.outputs.migrate }}
+          FRONTEND_IMAGE: ${{ needs.images.outputs.frontend }}
+          DEPLOY_BASE_PATH: ${{ needs.images.outputs.base_path }}
           PLATFORM_API_URL: ${{ vars.PLATFORM_API_URL || 'https://platform.adaptstaging.com' }}
           PLATFORM_SANDBOX_ID: ${{ secrets.PLATFORM_SANDBOX_ID }}
           PLATFORM_API_KEY: ${{ secrets.PLATFORM_API_KEY }}
