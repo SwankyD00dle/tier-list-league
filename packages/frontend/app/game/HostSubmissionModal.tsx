@@ -8,7 +8,8 @@ import { ItemInputs, type TextItem } from "@/components/ItemInputs";
 import { Modal } from "@/components/Modal";
 import { RequiredMark } from "@/components/RequiredMark";
 import { TextInput } from "@/components/TextInput";
-import { defaultTiers } from "./util";
+
+const defaultTiers = ["S", "A", "B", "C", "D", "F"] as const;
 
 type TierItem = TextItem & { photoUrl?: string | null };
 
@@ -40,11 +41,13 @@ export function HostSubmissionModal({
     (initialData ?? defaultTiers.map((label) => ({ label, entries: [] }))).map((entry, index) => ({
       id: `tier-${index}`,
       name: entry.label,
-      items: (entry.entries.length ? entry.entries : [{ label: "" }]).map((item, itemIndex) => ({
-        id: `tier-${index}-${itemIndex}`,
-        value: item.label,
-        photoUrl: "photoUrl" in item ? item.photoUrl : null,
-      })) as TierItem[],
+      items: (entry.entries.length ? entry.entries : [{ label: "", photoUrl: null }]).map<TierItem>(
+        (item, itemIndex) => ({
+          id: `tier-${index}-${itemIndex}`,
+          value: item.label,
+          photoUrl: item.photoUrl ?? null,
+        }),
+      ),
     })),
   );
   const [submitting, setSubmitting] = useState(false);

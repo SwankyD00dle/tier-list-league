@@ -5,7 +5,6 @@ import {
   isGetTierListRequest,
 } from "@tier-list-league/api-schema";
 import { and, arrayContains, eq, inArray, or } from "drizzle-orm";
-import type { db } from "../../../database/client";
 import game from "../../../database/schema/game";
 import round from "../../../database/schema/round";
 import tierList, { tier, tieredEntry } from "../../../database/schema/tier-list";
@@ -37,7 +36,11 @@ export const getTierList = (config: BaseHandlerConfig) =>
         return requestSchemaFailure(res);
       }
 
-      const [found] = await getTierListFromDb(config.db, req.params.id);
+      const [found] = await config.db
+        .select()
+        .from(tierList)
+        .where(eq(tierList.id, req.params.id))
+        .limit(1);
       if (!found) {
         return res.status(404).json({
           ok: false,
@@ -64,18 +67,7 @@ export const getTierList = (config: BaseHandlerConfig) =>
       // Resolve the IDs from this list snapshot, including entries retired by a
       // concurrent replacement, so the read cannot lose tiers mid-request.
       const entries = found.entries.length
-        ? await config.db
-            .select({
-              id: tier.id,
-              label: tier.label,
-              colorHex: tier.colorHex,
-              entries: tier.entries,
-              createdAt: tier.createdAt,
-              updatedAt: tier.updatedAt,
-              deletedAt: tier.deletedAt,
-            })
-            .from(tier)
-            .where(inArray(tier.id, found.entries))
+        ? await config.db.select().from(tier).where(inArray(tier.id, found.entries))
         : [];
       const itemIds = entries.flatMap((entry) => entry.entries);
       const items = itemIds.length
@@ -113,17 +105,3 @@ export const getTierList = (config: BaseHandlerConfig) =>
       });
     },
   });
-
-function getTierListFromDb(database: typeof db, id: string) {
-  return database
-    .select({
-      id: tierList.id,
-      createdBy: tierList.createdBy,
-      entries: tierList.entries,
-      createdAt: tierList.createdAt,
-      updatedAt: tierList.updatedAt,
-    })
-    .from(tierList)
-    .where(eq(tierList.id, id))
-    .limit(1);
-}
