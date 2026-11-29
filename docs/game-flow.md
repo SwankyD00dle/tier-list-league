@@ -1,8 +1,3 @@
----
-name: game-flow
-description: Reference the tier-list-league game flow and rules when implementing or modifying gameplay — registration and join flows, the round/turn lifecycle, scoring, and win conditions.
----
-
 # Tier List League — Game Flow
 
 This document describes how the game works end to end: pregame setup, in-game turns,
