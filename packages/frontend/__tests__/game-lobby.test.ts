@@ -104,6 +104,7 @@ afterEach(cleanup);
 async function renderLobby() {
   render(createElement(GameLobbyPage));
   await screen.findByRole("heading", { name: game.name });
+  fireEvent.click(screen.getByRole("button", { name: /^Members/ }));
 }
 
 describe("game lobby", () => {
@@ -120,12 +121,69 @@ describe("game lobby", () => {
       status: 200,
       data: { ok: true, game: { ...game, participants: [admin.id, player.id] } },
     });
-    fireEvent.change(screen.getByLabelText("Add a registered player"), {
-      target: { value: player.id },
-    });
-    fireEvent.click(screen.getByRole("button", { name: "Add player" }));
-    expect(await screen.findByText("Members (2)")).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Add member" }));
+    fireEvent.change(screen.getByRole("searchbox"), { target: { value: "sAM" } });
+    fireEvent.click(screen.getByRole("button", { name: "Add Sam" }));
+    expect(await screen.findByRole("button", { name: "Members (2)" })).toBeTruthy();
     expect(api.addParticipant).toHaveBeenCalledWith(game.id, { userId: player.id });
+    expect(await screen.findByRole("heading", { name: "Members (2)" })).toBeTruthy();
+    expect(screen.queryByRole("searchbox")).toBeNull();
+  });
+
+  it("filters eligible players and dismisses the dropdown", async () => {
+    await renderLobby();
+    const trigger = screen.getByRole("button", { name: "Add member" });
+    expect(screen.queryByRole("searchbox")).toBeNull();
+    fireEvent.click(trigger);
+    expect(document.activeElement).toBe(screen.getByRole("searchbox"));
+    expect(screen.queryByRole("button", { name: "Add Alex" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Add player" })).toBeNull();
+    fireEvent.change(screen.getByRole("searchbox"), { target: { value: "missing" } });
+    expect(screen.getByText("No players found.")).toBeTruthy();
+    fireEvent.keyDown(screen.getByRole("searchbox"), { key: "Escape" });
+    expect(screen.queryByRole("searchbox")).toBeNull();
+    await waitFor(() =>
+      expect(document.activeElement).toBe(screen.getByRole("button", { name: "Add member" })),
+    );
+    fireEvent.click(screen.getByRole("button", { name: "Add member" }));
+    fireEvent.pointerDown(document.body);
+    expect(screen.queryByRole("searchbox")).toBeNull();
+  });
+
+  it("returns to members with Escape before closing the dropdown", async () => {
+    await renderLobby();
+    const members = screen.getByRole("button", { name: "Members (1)" });
+    const add = screen.getByRole("button", { name: "Add member" });
+    fireEvent.click(add);
+    fireEvent.keyDown(screen.getByRole("searchbox"), { key: "Escape" });
+    expect(screen.queryByRole("searchbox")).toBeNull();
+    expect(members.getAttribute("aria-expanded")).toBe("true");
+    const restoredAdd = screen.getByRole("button", { name: "Add member" });
+    await waitFor(() => expect(document.activeElement).toBe(restoredAdd));
+    fireEvent.keyDown(restoredAdd, { key: "Escape" });
+    expect(members.getAttribute("aria-expanded")).toBe("false");
+    expect(document.activeElement).toBe(members);
+  });
+
+  it("returns from search using the back arrow in the same dropdown", async () => {
+    await renderLobby();
+    const panel = screen.getByRole("region", { name: "Members (1)" });
+    fireEvent.click(screen.getByRole("button", { name: "Add member" }));
+    expect(panel.contains(screen.getByRole("searchbox"))).toBe(true);
+    expect(screen.queryByRole("heading", { name: "Members (1)" })).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Back to members" }));
+    expect(screen.queryByRole("searchbox")).toBeNull();
+    expect(panel.contains(screen.getByRole("heading", { name: "Members (1)" }))).toBe(true);
+    expect(api.addParticipant).not.toHaveBeenCalled();
+  });
+
+  it("keeps the player available after an add failure", async () => {
+    vi.mocked(api.addParticipant).mockResolvedValue(failure(500));
+    await renderLobby();
+    fireEvent.click(screen.getByRole("button", { name: "Add member" }));
+    fireEvent.click(screen.getByRole("button", { name: "Add Sam" }));
+    await screen.findByRole("alert");
+    expect(screen.getByRole("button", { name: "Add Sam" })).toHaveProperty("disabled", false);
   });
 
   it("removes another member and refreshes the lobby", async () => {
@@ -142,11 +200,11 @@ describe("game lobby", () => {
     await renderLobby();
     expect(screen.queryByRole("button", { name: "Remove Alex" })).toBeNull();
     fireEvent.click(screen.getByRole("button", { name: "Remove Sam" }));
-    expect(await screen.findByText("Members (1)")).toBeTruthy();
+    expect(await screen.findByRole("button", { name: "Members (1)" })).toBeTruthy();
     expect(api.removeParticipant).toHaveBeenCalledWith(game.id, player.id);
   });
 
-  it("starts the first round with a trimmed topic and selected host", async () => {
+  it("starts the first round without a topic using the default admin host", async () => {
     vi.mocked(api.createRound).mockResolvedValue({
       ok: true,
       status: 201,
@@ -159,12 +217,11 @@ describe("game lobby", () => {
       status: 200,
       data: { ok: true, game: { ...game, rounds: [round.id] } },
     });
-    fireEvent.change(screen.getByLabelText("Topic"), { target: { value: " Snacks " } });
-    fireEvent.change(screen.getByLabelText("Host"), { target: { value: admin.id } });
+    expect(screen.queryByLabelText("Topic")).toBeNull();
+    expect(screen.getByLabelText("Host")).toHaveProperty("value", admin.id);
     fireEvent.click(screen.getByRole("button", { name: "Start first round" }));
     expect(await screen.findByText("Round 1: Snacks")).toBeTruthy();
     expect(api.createRound).toHaveBeenCalledWith(game.id, {
-      topic: "Snacks",
       hostedBy: admin.id,
       expectedRoundCount: 0,
     });
@@ -174,11 +231,10 @@ describe("game lobby", () => {
   it("shows mutation errors and preserves the form for retry", async () => {
     vi.mocked(api.createRound).mockResolvedValue(failure(500));
     await renderLobby();
-    fireEvent.change(screen.getByLabelText("Topic"), { target: { value: "Snacks" } });
     fireEvent.change(screen.getByLabelText("Host"), { target: { value: admin.id } });
     fireEvent.click(screen.getByRole("button", { name: "Start first round" }));
     expect(await screen.findByRole("alert")).toHaveProperty("textContent", "Request failed");
-    expect(screen.getByLabelText("Topic")).toHaveProperty("value", "Snacks");
+    expect(screen.getByLabelText("Host")).toHaveProperty("value", admin.id);
     expect(screen.getByRole("button", { name: "Start first round" })).toHaveProperty(
       "disabled",
       false,
@@ -190,7 +246,8 @@ describe("game lobby", () => {
     await renderLobby();
     expect(api.listUsers).not.toHaveBeenCalled();
     expect(api.getUser).toHaveBeenCalledWith(admin.id);
-    expect(screen.queryByRole("button")).toBeNull();
+    expect(screen.queryByRole("button", { name: "Add member" })).toBeNull();
+    expect(screen.queryByRole("button", { name: /^Remove/ })).toBeNull();
     expect(
       screen.getByText("No rounds yet. Waiting for the admin to start the game."),
     ).toBeTruthy();
@@ -259,7 +316,6 @@ describe("game lobby", () => {
       message: "The game has already advanced. Reload the lobby to see its rounds.",
     });
     await renderLobby();
-    fireEvent.change(screen.getByLabelText("Topic"), { target: { value: "Snacks" } });
     fireEvent.change(screen.getByLabelText("Host"), { target: { value: admin.id } });
     fireEvent.click(screen.getByRole("button", { name: "Start first round" }));
     expect((await screen.findByRole("alert")).textContent).toContain("already advanced");
@@ -307,7 +363,9 @@ describe("game lobby", () => {
     });
     const onCreated = vi.fn();
     render(createElement(CreateGameModal, { onClose: vi.fn(), onCreated }));
-    fireEvent.change(screen.getByLabelText("Game name"), { target: { value: game.name } });
+    fireEvent.change(screen.getByRole("textbox", { name: "Title" }), {
+      target: { value: game.name },
+    });
     fireEvent.click(screen.getByRole("button", { name: "Create game" }));
     await waitFor(() => expect(onCreated).toHaveBeenCalledWith(game.id));
   });
@@ -336,7 +394,7 @@ describe("host submission access", () => {
     });
     await renderLobby();
     fireEvent.click(screen.getByRole("button", { name: "Submit tier list" }));
-    expect(screen.getByRole("dialog", { name: "Submit your tier list" })).toBeTruthy();
+    expect(screen.getByRole("dialog", { name: "Submit Tier List" })).toBeTruthy();
   });
 
   it.each([

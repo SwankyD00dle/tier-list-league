@@ -57,7 +57,7 @@ export const createRoundRequestSchema = z.extend(apiRequestSchema, {
     gameId: z.uuid(),
   }),
   body: z.object({
-    topic: z.string().check(z.minLength(1), z.maxLength(500)),
+    topic: z.optional(z.string().check(z.minLength(1), z.maxLength(500))),
     hostedBy: z.uuid(),
     endsAt: z.optional(z.iso.datetime()),
     // Reject stale creation requests; the lobby uses zero to start only the first round.

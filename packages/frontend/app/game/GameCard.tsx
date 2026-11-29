@@ -1,6 +1,8 @@
 import type { ListGamesResponse, ListUsersResponse } from "@tier-list-league/api-schema";
 import Link from "next/link";
+import { Badge } from "@/components/Badge";
 import { Avatar } from "./Avatar";
+import { GameStatus } from "./GameStatus";
 
 type Game = ListGamesResponse["games"][number];
 type UserSummary = ListUsersResponse["users"][number];
@@ -23,11 +25,6 @@ export function GameCard({ game, currentUserId, usersById, needsAction = false }
   const isAdmin = game.createdBy === currentUserId;
   const currentRound = game.rounds.length;
   const totalRounds = game.roundCount * game.participants.length;
-  const status = {
-    lobby: { label: "Not started", color: "bg-gray-300" },
-    active: { label: "In progress", color: "bg-emerald-500" },
-    finished: { label: "Finished", color: "bg-gray-500" },
-  }[game.status];
 
   const visibleParticipants = game.participants.slice(0, MAX_VISIBLE_AVATARS);
   const hiddenCount = game.participants.length - visibleParticipants.length;
@@ -50,25 +47,16 @@ export function GameCard({ game, currentUserId, usersById, needsAction = false }
       <div>
         <div className="flex items-center justify-between gap-3">
           <div className="flex min-w-0 items-center gap-2">
-            {isAdmin ? (
-              <span className="shrink-0 rounded-full bg-gray-100 px-2.5 py-0.5 font-medium text-gray-600 text-xs">
-                Admin
-              </span>
-            ) : null}
             <h2 className="truncate font-semibold text-gray-900 text-lg">{game.name}</h2>
+            {isAdmin ? <Badge>Admin</Badge> : null}
           </div>
           <div className="flex shrink-0 items-center gap-2 text-gray-600 text-sm">
-            <span
-              role="img"
-              aria-label={status.label}
-              title={status.label}
-              className={`inline-block h-2 w-2 rounded-full ${status.color}`}
-            />
             <span>
               {game.pointsTarget === null
                 ? `Round ${currentRound}/${totalRounds}`
                 : `FT ${game.pointsTarget}`}
             </span>
+            <GameStatus status={game.status} />
           </div>
         </div>
         {game.description ? (
