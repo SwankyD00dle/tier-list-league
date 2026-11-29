@@ -1,5 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { submitTierListResponseSchema } from "../schema/round-tier-list-schema";
+import {
+  submitTierListRequestSchema,
+  submitTierListResponseSchema,
+} from "../schema/round-tier-list-schema";
 import { getTierListResponseSchema } from "../schema/tier-list-schema";
 
 const tierList = {
@@ -16,19 +19,25 @@ describe("tier list read/write contract", () => {
       getTierListResponseSchema.parse({ ok: true, tierList: submitted.tierList }).tierList,
     ).toEqual(tierList);
   });
-  it("still requires all eight tiers and string items", () => {
-    const { F: _removed, ...missingTier } = tierList.data;
+  it("accepts arbitrary tier names without requiring the default tiers", () => {
+    const data = { Favorites: ["Pizza"], "No thanks": [], 日本語: ["Cold soup"] };
+    const request = submitTierListRequestSchema.parse({
+      params: { roundId: tierList.id },
+      body: { userId: tierList.id, data },
+    });
+    expect(request.body.data).toEqual(data);
     expect(
-      getTierListResponseSchema.safeParse({
-        ok: true,
-        tierList: { ...tierList, data: missingTier },
-      }).success,
-    ).toBe(false);
-    expect(
-      getTierListResponseSchema.safeParse({
-        ok: true,
-        tierList: { ...tierList, data: { ...tierList.data, SS: [123] } },
-      }).success,
-    ).toBe(false);
+      getTierListResponseSchema.parse({ ok: true, tierList: { ...tierList, data } }).tierList.data,
+    ).toEqual(data);
+  });
+  it("still requires arrays of string items", () => {
+    for (const data of [{ Favorites: [123] }, { Favorites: "Pizza" }]) {
+      expect(
+        getTierListResponseSchema.safeParse({
+          ok: true,
+          tierList: { ...tierList, data },
+        }).success,
+      ).toBe(false);
+    }
   });
 });

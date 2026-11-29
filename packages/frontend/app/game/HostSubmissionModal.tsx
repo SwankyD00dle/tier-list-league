@@ -8,7 +8,7 @@ import { ItemInputs, type TextItem } from "@/components/ItemInputs";
 import { Modal } from "@/components/Modal";
 import { RequiredMark } from "@/components/RequiredMark";
 import { TextInput } from "@/components/TextInput";
-import { tiers } from "./util";
+import { defaultTiers } from "./util";
 
 type TierData = SubmitTierListRequest["body"]["data"];
 
@@ -33,6 +33,7 @@ export function HostSubmissionModal({
   initialData,
   disabled = false,
 }: HostSubmissionModalProps) {
+  const [tiers] = useState(() => (initialData ? Object.keys(initialData) : [...defaultTiers]));
   const [topic, setTopic] = useState(round.topic);
   const [items, setItems] = useState<Record<keyof TierData, TextItem[]>>(
     () =>
@@ -48,7 +49,9 @@ export function HostSubmissionModal({
   );
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const hasItems = tiers.some((tier) => items[tier].some((item) => item.value.trim()));
+  const hasItems = Object.values(items).some((tierItems) =>
+    tierItems.some((item) => item.value.trim()),
+  );
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -64,9 +67,12 @@ export function HostSubmissionModal({
           return;
         }
       }
-      const data: TierData = { SS: [], S: [], A: [], B: [], C: [], D: [], E: [], F: [] };
-      for (const tier of tiers)
-        data[tier] = items[tier].map((item) => item.value.trim()).filter(Boolean);
+      const data: TierData = Object.fromEntries(
+        Object.entries(items).map(([tier, tierItems]) => [
+          tier,
+          tierItems.map((item) => item.value.trim()).filter(Boolean),
+        ]),
+      );
       const result = await api.submitTierList(round.id, { userId, data });
       if (!result.ok) {
         setError(result.message);
@@ -102,12 +108,12 @@ export function HostSubmissionModal({
             <p>This optional tier list is separate from your text guess.</p>
           )}
           <p className="text-gray-600 text-sm">You can leave tiers empty.</p>
-          {tiers.map((tier) => (
+          {Object.entries(items).map(([tier, tierItems]) => (
             <div key={tier} className="flex items-start gap-3">
               <span className="w-8 shrink-0 pt-2 font-semibold">{tier}</span>
               <ItemInputs
                 label={`${tier} tier`}
-                items={items[tier]}
+                items={tierItems}
                 onChange={(next) => setItems((current) => ({ ...current, [tier]: next }))}
               />
             </div>

@@ -452,7 +452,7 @@ describe("host submission access", () => {
         tierList: {
           id: "list",
           createdBy: admin.id,
-          data: { SS: ["Pizza"], S: [], A: [], B: [], C: [], D: [], E: [], F: [] },
+          data: { S: ["Pizza"], A: [], B: [], C: [], D: [], F: [] },
           createdAt: admin.createdAt,
           updatedAt: admin.createdAt,
         },
@@ -460,9 +460,13 @@ describe("host submission access", () => {
     });
     await renderLobby();
     fireEvent.click(screen.getByRole("button", { name: "Submit tier list" }));
-    fireEvent.change(screen.getByLabelText("SS tier"), { target: { value: "Pizza" } });
+    fireEvent.change(screen.getByLabelText("S tier"), { target: { value: "Pizza" } });
     fireEvent.submit(screen.getByRole("dialog").querySelector("form") as HTMLFormElement);
     await screen.findByText(/Guessing open/);
+    expect(api.submitTierList).toHaveBeenCalledWith(round.id, {
+      userId: admin.id,
+      data: { S: ["Pizza"], A: [], B: [], C: [], D: [], F: [] },
+    });
     expect(screen.queryByRole("dialog")).toBeNull();
     expect(screen.queryByRole("button", { name: "Submit tier list" })).toBeNull();
   });
@@ -518,14 +522,14 @@ it("preserves the open host draft through a failed background refresh", async ()
   vi.mocked(api.getRound).mockResolvedValue({ ok: true, status: 200, data: { ok: true, round } });
   await renderLobby();
   fireEvent.click(screen.getByRole("button", { name: "Submit tier list" }));
-  fireEvent.change(screen.getByLabelText("SS tier"), { target: { value: "Keep this draft" } });
+  fireEvent.change(screen.getByLabelText("S tier"), { target: { value: "Keep this draft" } });
   vi.mocked(api.getGame).mockResolvedValueOnce(failure(500));
   fireEvent(window, new Event("focus"));
   await screen.findByRole("alert");
-  expect(screen.getByLabelText("SS tier")).toHaveProperty("value", "Keep this draft");
+  expect(screen.getByLabelText("S tier")).toHaveProperty("value", "Keep this draft");
   fireEvent(window, new Event("focus"));
   await waitFor(() => expect(screen.queryByRole("alert")).toBeNull());
-  expect(screen.getByLabelText("SS tier")).toHaveProperty("value", "Keep this draft");
+  expect(screen.getByLabelText("S tier")).toHaveProperty("value", "Keep this draft");
 });
 
 it("ranks active members by score, shows points, and prevents removal", async () => {

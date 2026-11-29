@@ -10,6 +10,7 @@ import type {
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { api } from "../api/api";
 import { RoundDetail } from "../app/game/RoundDetail";
+import { TierListDisplay } from "../app/game/TierListDisplay";
 
 vi.mock("../api/api", () => ({
   api: {
@@ -321,4 +322,12 @@ it("clears personal guesses and drafts when the signed-in account changes", asyn
   rerender(<RoundDetail {...props} userId="admin" />);
   await waitFor(() => expect(screen.getByLabelText(/Your guess/)).toHaveProperty("value", ""));
   expect(screen.queryByText(/Private draft/)).toBeNull();
+});
+
+it("renders custom tier names without requiring default tiers", () => {
+  render(<TierListDisplay data={{ Favorites: ["Pizza"], "No thanks": [] }} />);
+  expect(screen.getByText("Favorites")).toBeTruthy();
+  expect(screen.getByText("Pizza")).toBeTruthy();
+  expect(screen.getByText("No thanks")).toBeTruthy();
+  expect(screen.getAllByText("Empty")).toHaveLength(1);
 });
