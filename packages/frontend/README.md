@@ -22,7 +22,6 @@ Open http://localhost:3000. Next.js serves the frontend and proxies `/api/*` to 
 - `build` / `start` — production build and serve.
 - `typecheck` — type-check with TypeScript 7 (`tsc-native`).
 - `test` — public URL, rewrite configuration, API fetch, OAuth URL, and lobby interaction tests.
-- `test:production` — build and serve real production Next instances at root and `/ingress/app-19`, checking pages, all referenced JS/CSS assets, API and OAuth callback rewrites (including query preservation) against a local mock backend. Requires no database or Discord credentials; replaces `.next` and uses temporary loopback ports. Each build has a three-minute timeout.
 
 ## Notes
 

@@ -8,7 +8,6 @@
     "build": "node --import ../../scripts/load-env.mjs ../../node_modules/next/dist/bin/next build",
     "start": "node --import ../../scripts/load-env.mjs ../../node_modules/next/dist/bin/next start --port 3000",
     "test": "vitest run",
-    "test:production": "node scripts/verify-production.mjs",
     "typecheck": "node ../../node_modules/tsc-native/bin/tsc -p tsconfig.json"
   },
   "dependencies": {

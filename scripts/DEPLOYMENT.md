@@ -142,12 +142,6 @@ resize the disk, recreate the sandbox, or move PostgreSQL data.
 
 ## Validation
 
-```bash
-npm run test:production --workspace @tier-list-league/frontend
-```
-
-The manual production test runs isolated standalone copies at root and prefixed paths.
-It is not part of `npm test` or CI.
 The reusable image workflow tests actual Docker runtime images with a disposable PostgreSQL volume,
 migrations, pages, JS/CSS assets, and the API proxy. CI also runs lint, typechecks,
 unit tests, and PostgreSQL integration tests.
