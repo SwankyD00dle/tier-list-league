@@ -21,8 +21,13 @@ const MAX_VISIBLE_AVATARS = 5;
 
 export function GameCard({ game, currentUserId, usersById, needsAction = false }: GameCardProps) {
   const isAdmin = game.createdBy === currentUserId;
-  const roundsPlayed = game.rounds.length;
-  const status = roundsPlayed === 0 ? "Not started" : "In progress";
+  const currentRound = game.rounds.length;
+  const totalRounds = game.roundCount * game.participants.length;
+  const status = {
+    lobby: { label: "Not started", color: "bg-gray-300" },
+    active: { label: "In progress", color: "bg-emerald-500" },
+    finished: { label: "Finished", color: "bg-gray-500" },
+  }[game.status];
 
   const visibleParticipants = game.participants.slice(0, MAX_VISIBLE_AVATARS);
   const hiddenCount = game.participants.length - visibleParticipants.length;
@@ -35,43 +40,40 @@ export function GameCard({ game, currentUserId, usersById, needsAction = false }
   }
 
   return (
-    <article
-      className={`flex flex-col gap-4 rounded-2xl border bg-white p-5 shadow-sm transition-shadow hover:shadow-md ${
+    <Link
+      href={`/game/${encodeURIComponent(game.id)}`}
+      aria-label={game.name}
+      className={`flex flex-col gap-4 rounded-2xl border bg-white p-5 shadow-sm transition-[border-color,box-shadow] duration-150 hover:border-[#5865F2] hover:shadow-md focus-visible:outline-2 focus-visible:outline-[#5865F2] focus-visible:outline-offset-2 ${
         needsAction ? "border-[#5865F2] ring-2 ring-[#5865F2]/30" : "border-gray-200"
       }`}
     >
-      <div className="flex items-start justify-between gap-3">
-        <div className="min-w-0">
-          <h2 className="truncate font-semibold text-gray-900 text-lg">
-            <Link
-              href={`/game/${encodeURIComponent(game.id)}`}
-              className="hover:underline focus-visible:outline-2 focus-visible:outline-[#5865F2]"
-            >
-              {game.name}
-            </Link>
-          </h2>
-          {game.description ? (
-            <p className="mt-1 line-clamp-2 text-gray-500 text-sm">{game.description}</p>
-          ) : null}
+      <div>
+        <div className="flex items-center justify-between gap-3">
+          <div className="flex min-w-0 items-center gap-2">
+            {isAdmin ? (
+              <span className="shrink-0 rounded-full bg-gray-100 px-2.5 py-0.5 font-medium text-gray-600 text-xs">
+                Admin
+              </span>
+            ) : null}
+            <h2 className="truncate font-semibold text-gray-900 text-lg">{game.name}</h2>
+          </div>
+          <div className="flex shrink-0 items-center gap-2 text-gray-600 text-sm">
+            <span
+              role="img"
+              aria-label={status.label}
+              title={status.label}
+              className={`inline-block h-2 w-2 rounded-full ${status.color}`}
+            />
+            <span>
+              {game.pointsTarget === null
+                ? `Round ${currentRound}/${totalRounds}`
+                : `FT ${game.pointsTarget}`}
+            </span>
+          </div>
         </div>
-        {isAdmin ? (
-          <span className="shrink-0 rounded-full bg-amber-100 px-2.5 py-0.5 font-medium text-amber-800 text-xs">
-            Admin
-          </span>
+        {game.description ? (
+          <p className="mt-1 line-clamp-2 text-gray-500 text-sm">{game.description}</p>
         ) : null}
-      </div>
-
-      <div className="flex items-center gap-2 text-gray-600 text-sm">
-        <span
-          className={`inline-block h-2 w-2 rounded-full ${
-            roundsPlayed === 0 ? "bg-gray-300" : "bg-emerald-500"
-          }`}
-        />
-        <span>{status}</span>
-        <span aria-hidden="true">·</span>
-        <span>
-          {roundsPlayed} {roundsPlayed === 1 ? "round" : "rounds"} played
-        </span>
       </div>
 
       {needsAction ? (
@@ -93,6 +95,6 @@ export function GameCard({ game, currentUserId, usersById, needsAction = false }
           {game.participants.length} {game.participants.length === 1 ? "player" : "players"}
         </span>
       </div>
-    </article>
+    </Link>
   );
 }
