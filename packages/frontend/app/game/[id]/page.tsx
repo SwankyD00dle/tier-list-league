@@ -15,6 +15,7 @@ import { usePolling } from "@/api/usePolling";
 import { Badge } from "@/components/Badge";
 import { Button } from "@/components/Button";
 import { Icon } from "@/components/Icon";
+import { Input } from "@/components/Input";
 import { SignInForm } from "@/components/SignInForm";
 import { CreateGameModal } from "../CreateGameModal";
 import { GameStatus } from "../GameStatus";
@@ -32,7 +33,6 @@ type Lobby = {
   rounds: GetRoundResponse["round"][];
   scores: GameScores;
 };
-const inputClass = "rounded-lg border border-gray-300 px-3 py-2";
 
 export default function GameLobbyPage() {
   const { id } = useParams<{ id: string }>();
@@ -454,9 +454,9 @@ export default function GameLobbyPage() {
                 <form onSubmit={createRound} className="mt-5 flex flex-col gap-3">
                   <label className="flex flex-col gap-1">
                     Host
-                    <select
+                    <Input
+                      as="select"
                       aria-label="Host"
-                      className={inputClass}
                       value={selectedHost}
                       onChange={(event) => setHostId(event.target.value)}
                       required
@@ -467,7 +467,7 @@ export default function GameLobbyPage() {
                           {name(userId)}
                         </option>
                       ))}
-                    </select>
+                    </Input>
                   </label>
                   <Button
                     type="submit"

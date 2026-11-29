@@ -4,6 +4,7 @@ import type { GetRoundResponse, SubmitTierListRequest } from "@tier-list-league/
 import { type FormEvent, useState } from "react";
 import { api } from "@/api/api";
 import { Button } from "@/components/Button";
+import { Input } from "@/components/Input";
 import { ItemInputs, type TextItem } from "@/components/ItemInputs";
 import { Modal } from "@/components/Modal";
 import { RequiredMark } from "@/components/RequiredMark";
@@ -88,13 +89,13 @@ export function HostSubmissionModal({
               <span>
                 Topic <RequiredMark />
               </span>
-              <input
+              <Input
                 aria-label="Topic"
                 value={topic}
                 onChange={(event) => setTopic(event.target.value)}
                 required
                 maxLength={500}
-                className="rounded-lg border border-gray-300 px-3 py-2 font-normal"
+                className="font-normal"
               />
             </label>
           ) : (

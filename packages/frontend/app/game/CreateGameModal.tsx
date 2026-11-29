@@ -4,6 +4,7 @@ import type { GetGameResponse } from "@tier-list-league/api-schema";
 import { type FormEvent, useState } from "react";
 import { api } from "@/api/api";
 import { Button } from "@/components/Button";
+import { Input } from "@/components/Input";
 import { Modal } from "@/components/Modal";
 import { NumberInput } from "@/components/NumberInput";
 import { RequiredMark } from "@/components/RequiredMark";
@@ -86,7 +87,7 @@ export function CreateGameModal({
             <span className="font-medium text-gray-700 text-sm">
               Title <RequiredMark />
             </span>
-            <input
+            <Input
               type="text"
               aria-label="Title"
               required
@@ -94,7 +95,7 @@ export function CreateGameModal({
               onChange={(event) => setName(event.target.value)}
               maxLength={MAX_NAME_LENGTH}
               placeholder="Friday Night Tier Lists"
-              className="min-w-0 rounded-lg border border-gray-300 px-3 py-2 text-gray-900 outline-none focus:border-[#5865F2]"
+              className="text-gray-900 outline-none focus:border-[#5865F2]"
             />
           </label>
           <div className="flex flex-col items-end gap-1">
@@ -133,27 +134,28 @@ export function CreateGameModal({
 
         <label className="flex flex-col gap-1">
           <span className="font-medium text-gray-700 text-sm">Description</span>
-          <textarea
+          <Input
+            as="textarea"
             value={description}
             onChange={(event) => setDescription(event.target.value)}
             maxLength={MAX_DESCRIPTION_LENGTH}
             rows={3}
             placeholder="What is this league about?"
-            className="resize-none rounded-lg border border-gray-300 px-3 py-2 text-gray-900 outline-none focus:border-[#5865F2]"
+            className="resize-none text-gray-900 outline-none focus:border-[#5865F2]"
           />
         </label>
 
         <label className="flex flex-col gap-1">
           Game mode
-          <select
-            className="rounded-lg border border-gray-300 px-3 py-2"
+          <Input
+            as="select"
             value={pointsMode ? "points" : "rounds"}
             disabled={submitting || disabled}
             onChange={(event) => setPointsMode(event.target.value === "points")}
           >
             <option value="rounds">Rounds per player</option>
             <option value="points">Points target</option>
-          </select>
+          </Input>
         </label>
         {pointsMode ? (
           <div className="grid grid-cols-[minmax(0,1fr)_5.5rem] items-center gap-3">

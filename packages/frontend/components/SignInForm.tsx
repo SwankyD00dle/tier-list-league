@@ -4,6 +4,7 @@ import type { MeResponse } from "@tier-list-league/api-schema";
 import { type FormEvent, useEffect, useId, useState } from "react";
 import { api, apiUrl, routes } from "@/api/api";
 import { Button } from "@/components/Button";
+import { Input } from "@/components/Input";
 
 type SignInFormProps = { onSignedIn: (user: MeResponse) => void };
 
@@ -56,31 +57,29 @@ export function SignInForm({ onSignedIn }: SignInFormProps) {
           {registering ? (
             <label className="flex flex-col gap-1">
               Display name
-              <input
+              <Input
                 value={name}
                 onChange={(event) => setName(event.target.value)}
                 autoComplete="nickname"
                 required
                 maxLength={100}
-                className="rounded-lg border border-gray-300 px-3 py-2"
               />
             </label>
           ) : null}
           <label className="flex flex-col gap-1">
             Email
-            <input
+            <Input
               type="email"
               value={email}
               onChange={(event) => setEmail(event.target.value)}
               autoComplete="username"
               required
               maxLength={254}
-              className="rounded-lg border border-gray-300 px-3 py-2"
             />
           </label>
           <label className="flex flex-col gap-1">
             Password
-            <input
+            <Input
               type="password"
               value={password}
               onChange={(event) => setPassword(event.target.value)}
@@ -89,7 +88,6 @@ export function SignInForm({ onSignedIn }: SignInFormProps) {
               minLength={registering ? 15 : 1}
               maxLength={128}
               aria-describedby={registering ? `${id}-password-help` : undefined}
-              className="rounded-lg border border-gray-300 px-3 py-2"
             />
           </label>
           {registering ? (

@@ -2,8 +2,9 @@
 import { useState } from "react";
 import { type ApiResult, api } from "@/api/api";
 import { Button } from "@/components/Button";
+import { Input } from "@/components/Input";
 import { Modal } from "@/components/Modal";
-import { type Game, inputClass, type Round } from "./game-ui";
+import type { Game, Round } from "./game-ui";
 
 function localDate(value: string | null) {
   if (!value) return "";
@@ -57,10 +58,10 @@ export function RoundSettingsModal({
         <fieldset disabled={busy || disabled} className="flex flex-col gap-4">
           <label className="flex flex-col gap-1">
             Host
-            <select
+            <Input
+              as="select"
               aria-label="Host"
               required
-              className={inputClass}
               value={host}
               onChange={(event) => setHost(event.target.value)}
             >
@@ -72,13 +73,12 @@ export function RoundSettingsModal({
                   {name(id)}
                 </option>
               ))}
-            </select>
+            </Input>
           </label>
           <label className="flex flex-col gap-1">
             Guessing deadline
-            <input
+            <Input
               type="datetime-local"
-              className={inputClass}
               value={deadline}
               onChange={(event) => setDeadline(event.target.value)}
             />
