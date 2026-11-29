@@ -15,16 +15,16 @@ import { usePolling } from "@/api/usePolling";
 import { Badge } from "@/components/Badge";
 import { Button } from "@/components/Button";
 import { Icon } from "@/components/Icon";
-import { Input } from "@/components/Input";
 import { SignInForm } from "@/components/SignInForm";
+import { inputClasses } from "@/components/TextInput";
 import { CreateGameModal } from "../CreateGameModal";
 import { GameStatus } from "../GameStatus";
-import { expired } from "../game-ui";
 import { HostSubmissionModal } from "../HostSubmissionModal";
 import { MembersDropdown } from "../MembersDropdown";
 import { RequestError } from "../RequestError";
 import { RoundDetail } from "../RoundDetail";
 import { RoundSettingsModal } from "../RoundSettingsModal";
+import { expired } from "../util";
 
 type Lobby = {
   user: MeResponse;
@@ -454,8 +454,8 @@ export default function GameLobbyPage() {
                 <form onSubmit={createRound} className="mt-5 flex flex-col gap-3">
                   <label className="flex flex-col gap-1">
                     Host
-                    <Input
-                      as="select"
+                    <select
+                      className={inputClasses}
                       aria-label="Host"
                       value={selectedHost}
                       onChange={(event) => setHostId(event.target.value)}
@@ -467,7 +467,7 @@ export default function GameLobbyPage() {
                           {name(userId)}
                         </option>
                       ))}
-                    </Input>
+                    </select>
                   </label>
                   <Button
                     type="submit"

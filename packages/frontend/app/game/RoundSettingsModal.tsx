@@ -3,8 +3,8 @@ import type { GetGameResponse, GetRoundResponse } from "@tier-list-league/api-sc
 import { useState } from "react";
 import { type ApiResult, api } from "@/api/api";
 import { Button } from "@/components/Button";
-import { Input } from "@/components/Input";
 import { Modal } from "@/components/Modal";
+import { inputClasses, TextInput } from "@/components/TextInput";
 
 function localDate(value: string | null) {
   if (!value) return "";
@@ -58,8 +58,8 @@ export function RoundSettingsModal({
         <fieldset disabled={busy || disabled} className="flex flex-col gap-4">
           <label className="flex flex-col gap-1">
             Host
-            <Input
-              as="select"
+            <select
+              className={inputClasses}
               aria-label="Host"
               required
               value={host}
@@ -73,11 +73,11 @@ export function RoundSettingsModal({
                   {name(id)}
                 </option>
               ))}
-            </Input>
+            </select>
           </label>
           <label className="flex flex-col gap-1">
             Guessing deadline
-            <Input
+            <TextInput
               type="datetime-local"
               value={deadline}
               onChange={(event) => setDeadline(event.target.value)}

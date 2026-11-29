@@ -4,10 +4,11 @@ import type { GetGameResponse } from "@tier-list-league/api-schema";
 import { type FormEvent, useState } from "react";
 import { api } from "@/api/api";
 import { Button } from "@/components/Button";
-import { Input } from "@/components/Input";
 import { Modal } from "@/components/Modal";
 import { NumberInput } from "@/components/NumberInput";
 import { RequiredMark } from "@/components/RequiredMark";
+import { TextArea } from "@/components/TextArea";
+import { inputClasses, TextInput } from "@/components/TextInput";
 
 type CreateGameModalProps = {
   onClose: () => void;
@@ -87,7 +88,7 @@ export function CreateGameModal({
             <span className="font-medium text-gray-700 text-sm">
               Title <RequiredMark />
             </span>
-            <Input
+            <TextInput
               type="text"
               aria-label="Title"
               required
@@ -134,8 +135,7 @@ export function CreateGameModal({
 
         <label className="flex flex-col gap-1">
           <span className="font-medium text-gray-700 text-sm">Description</span>
-          <Input
-            as="textarea"
+          <TextArea
             value={description}
             onChange={(event) => setDescription(event.target.value)}
             maxLength={MAX_DESCRIPTION_LENGTH}
@@ -147,15 +147,15 @@ export function CreateGameModal({
 
         <label className="flex flex-col gap-1">
           Game mode
-          <Input
-            as="select"
+          <select
+            className={inputClasses}
             value={pointsMode ? "points" : "rounds"}
             disabled={submitting || disabled}
             onChange={(event) => setPointsMode(event.target.value === "points")}
           >
             <option value="rounds">Rounds per player</option>
             <option value="points">Points target</option>
-          </Input>
+          </select>
         </label>
         {pointsMode ? (
           <div className="grid grid-cols-[minmax(0,1fr)_5.5rem] items-center gap-3">

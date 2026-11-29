@@ -4,7 +4,7 @@ import type { MeResponse } from "@tier-list-league/api-schema";
 import { type FormEvent, useEffect, useId, useState } from "react";
 import { api, apiUrl, routes } from "@/api/api";
 import { Button } from "@/components/Button";
-import { Input } from "@/components/Input";
+import { TextInput } from "@/components/TextInput";
 
 type SignInFormProps = { onSignedIn: (user: MeResponse) => void };
 
@@ -57,7 +57,7 @@ export function SignInForm({ onSignedIn }: SignInFormProps) {
           {registering ? (
             <label className="flex flex-col gap-1">
               Display name
-              <Input
+              <TextInput
                 value={name}
                 onChange={(event) => setName(event.target.value)}
                 autoComplete="nickname"
@@ -68,7 +68,7 @@ export function SignInForm({ onSignedIn }: SignInFormProps) {
           ) : null}
           <label className="flex flex-col gap-1">
             Email
-            <Input
+            <TextInput
               type="email"
               value={email}
               onChange={(event) => setEmail(event.target.value)}
@@ -79,7 +79,7 @@ export function SignInForm({ onSignedIn }: SignInFormProps) {
           </label>
           <label className="flex flex-col gap-1">
             Password
-            <Input
+            <TextInput
               type="password"
               value={password}
               onChange={(event) => setPassword(event.target.value)}

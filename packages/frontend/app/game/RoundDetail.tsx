@@ -12,13 +12,14 @@ import { type ApiResult, api } from "@/api/api";
 import { usePolling } from "@/api/usePolling";
 import { Badge } from "@/components/Badge";
 import { Button } from "@/components/Button";
-import { Input } from "@/components/Input";
 import { Modal } from "@/components/Modal";
 import { RequiredMark } from "@/components/RequiredMark";
-import { expired } from "./game-ui";
+import { TextArea } from "@/components/TextArea";
+import { TextInput } from "@/components/TextInput";
 import { HostSubmissionModal } from "./HostSubmissionModal";
 import { RequestError } from "./RequestError";
 import { TierListDisplay } from "./TierListDisplay";
+import { expired } from "./util";
 
 const phaseLabel = {
   awaiting_host: "Waiting for host submission",
@@ -218,8 +219,7 @@ function RoundContent({
             <span>
               Your guess <RequiredMark />
             </span>
-            <Input
-              as="textarea"
+            <TextArea
               rows={3}
               maxLength={2000}
               required
@@ -341,7 +341,7 @@ function RoundContent({
                       <label className="mt-2 flex flex-col gap-1">
                         Mention title for{" "}
                         {guess.createdBy ? name(guess.createdBy) : "Former player"}
-                        <Input
+                        <TextInput
                           required
                           maxLength={200}
                           value={mentions[guess.id]}

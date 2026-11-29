@@ -4,11 +4,11 @@ import type { GetRoundResponse, SubmitTierListRequest } from "@tier-list-league/
 import { type FormEvent, useState } from "react";
 import { api } from "@/api/api";
 import { Button } from "@/components/Button";
-import { Input } from "@/components/Input";
 import { ItemInputs, type TextItem } from "@/components/ItemInputs";
 import { Modal } from "@/components/Modal";
 import { RequiredMark } from "@/components/RequiredMark";
-import { tiers } from "./game-ui";
+import { TextInput } from "@/components/TextInput";
+import { tiers } from "./util";
 
 type TierData = SubmitTierListRequest["body"]["data"];
 
@@ -89,7 +89,7 @@ export function HostSubmissionModal({
               <span>
                 Topic <RequiredMark />
               </span>
-              <Input
+              <TextInput
                 aria-label="Topic"
                 value={topic}
                 onChange={(event) => setTopic(event.target.value)}

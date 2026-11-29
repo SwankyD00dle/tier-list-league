@@ -1,5 +1,5 @@
 import type { GetTierListResponse } from "@tier-list-league/api-schema";
-import { tiers } from "./game-ui";
+import { tiers } from "./util";
 
 export function TierListDisplay({ data }: { data: GetTierListResponse["tierList"]["data"] }) {
   return (
