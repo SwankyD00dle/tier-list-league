@@ -1,9 +1,9 @@
 # GitHub Actions deployment
 
-On a push to `main`, [Deploy sandbox](../.github/workflows/deploy.yml) validates the
+On a push to `main`, [Deploy sandbox](deploy.yml) validates the
 code, builds and smoke-tests all three runtime images on a GitHub runner, and
 publishes them to GHCR. Both branch CI and deployment call the reusable
-[image workflow](../.github/workflows/images.yml), which owns the build, smoke-test,
+[image workflow](images.yml), which owns the build, smoke-test,
 publication, and test cleanup steps. It passes immutable image digests and the exact commit SHA
 to the inline sandbox commands in `deploy.yml` through the platform exec API. The
 commands are defined in a quoted heredoc so they expand only inside the sandbox;
