@@ -10,7 +10,7 @@ import { RequiredMark } from "@/components/RequiredMark";
 import { TextInput } from "@/components/TextInput";
 import { defaultTiers } from "./util";
 
-type TierData = SubmitTierListRequest["body"]["data"];
+type TierData = SubmitTierListRequest["body"]["entries"];
 
 type HostSubmissionModalProps = {
   round: GetRoundResponse["round"];
@@ -35,10 +35,10 @@ export function HostSubmissionModal({
 }: HostSubmissionModalProps) {
   const [topic, setTopic] = useState(round.topic);
   const [tiers, setTiers] = useState(() =>
-    (initialData ? Object.keys(initialData) : [...defaultTiers]).map((name, index) => ({
+    (initialData ?? defaultTiers.map((label) => ({ label, data: [] }))).map((entry, index) => ({
       id: `tier-${index}`,
-      name,
-      items: (initialData?.[name]?.length ? initialData[name] : [""]).map((value, itemIndex) => ({
+      name: entry.label,
+      items: (entry.data.length ? entry.data : [""]).map((value, itemIndex) => ({
         id: `tier-${index}-${itemIndex}`,
         value,
       })) as TextItem[],
@@ -68,13 +68,11 @@ export function HostSubmissionModal({
           return;
         }
       }
-      const data: TierData = Object.fromEntries(
-        tiers.map((tier) => [
-          tier.name.trim(),
-          tier.items.map((item) => item.value.trim()).filter(Boolean),
-        ]),
-      );
-      const result = await api.submitTierList(round.id, { userId, data });
+      const entries: TierData = tiers.map((tier) => ({
+        label: tier.name.trim(),
+        data: tier.items.map((item) => item.value.trim()).filter(Boolean),
+      }));
+      const result = await api.submitTierList(round.id, { userId, entries });
       if (!result.ok) {
         setError(result.message);
         onStale?.();

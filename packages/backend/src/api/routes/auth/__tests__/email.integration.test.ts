@@ -229,7 +229,16 @@ describe("email/password authentication without Discord", () => {
       `/rounds/${round.data.round.id}/tier-lists`,
       {
         userId: host.data.id,
-        data: { SS: ["Pizza"], S: [], A: [], B: [], C: [], D: [], E: [], F: [] },
+        entries: Object.entries({
+          SS: ["Pizza"],
+          S: [],
+          A: [],
+          B: [],
+          C: [],
+          D: [],
+          E: [],
+          F: [],
+        }).map(([label, data]) => ({ label, data })),
       },
       cookies,
     );

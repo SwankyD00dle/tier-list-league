@@ -1,7 +1,7 @@
 import { sql } from "drizzle-orm";
 import { check, index, jsonb, pgTable, text, timestamp, uuid } from "drizzle-orm/pg-core";
 import round from "./round";
-import type { TierEntry } from "./tier-list";
+import type { Tier } from "./tier-list";
 import user from "./user";
 
 export type RoundEventKind =
@@ -14,7 +14,12 @@ type SubmissionPayload = {
   operation: "created" | "updated";
 } & (
   | { kind: "guess_submitted"; data: string }
-  | { kind: "tier_list_submitted"; role: "host" | "participant"; data: TierEntry }
+  | {
+      kind: "tier_list_submitted";
+      role: "host" | "participant";
+      // Older audit snapshots retain their original label-to-items record.
+      data: Pick<Tier, "label" | "data">[] | Record<string, string[]>;
+    }
 );
 
 export type RoundEventPayload =

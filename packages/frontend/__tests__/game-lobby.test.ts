@@ -452,7 +452,7 @@ describe("host submission access", () => {
         tierList: {
           id: "list",
           createdBy: admin.id,
-          data: { S: ["Pizza"], A: [], B: [], C: [], D: [], F: [] },
+          entries: tiers({ S: ["Pizza"], A: [], B: [], C: [], D: [], F: [] }),
           createdAt: admin.createdAt,
           updatedAt: admin.createdAt,
         },
@@ -465,7 +465,9 @@ describe("host submission access", () => {
     await screen.findByText(/Guessing open/);
     expect(api.submitTierList).toHaveBeenCalledWith(round.id, {
       userId: admin.id,
-      data: { S: ["Pizza"], A: [], B: [], C: [], D: [], F: [] },
+      entries: tiers({ S: ["Pizza"], A: [], B: [], C: [], D: [], F: [] }).map(
+        ({ label, data }) => ({ label, data }),
+      ),
     });
     expect(screen.queryByRole("dialog")).toBeNull();
     expect(screen.queryByRole("button", { name: "Submit tier list" })).toBeNull();
@@ -583,3 +585,14 @@ it.each([
   await renderLobby();
   expect(screen.getByTitle(`Waiting on: ${expected}`)).toBeTruthy();
 });
+
+function tiers(data: Record<string, string[]>) {
+  return Object.entries(data).map(([label, items], index) => ({
+    id: `tier-${index}`,
+    label,
+    data: items,
+    createdAt: "2026-11-28T00:00:00.000Z",
+    updatedAt: "2026-11-28T00:00:00.000Z",
+    deletedAt: null,
+  }));
+}

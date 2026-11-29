@@ -27,7 +27,9 @@ const roundRow = {
   tierList: null,
   participantTierLists: [],
 };
-const tierData = { SS: [], S: [], A: [], B: [], C: [], D: [], E: [], F: [] };
+const tierData = Object.entries({ SS: [], S: [], A: [], B: [], C: [], D: [], E: [], F: [] }).map(
+  ([label, data]) => ({ label, data }),
+);
 
 function gameplayRoutes(database = createMockDb()) {
   return buildRoutes(createMockConfig(database)).filter(({ path }) =>
@@ -191,15 +193,18 @@ describe("participant-only reads", () => {
 });
 
 describe("submission identity and roles", () => {
-  for (const { path, data } of [
-    { path: "/api/rounds/:roundId/guesses", data: "A guess" },
-    { path: "/api/rounds/:roundId/tier-lists", data: tierData },
+  for (const { path, payload } of [
+    { path: "/api/rounds/:roundId/guesses", payload: { data: "A guess" } },
+    { path: "/api/rounds/:roundId/tier-lists", payload: { entries: tierData } },
   ]) {
     it(`${path} rejects impersonating the host`, async () => {
       const database = createMockDb();
       const { res, state } = createMockResponse();
       await route("POST", path, database).handler(
-        await authenticatedRequest({ params: { roundId }, body: { userId: host, data } }, player),
+        await authenticatedRequest(
+          { params: { roundId }, body: { userId: host, ...payload } },
+          player,
+        ),
         res,
       );
       expectForbidden(state);
@@ -220,7 +225,7 @@ describe("submission identity and roles", () => {
         const { res, state } = createMockResponse();
         await route("POST", path, database).handler(
           await authenticatedRequest(
-            { params: { roundId }, body: { userId: outsider, data } },
+            { params: { roundId }, body: { userId: outsider, ...payload } },
             outsider,
           ),
           res,

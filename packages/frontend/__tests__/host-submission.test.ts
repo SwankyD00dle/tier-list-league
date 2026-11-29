@@ -53,7 +53,7 @@ describe("host tier list", () => {
         tierList: {
           id: "list",
           createdBy: "host",
-          data: { S: ["Pizza", "Tacos"], A: [], B: [], C: [], D: [], F: [] },
+          entries: tiers({ S: ["Pizza", "Tacos"], A: [], B: [], C: [], D: [], F: [] }),
           createdAt: "",
           updatedAt: "",
         },
@@ -72,7 +72,9 @@ describe("host tier list", () => {
     expect(api.updateRound).toHaveBeenCalledWith("round", { topic: "Food" });
     expect(api.submitTierList).toHaveBeenCalledWith("round", {
       userId: "host",
-      data: { S: ["Pizza", "Tacos"], A: [], B: [], C: [], D: [], F: [] },
+      entries: tiers({ S: ["Pizza", "Tacos"], A: [], B: [], C: [], D: [], F: [] }).map(
+        ({ label, data }) => ({ label, data }),
+      ),
     });
     expect(vi.mocked(api.updateRound).mock.invocationCallOrder[0]).toBeLessThan(
       vi.mocked(api.submitTierList).mock.invocationCallOrder[0] ?? 0,
@@ -146,7 +148,7 @@ describe("host tier list", () => {
 
 it("preserves existing custom tiers when submitting again", async () => {
   vi.mocked(api.submitTierList).mockResolvedValue(failure);
-  const initialData = { Favorites: ["Pizza"], "No thanks": [], SS: ["Tacos"] };
+  const initialData = tiers({ Favorites: ["Pizza"], "No thanks": [], SS: ["Tacos"] });
   render(
     createElement(HostSubmissionModal, {
       round,
@@ -160,7 +162,10 @@ it("preserves existing custom tiers when submitting again", async () => {
   expect(screen.queryByLabelText("S tier")).toBeNull();
   submit();
   await screen.findByRole("alert");
-  expect(api.submitTierList).toHaveBeenCalledWith("round", { userId: "host", data: initialData });
+  expect(api.submitTierList).toHaveBeenCalledWith("round", {
+    userId: "host",
+    entries: initialData.map(({ label, data }) => ({ label, data })),
+  });
 });
 
 it("renames a tier without losing focus or its items", async () => {
@@ -176,7 +181,9 @@ it("renames a tier without losing focus or its items", async () => {
   await screen.findByRole("alert");
   expect(api.submitTierList).toHaveBeenCalledWith("round", {
     userId: "host",
-    data: { Favorites: ["Pizza"], A: [], B: [], C: [], D: [], F: [] },
+    entries: tiers({ Favorites: ["Pizza"], A: [], B: [], C: [], D: [], F: [] }).map(
+      ({ label, data }) => ({ label, data }),
+    ),
   });
   expect(name).toHaveProperty("value", "Favorites");
 });
@@ -193,3 +200,14 @@ it.each([" ", " A "])("blocks invalid tier name %j without dropping items", (val
   expect(screen.getByLabelText("Favorites tier")).toHaveProperty("value", "Pizza");
   expect(screen.queryByRole("alert")).toBeNull();
 });
+
+function tiers(data: Record<string, string[]>) {
+  return Object.entries(data).map(([label, items], index) => ({
+    id: `tier-${index}`,
+    label,
+    data: items,
+    createdAt: "2026-11-28T00:00:00.000Z",
+    updatedAt: "2026-11-28T00:00:00.000Z",
+    deletedAt: null,
+  }));
+}

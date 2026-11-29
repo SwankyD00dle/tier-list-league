@@ -6,8 +6,10 @@ import type {
   GetGameResponse,
   GetRoundGuessesResponse,
   GetRoundResponse,
+  GetTierListResponse,
   RecordGameScoreResponse,
   SubmitGuessResponse,
+  SubmitTierListResponse,
 } from "@tier-list-league/api-schema";
 import {
   isGetGameResponse,
@@ -18,6 +20,7 @@ import { eq } from "drizzle-orm";
 import { afterAll, beforeAll, describe, inject, it, vi } from "vitest";
 import roundEvent from "../../../../database/schema/round-event";
 import scoreEntry from "../../../../database/schema/score-entry";
+import tierList, { tier } from "../../../../database/schema/tier-list";
 import user from "../../../../database/schema/user";
 import { createTestApp } from "../../../../test/http-app";
 import { signAccessToken } from "../../../auth/tokens";
@@ -87,7 +90,16 @@ describe("complete games over HTTP and PostgreSQL", () => {
     );
     return result as T;
   }
-  const tiers = { SS: ["Pizza"], S: ["Tacos"], A: [], B: [], C: [], D: [], E: [], F: [] };
+  const tiers = Object.entries({
+    SS: ["Pizza"],
+    S: ["Tacos"],
+    A: [],
+    B: [],
+    C: [],
+    D: [],
+    E: [],
+    F: [],
+  }).map(([label, data]) => ({ label, data }));
   async function createGame(count: number, pointsTarget: number | null = null) {
     const result = await call<CreateGameResponse>(
       0,
@@ -119,6 +131,119 @@ describe("complete games over HTTP and PostgreSQL", () => {
     assert(index >= 0);
     return index;
   }
+  it("stores ordered tier entries, reads their metadata, and retires replaced entries", async () => {
+    const { round } = await createGame(2);
+    const entries = [
+      { label: "Favorites", data: ["Pizza", "Pizza", "日本語"] },
+      { label: "Empty", data: [] },
+      { label: "10", data: [] },
+      { label: "2", data: [] },
+    ];
+    const hostList = await call<SubmitTierListResponse>(
+      0,
+      "POST",
+      `/rounds/${round.id}/tier-lists`,
+      { userId: player(0).id, entries },
+      201,
+    );
+    const created = await call<SubmitTierListResponse>(
+      1,
+      "POST",
+      `/rounds/${round.id}/tier-lists`,
+      { userId: player(1).id, entries },
+      201,
+    );
+    const [stored] = await db.select().from(tierList).where(eq(tierList.id, created.tierList.id));
+    assert.deepEqual(
+      stored?.entries,
+      created.tierList.entries.map((entry) => entry.id),
+    );
+    assert.deepEqual(
+      created.tierList.entries.map(({ label, data }) => ({ label, data })),
+      entries,
+    );
+    assert(
+      created.tierList.entries.every(
+        (entry) => entry.deletedAt === null && !Number.isNaN(Date.parse(entry.createdAt)),
+      ),
+    );
+    const read = await call<GetTierListResponse>(0, "GET", `/tier-lists/${created.tierList.id}`);
+    assert.deepEqual(read.tierList, created.tierList);
+    const replacement = [{ label: "Renamed", data: ["Tacos"] }];
+    const updated = await call<SubmitTierListResponse>(
+      1,
+      "POST",
+      `/rounds/${round.id}/tier-lists`,
+      { userId: player(1).id, entries: replacement },
+    );
+    assert.equal(updated.tierList.id, created.tierList.id);
+    assert.deepEqual(
+      updated.tierList.entries.map(({ label, data }) => ({ label, data })),
+      replacement,
+    );
+    const rows = await db.select().from(tier);
+    assert(rows.every((entry) => entry.colorHex === null));
+    assert(read.tierList.entries.every((entry) => !("colorHex" in entry)));
+    for (const entry of created.tierList.entries)
+      assert(rows.find((row) => row.id === entry.id)?.deletedAt instanceof Date);
+    for (const entry of hostList.tierList.entries)
+      assert.equal(rows.find((row) => row.id === entry.id)?.deletedAt, null);
+    const latest = await call<GetTierListResponse>(0, "GET", `/tier-lists/${created.tierList.id}`);
+    assert.deepEqual(latest.tierList, updated.tierList);
+    // Fail after new entries and retirements have been written to verify rollback.
+    await connection.unsafe(
+      `CREATE FUNCTION fail_tier_list_write() RETURNS trigger LANGUAGE plpgsql AS $$ BEGIN RAISE EXCEPTION 'test write failure'; END $$`,
+    );
+    await connection.unsafe(
+      `CREATE TRIGGER fail_tier_list_write BEFORE UPDATE ON tier_list FOR EACH ROW EXECUTE FUNCTION fail_tier_list_write()`,
+    );
+    try {
+      await call(
+        1,
+        "POST",
+        `/rounds/${round.id}/tier-lists`,
+        { userId: player(1).id, entries },
+        500,
+      );
+      const afterFailure = await call<GetTierListResponse>(
+        0,
+        "GET",
+        `/tier-lists/${created.tierList.id}`,
+      );
+      assert.deepEqual(afterFailure.tierList, updated.tierList);
+      assert.deepEqual(
+        await db.select().from(tier).orderBy(tier.id),
+        [...rows].sort((a, b) => a.id.localeCompare(b.id)),
+      );
+    } finally {
+      await connection.unsafe("DROP TRIGGER fail_tier_list_write ON tier_list");
+      await connection.unsafe("DROP FUNCTION fail_tier_list_write()");
+    }
+    const empty = await call<SubmitTierListResponse>(1, "POST", `/rounds/${round.id}/tier-lists`, {
+      userId: player(1).id,
+      entries: [],
+    });
+    assert.deepEqual(empty.tierList.entries, []);
+    assert.deepEqual(
+      (await call<GetTierListResponse>(0, "GET", `/tier-lists/${created.tierList.id}`)).tierList
+        .entries,
+      [],
+    );
+    const coloredEntry = hostList.tierList.entries[0];
+    assert(coloredEntry);
+    await db
+      .update(tier)
+      .set({ colorHex: "#FF8040" })
+      .where(eq(tier.id, coloredEntry.id));
+    const colored = await call<GetTierListResponse>(
+      0,
+      "GET",
+      `/tier-lists/${hostList.tierList.id}`,
+    );
+    assert.equal(colored.tierList.entries[0]?.colorHex, "#FF8040");
+    assert(colored.tierList.entries.slice(1).every((entry) => !("colorHex" in entry)));
+  });
+
   async function submitAll(current: GetRoundResponse["round"], roster: number[]) {
     const host = indexOf(current.hostedBy ?? "");
     await call(host, "PATCH", `/rounds/${current.id}`, { topic: "Host's chosen topic" });
@@ -126,7 +251,7 @@ describe("complete games over HTTP and PostgreSQL", () => {
       host,
       "POST",
       `/rounds/${current.id}/tier-lists`,
-      { userId: player(host).id, data: tiers },
+      { userId: player(host).id, entries: tiers },
       201,
     );
     const opened = await call<GetRoundResponse>(host, "GET", `/rounds/${current.id}`);
@@ -366,7 +491,7 @@ describe("complete games over HTTP and PostgreSQL", () => {
       0,
       "POST",
       `/rounds/${timed.round.id}/tier-lists`,
-      { userId: player(0).id, data: tiers },
+      { userId: player(0).id, entries: tiers },
       201,
     );
     await delay(1600);
@@ -391,7 +516,7 @@ describe("complete games over HTTP and PostgreSQL", () => {
       0,
       "POST",
       `/rounds/${membership.round.id}/tier-lists`,
-      { userId: player(0).id, data: tiers },
+      { userId: player(0).id, entries: tiers },
       201,
     );
     await call(

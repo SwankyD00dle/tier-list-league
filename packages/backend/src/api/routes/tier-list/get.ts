@@ -4,11 +4,11 @@ import {
   getTierListResponseSchema,
   isGetTierListRequest,
 } from "@tier-list-league/api-schema";
-import { and, arrayContains, eq, or } from "drizzle-orm";
+import { and, arrayContains, eq, inArray, or } from "drizzle-orm";
 import type { db } from "../../../database/client";
 import game from "../../../database/schema/game";
 import round from "../../../database/schema/round";
-import tierList from "../../../database/schema/tier-list";
+import tierList, { tier } from "../../../database/schema/tier-list";
 import { forbiddenResponse } from "../../auth/game-access";
 import { requireAuth } from "../../auth/require-auth";
 import type { BaseHandlerConfig } from "../../handler";
@@ -59,12 +59,42 @@ export const getTierList = (config: BaseHandlerConfig) =>
         return forbiddenResponse(res);
       }
 
+      // Resolve the IDs from this list snapshot, including entries retired by a
+      // concurrent replacement, so the read cannot lose tiers mid-request.
+      const entries = found.entries.length
+        ? await config.db
+            .select({
+              id: tier.id,
+              label: tier.label,
+              colorHex: tier.colorHex,
+              data: tier.data,
+              createdAt: tier.createdAt,
+              updatedAt: tier.updatedAt,
+              deletedAt: tier.deletedAt,
+            })
+            .from(tier)
+            .where(inArray(tier.id, found.entries))
+        : [];
+      const byId = new Map(entries.map((entry) => [entry.id, entry]));
+      const orderedEntries = found.entries.map((id) => {
+        const entry = byId.get(id);
+        if (!entry) throw new Error("Tier list references a missing tier entry");
+        const { colorHex, ...fields } = entry;
+        return {
+          ...fields,
+          ...(colorHex != null ? { colorHex } : {}),
+          createdAt: entry.createdAt.toISOString(),
+          updatedAt: entry.updatedAt.toISOString(),
+          deletedAt: entry.deletedAt?.toISOString() ?? null,
+        };
+      });
+
       return res.status(200).json({
         ok: true,
         tierList: {
           id: found.id,
           createdBy: found.createdBy,
-          data: found.data,
+          entries: orderedEntries,
           createdAt: found.createdAt.toISOString(),
           updatedAt: found.updatedAt.toISOString(),
         },
@@ -77,7 +107,7 @@ function getTierListFromDb(database: typeof db, id: string) {
     .select({
       id: tierList.id,
       createdBy: tierList.createdBy,
-      data: tierList.data,
+      entries: tierList.entries,
       createdAt: tierList.createdAt,
       updatedAt: tierList.updatedAt,
     })

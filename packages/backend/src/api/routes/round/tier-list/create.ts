@@ -9,7 +9,7 @@ import { and, eq, inArray } from "drizzle-orm";
 import guess from "../../../../database/schema/guess";
 import round from "../../../../database/schema/round";
 import roundEvent from "../../../../database/schema/round-event";
-import tierList from "../../../../database/schema/tier-list";
+import tierList, { tier } from "../../../../database/schema/tier-list";
 import { forbiddenResponse } from "../../../auth/game-access";
 import { requireAuth } from "../../../auth/require-auth";
 import type { BaseHandlerConfig } from "../../../handler";
@@ -40,7 +40,7 @@ export const submitTierList = (config: BaseHandlerConfig) =>
       }
 
       const { roundId } = req.params;
-      const { userId, data } = req.body;
+      const { userId, entries: submittedEntries } = req.body;
       if (userId !== auth.sub) {
         return forbiddenResponse(res);
       }
@@ -86,10 +86,32 @@ export const submitTierList = (config: BaseHandlerConfig) =>
             ? roundRow.tierList
             : await findParticipantTierListId(tx, roundRow.participantTierLists, userId);
 
+          const entries = submittedEntries.map(({ label, data }) => ({
+            id: randomUUID(),
+            label,
+            data,
+            createdAt: now,
+            updatedAt: now,
+            deletedAt: null,
+          }));
+          if (entries.length) await tx.insert(tier).values(entries);
+          const entryIds = entries.map((entry) => entry.id);
+
           if (existingId) {
+            const [previous] = await tx
+              .select({ entries: tierList.entries })
+              .from(tierList)
+              .where(eq(tierList.id, existingId));
+            if (!previous) throw new Error("Existing tier list not found");
+            if (previous.entries.length) {
+              await tx
+                .update(tier)
+                .set({ deletedAt: now, updatedAt: now })
+                .where(inArray(tier.id, previous.entries));
+            }
             const [updated] = await tx
               .update(tierList)
-              .set({ data, updatedAt: new Date() })
+              .set({ entries: entryIds, updatedAt: now })
               .where(eq(tierList.id, existingId))
               .returning();
             if (!updated) {
@@ -104,19 +126,19 @@ export const submitTierList = (config: BaseHandlerConfig) =>
                 submissionId: updated.id,
                 operation: "updated",
                 role: isHost ? "host" : "participant",
-                data: updated.data,
+                data: submittedEntries,
               },
             });
 
-            return { saved: updated, created: false, isHost };
+            return { saved: updated, entries, created: false, isHost };
           }
 
           const [inserted] = await tx
             .insert(tierList)
-            .values({ id: randomUUID(), createdBy: userId, data })
+            .values({ id: randomUUID(), createdBy: userId, entries: entryIds })
             .returning();
           if (!inserted) {
-            return { error: "INSERT_FAILED" as const };
+            throw new Error("Submission write returned no row");
           }
 
           await tx
@@ -138,9 +160,6 @@ export const submitTierList = (config: BaseHandlerConfig) =>
             })
             .where(eq(round.id, roundId));
 
-          if (!inserted) {
-            throw new Error("Submission write returned no row");
-          }
           await tx.insert(roundEvent).values({
             round: roundId,
             actor: auth.sub,
@@ -150,11 +169,11 @@ export const submitTierList = (config: BaseHandlerConfig) =>
               submissionId: inserted.id,
               operation: "created",
               role: isHost ? "host" : "participant",
-              data: inserted.data,
+              data: submittedEntries,
             },
           });
 
-          return { saved: inserted, created: true, isHost };
+          return { saved: inserted, entries, created: true, isHost };
         });
 
         if ("error" in result && result.error !== undefined) {
@@ -173,7 +192,11 @@ export const submitTierList = (config: BaseHandlerConfig) =>
           tierList: {
             id: result.saved.id,
             createdBy: result.saved.createdBy,
-            data: result.saved.data,
+            entries: result.entries.map((entry) => ({
+              ...entry,
+              createdAt: entry.createdAt.toISOString(),
+              updatedAt: entry.updatedAt.toISOString(),
+            })),
             createdAt: result.saved.createdAt.toISOString(),
             updatedAt: result.saved.updatedAt.toISOString(),
           },
@@ -213,8 +236,7 @@ function tierListErrorResponse(
     | "INVALID_PHASE"
     | "ROUND_NOT_FOUND"
     | "ROUND_FINALIZED"
-    | "PLAYER_NOT_IN_GAME"
-    | "INSERT_FAILED",
+    | "PLAYER_NOT_IN_GAME",
 ) {
   switch (error) {
     case "GAME_FINISHED":
@@ -240,12 +262,6 @@ function tierListErrorResponse(
         ok: false,
         code: "FORBIDDEN",
         message: "Only game participants can submit tier lists",
-      });
-    case "INSERT_FAILED":
-      return res.status(500).json({
-        ok: false,
-        code: "INTERNAL_ERROR",
-        message: "Failed to submit tier list",
       });
   }
 }

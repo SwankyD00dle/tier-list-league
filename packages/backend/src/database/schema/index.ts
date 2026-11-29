@@ -7,5 +7,5 @@ export { default as refreshToken } from "./refresh-token";
 export { default as round } from "./round";
 export { default as roundEvent } from "./round-event";
 export { default as scoreEntry } from "./score-entry";
-export { default as tierList } from "./tier-list";
+export { default as tierList, tier } from "./tier-list";
 export { default as user } from "./user";
