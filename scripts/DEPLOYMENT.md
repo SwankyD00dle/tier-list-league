@@ -143,14 +143,11 @@ resize the disk, recreate the sandbox, or move PostgreSQL data.
 ## Validation
 
 ```bash
-node --test scripts/deploy-sandbox.test.mjs
 npm run test:production --workspace @tier-list-league/frontend
 ```
 
-Deployment tests execute the inline workflow commands and verify the submitted payload
-for both normal and recovery modes. They exercise insufficient space before/after pull, pull failure,
-base-path mismatch, migration failure, legacy recovery, and platform API errors.
-The production test runs isolated standalone copies at root and prefixed paths.
+The manual production test runs isolated standalone copies at root and prefixed paths.
+It is not part of `npm test` or CI.
 The reusable image workflow tests actual Docker runtime images with a disposable PostgreSQL volume,
 migrations, pages, JS/CSS assets, and the API proxy. CI also runs lint, typechecks,
 unit tests, and PostgreSQL integration tests.
