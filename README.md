@@ -17,7 +17,7 @@ pnpm install
 cp .env.example .env
 # Set JWT_SECRET in .env to a random value (e.g. openssl rand -hex 32).
 # Start local PostgreSQL.
-pnpm --filter @tier-list-league/backend run db:migrate
+pnpm run db:migrate
 pnpm run dev
 ```
 

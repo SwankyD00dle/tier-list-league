@@ -12,7 +12,7 @@ corepack enable pnpm
 pnpm install
 cp .env.example .env  # once, from the repository root
 # Set JWT_SECRET in .env to a random value (e.g. openssl rand -hex 32).
-pnpm --filter @tier-list-league/backend run db:migrate
+pnpm run db:migrate
 pnpm run dev
 ```
 
@@ -67,8 +67,8 @@ localhost:5432; this deployment Compose intentionally keeps database ports inter
 ## Migrations (Drizzle)
 
 ```bash
-pnpm --filter @tier-list-league/backend run db:generate
-pnpm --filter @tier-list-league/backend run db:migrate
+pnpm run db:generate
+pnpm run db:migrate
 ```
 
 `db:push` (dev-only sync) and `db:studio` are also available.
