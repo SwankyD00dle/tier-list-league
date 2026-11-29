@@ -1,5 +1,22 @@
 import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
 import { test } from "node:test";
+
+// Exercise the exact shell sent to the sandbox, including its quoted heredoc.
+const workflow = await readFile(
+  new URL("../.github/workflows/deploy.yml", import.meta.url),
+  "utf8",
+);
+const deploymentStep = workflow
+  .split("      - name: Update and restart application\n")[1]
+  .split("        run: |\n")[1]
+  .split("        env:\n")[0]
+  .split("\n")
+  .map((line) => line.slice(10))
+  .join("\n");
+const sandboxScript = deploymentStep
+  .split("script=$(cat <<'SANDBOX_SCRIPT'\n")[1]
+  .split("\nSANDBOX_SCRIPT\n")[0];
 
 test("deployment protects the running app during preflight failures and preserves the database", async () => {
   const { mkdtemp, mkdir, readFile, writeFile, rm } = await import("node:fs/promises");
@@ -33,7 +50,7 @@ esac
     for (const command of ["git", "docker", "curl", "flock", "df"]) {
       await writeFile(join(bin, command), fake, { mode: 0o755 });
     }
-    const script = (await readFile(new URL("sandbox-deploy.sh", import.meta.url), "utf8"))
+    const script = sandboxScript
       .replace("cd /app", 'cd "$TEST_APP"')
       .replace("/tmp/tier-list-league-deploy.lock", `${directory}/deploy.lock`);
     for (const scenario of [
@@ -46,30 +63,30 @@ esac
       "recover",
     ]) {
       const log = join(directory, `commands-${scenario}`);
-      const result = spawnSync(
-        "bash",
-        ["-c", script, "deploy", ...(scenario === "recover" ? ["--recover"] : [])],
-        {
-          encoding: "utf8",
-          timeout: 5000,
-          env: {
-            ...process.env,
-            PATH: `${bin}:${process.env.PATH}`,
-            TEST_APP: directory,
-            COMMAND_LOG: log,
-            PULL_MARKER: join(directory, `pulled-${scenario}`),
-            SCENARIO: scenario,
-            DEPLOY_SHA: "a".repeat(40),
-            BACKEND_IMAGE: `ghcr.io/owner/backend@sha256:${"b".repeat(64)}`,
-            MIGRATE_IMAGE: `ghcr.io/owner/migrate@sha256:${"c".repeat(64)}`,
-            FRONTEND_IMAGE: `ghcr.io/owner/frontend@sha256:${"d".repeat(64)}`,
-            REGISTRY_USER: "test-user",
-            REGISTRY_TOKEN: "sensitive-registry-token",
-            APP_PUBLIC_URL: "https://example.test/ingress/app",
-            DEPLOY_BASE_PATH: scenario === "path-mismatch" ? "" : "/ingress/app",
-          },
+      const result = spawnSync("bash", ["-c", script], {
+        encoding: "utf8",
+        timeout: 5000,
+        env: {
+          ...process.env,
+          PATH: `${bin}:${process.env.PATH}`,
+          TEST_APP: directory,
+          COMMAND_LOG: log,
+          PULL_MARKER: join(directory, `pulled-${scenario}`),
+          SCENARIO: scenario,
+          DEPLOY_MODE: scenario === "recover" ? "recover-legacy" : "deploy",
+          DEPLOY_SHA: "a".repeat(40),
+          BACKEND_IMAGE:
+            scenario === "recover" ? "" : `ghcr.io/owner/backend@sha256:${"b".repeat(64)}`,
+          MIGRATE_IMAGE:
+            scenario === "recover" ? "" : `ghcr.io/owner/migrate@sha256:${"c".repeat(64)}`,
+          FRONTEND_IMAGE:
+            scenario === "recover" ? "" : `ghcr.io/owner/frontend@sha256:${"d".repeat(64)}`,
+          REGISTRY_USER: "test-user",
+          REGISTRY_TOKEN: "sensitive-registry-token",
+          APP_PUBLIC_URL: "https://example.test/ingress/app",
+          DEPLOY_BASE_PATH: scenario === "path-mismatch" ? "" : "/ingress/app",
         },
-      );
+      });
       const success = ["success", "recover"].includes(scenario);
       assert.equal(result.status, success ? 0 : 1, `${scenario}: ${result.stderr}`);
       const commands = (await readFile(log, "utf8")).trim().split("\n");
@@ -132,18 +149,6 @@ test("workflow submits the script and handles exec success, failure and API erro
   const { spawnSync } = await import("node:child_process");
   const directory = await mkdtemp(join(tmpdir(), "tier-workflow-test-"));
   try {
-    const workflow = await readFile(
-      new URL("../.github/workflows/deploy.yml", import.meta.url),
-      "utf8",
-    );
-    const block = workflow
-      .split("      - name: Update and restart application\n")[1]
-      .split("        run: |\n")[1]
-      .split("        env:\n")[0];
-    const script = block
-      .split("\n")
-      .map((line) => line.slice(10))
-      .join("\n");
     await writeFile(
       join(directory, "curl"),
       `#!/bin/bash
@@ -176,10 +181,11 @@ fi
       ['{"status":"exited","exitCode":1,"stderr":"sensitive output"}', false],
       ['{"status":"timed_out","exitCode":null}', false],
       ["api-error", false],
+      ['{"status":"exited","exitCode":0}', true, "recover-legacy"],
     ];
-    for (const [index, [response, success]] of cases.entries()) {
+    for (const [index, [response, success, mode = "deploy"]] of cases.entries()) {
       const payloadFile = join(directory, `payload-${index}`);
-      const result = spawnSync("bash", ["-c", script], {
+      const result = spawnSync("bash", ["-c", deploymentStep], {
         encoding: "utf8",
         timeout: 5000,
         env: {
@@ -188,6 +194,7 @@ fi
           PLATFORM_API_URL: "https://platform.example.com",
           PLATFORM_API_KEY: "test-key",
           PLATFORM_SANDBOX_ID: "bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb",
+          DEPLOY_MODE: mode,
           GITHUB_SHA: "a".repeat(40),
           BACKEND_IMAGE: "backend-digest",
           MIGRATE_IMAGE: "migrate-digest",
@@ -206,6 +213,7 @@ fi
         const payload = JSON.parse(await readFile(payloadFile, "utf8"));
         assert.equal(payload.cwd, "/app");
         assert.deepEqual(payload.env, {
+          DEPLOY_MODE: mode,
           DEPLOY_SHA: "a".repeat(40),
           BACKEND_IMAGE: "backend-digest",
           MIGRATE_IMAGE: "migrate-digest",
@@ -216,10 +224,7 @@ fi
         });
         assert(!`${result.stdout}${result.stderr}`.includes("ephemeral-registry-token"));
         assert.deepEqual(payload.argv.slice(0, 2), ["bash", "-lc"]);
-        assert.equal(
-          payload.argv[2],
-          await readFile(new URL("sandbox-deploy.sh", import.meta.url), "utf8"),
-        );
+        assert.equal(payload.argv[2], sandboxScript);
       }
     }
   } finally {

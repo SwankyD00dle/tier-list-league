@@ -5,7 +5,9 @@ code, builds and smoke-tests all three runtime images on a GitHub runner, and
 publishes them to GHCR. Both branch CI and deployment call the reusable
 [image workflow](../.github/workflows/images.yml), which owns the build, smoke-test,
 publication, and test cleanup steps. It passes immutable image digests and the exact commit SHA
-to `sandbox-deploy.sh` through the platform exec API. The sandbox never builds images.
+to the inline sandbox commands in `deploy.yml` through the platform exec API. The
+commands are defined in a quoted heredoc so they expand only inside the sandbox;
+the sandbox never builds images.
 
 The remote script holds the existing deployment lock and:
 
@@ -87,13 +89,11 @@ exec can continue after GitHub cancellation, so inspect it before retrying.
 ## Recover the current legacy disk-full deployment
 
 The November 28 failure completed all builds but ran out of space creating the
-migration container. To finish those already-built images using the new script:
-
-```bash
-# Run the new script in the sandbox with its usual injected application variables.
-# Supply the script through a platform exec if /app still has the old checkout.
-bash scripts/sandbox-deploy.sh --recover
-```
+migration container. Once this workflow is on `main`, use **Actions → Deploy sandbox
+→ Run workflow**, select `main`, and choose `recover-legacy` for `mode`. The default
+`deploy` mode remains the normal build/publish/deploy path for pushes and manual runs.
+Recovery still runs validation, but skips image builds and publication and sends
+the inline recovery commands to the sandbox with its usual injected variables.
 
 This mode removes unused build cache and only dangling images before checking
 space, preserving the tagged `backend-*` images from the failed legacy build.
@@ -101,7 +101,7 @@ It does not fetch Git, log into GHCR, pull, or build. It uses the checkout's bas
 Compose configuration, runs migrations, starts the app, checks health, and cleans
 unused images afterward. Do not advance the checkout to another application
 release before recovering: its migrations/configuration must match those images.
-After switching to GHCR deployments, recover by rerunning the workflow instead.
+After switching to GHCR deployments, recover by rerunning the workflow in `deploy` mode instead.
 
 The default 6 GiB reserve leaves room for VFS container copies and database writes;
 set `DEPLOY_MIN_FREE_KIB` in the sandbox environment to tune it after measuring peak
@@ -137,7 +137,7 @@ For a separate infrastructure migration:
    previous sandbox until the migration is accepted. Plan any rollback around writes
    accepted by the new database rather than blindly switching back.
 
-Deployment scripts deliberately do not edit daemon configuration, restart Docker,
+Deployment commands deliberately do not edit daemon configuration, restart Docker,
 resize the disk, recreate the sandbox, or move PostgreSQL data.
 
 ## Validation
@@ -147,7 +147,8 @@ node --test scripts/deploy-sandbox.test.mjs
 npm run test:production --workspace @tier-list-league/frontend
 ```
 
-Deployment tests exercise insufficient space before/after pull, pull failure,
+Deployment tests execute the inline workflow commands and verify the submitted payload
+for both normal and recovery modes. They exercise insufficient space before/after pull, pull failure,
 base-path mismatch, migration failure, legacy recovery, and platform API errors.
 The production test runs isolated standalone copies at root and prefixed paths.
 The reusable image workflow tests actual Docker runtime images with a disposable PostgreSQL volume,
