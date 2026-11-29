@@ -95,7 +95,7 @@ done
 # Keep the old containers until migrations succeed so they can be restarted if
 # migration fails. Migrations must remain compatible with the previous release.
 "${compose[@]}" stop frontend backend
-if ! "${compose[@]}" run --rm --no-deps --no-build --pull never migrate; then
+if ! "${compose[@]}" run --rm --no-deps --pull never migrate; then
   echo 'Migration failed; restarting the previous app containers.' >&2
   "${compose[@]}" start backend frontend || true
   exit 1

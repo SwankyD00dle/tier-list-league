@@ -22,7 +22,7 @@ case "$name $*" in
   *' pull backend frontend migrate')
     touch "$PULL_MARKER"
     if [[ "$SCENARIO" == pull-failure ]]; then exit 1; fi ;;
-  *' run --rm --no-deps --no-build --pull never migrate')
+  *' run --rm --no-deps --pull never migrate')
     if [[ "$SCENARIO" == migration-failure ]]; then exit 1; fi ;;
   'df -Pk '*)
     free=12000000

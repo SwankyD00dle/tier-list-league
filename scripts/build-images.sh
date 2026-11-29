@@ -23,7 +23,7 @@ export JWT_SECRET=ci-only-image-smoke-test-secret-not-for-production
 compose=(docker compose -p tier-list-image-test -f packages/backend/docker-compose.yml -f packages/backend/docker-compose.images.yml)
 trap '"${compose[@]}" down --volumes --remove-orphans' EXIT
 "${compose[@]}" up -d --wait db
-"${compose[@]}" run --rm --no-deps --no-build --pull never migrate
+"${compose[@]}" run --rm --no-deps --pull never migrate
 "${compose[@]}" up -d --no-deps --no-build --pull never --wait backend frontend
 node --input-type=module <<'JS'
 import assert from 'node:assert/strict';
