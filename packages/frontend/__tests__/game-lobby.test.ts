@@ -466,7 +466,10 @@ describe("host submission access", () => {
     expect(api.submitTierList).toHaveBeenCalledWith(round.id, {
       userId: admin.id,
       entries: tiers({ S: ["Pizza"], A: [], B: [], C: [], D: [], F: [] }).map(
-        ({ label, data }) => ({ label, data }),
+        ({ label, entries }) => ({
+          label,
+          entries: entries.map(({ label, photoUrl }) => ({ label, photoUrl })),
+        }),
       ),
     });
     expect(screen.queryByRole("dialog")).toBeNull();
@@ -590,7 +593,15 @@ function tiers(data: Record<string, string[]>) {
   return Object.entries(data).map(([label, items], index) => ({
     id: `tier-${index}`,
     label,
-    data: items,
+    entries: items.map((label, itemIndex) => ({
+      id: `item-${index}-${itemIndex}`,
+      label,
+      photoUrl: null,
+      createdBy: "host",
+      lastUsedAt: null,
+      createdAt: "2026-11-28T00:00:00.000Z",
+      deletedAt: null,
+    })),
     createdAt: "2026-11-28T00:00:00.000Z",
     updatedAt: "2026-11-28T00:00:00.000Z",
     deletedAt: null,

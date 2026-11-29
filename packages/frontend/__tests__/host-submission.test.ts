@@ -73,7 +73,10 @@ describe("host tier list", () => {
     expect(api.submitTierList).toHaveBeenCalledWith("round", {
       userId: "host",
       entries: tiers({ S: ["Pizza", "Tacos"], A: [], B: [], C: [], D: [], F: [] }).map(
-        ({ label, data }) => ({ label, data }),
+        ({ label, entries }) => ({
+          label,
+          entries: entries.map(({ label, photoUrl }) => ({ label, photoUrl })),
+        }),
       ),
     });
     expect(vi.mocked(api.updateRound).mock.invocationCallOrder[0]).toBeLessThan(
@@ -164,7 +167,10 @@ it("preserves existing custom tiers when submitting again", async () => {
   await screen.findByRole("alert");
   expect(api.submitTierList).toHaveBeenCalledWith("round", {
     userId: "host",
-    entries: initialData.map(({ label, data }) => ({ label, data })),
+    entries: initialData.map(({ label, entries }) => ({
+      label,
+      entries: entries.map(({ label, photoUrl }) => ({ label, photoUrl })),
+    })),
   });
 });
 
@@ -182,7 +188,10 @@ it("renames a tier without losing focus or its items", async () => {
   expect(api.submitTierList).toHaveBeenCalledWith("round", {
     userId: "host",
     entries: tiers({ Favorites: ["Pizza"], A: [], B: [], C: [], D: [], F: [] }).map(
-      ({ label, data }) => ({ label, data }),
+      ({ label, entries }) => ({
+        label,
+        entries: entries.map(({ label, photoUrl }) => ({ label, photoUrl })),
+      }),
     ),
   });
   expect(name).toHaveProperty("value", "Favorites");
@@ -205,9 +214,44 @@ function tiers(data: Record<string, string[]>) {
   return Object.entries(data).map(([label, items], index) => ({
     id: `tier-${index}`,
     label,
-    data: items,
+    entries: items.map((label, itemIndex) => ({
+      id: `item-${index}-${itemIndex}`,
+      label,
+      photoUrl: null,
+      createdBy: "host",
+      lastUsedAt: null,
+      createdAt: "2026-11-28T00:00:00.000Z",
+      deletedAt: null,
+    })),
     createdAt: "2026-11-28T00:00:00.000Z",
     updatedAt: "2026-11-28T00:00:00.000Z",
     deletedAt: null,
   }));
 }
+
+it("preserves an existing photo URL while editing an item's label", async () => {
+  vi.mocked(api.submitTierList).mockResolvedValue(failure);
+  render(
+    createElement(HostSubmissionModal, {
+      round,
+      userId: "host",
+      onClose: vi.fn(),
+      onSubmitted: vi.fn(),
+      initialData: [
+        { label: "S", entries: [{ label: "Pizza", photoUrl: "https://example.com/pizza.jpg" }] },
+      ],
+    }),
+  );
+  fireEvent.change(screen.getByLabelText("S tier"), { target: { value: "Cheese pizza" } });
+  submit();
+  await screen.findByRole("alert");
+  expect(api.submitTierList).toHaveBeenCalledWith("round", {
+    userId: "host",
+    entries: [
+      {
+        label: "S",
+        entries: [{ label: "Cheese pizza", photoUrl: "https://example.com/pizza.jpg" }],
+      },
+    ],
+  });
+});

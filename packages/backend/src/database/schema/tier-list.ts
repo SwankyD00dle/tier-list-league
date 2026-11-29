@@ -15,7 +15,7 @@ const tier = pgTable("tier", {
   id: uuid("tier_id").defaultRandom().primaryKey(),
   label: text("label").notNull(),
   colorHex: text("color_hex"),
-  data: text("data").array().notNull().default([]),
+  entries: uuid("tiered_entry_ids").array().notNull().default([]),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
   deletedAt: timestamp("deleted_at", { withTimezone: true }),
@@ -23,6 +23,20 @@ const tier = pgTable("tier", {
 
 type Tier = typeof tier.$inferSelect;
 
-export type { Tier, TierList };
-export { tier };
+const tieredEntry = pgTable("tiered_entry", {
+  id: uuid("tiered_entry_id").defaultRandom().primaryKey(),
+  label: text("label").notNull(),
+  photoUrl: text("photo_url"),
+  createdBy: uuid("created_by")
+    .notNull()
+    .references(() => user.id),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  lastUsedAt: timestamp("last_used_at", { withTimezone: true }),
+  deletedAt: timestamp("deleted_at", { withTimezone: true }),
+});
+
+type TieredEntry = typeof tieredEntry.$inferSelect;
+
+export type { Tier, TieredEntry, TierList };
+export { tier, tieredEntry };
 export default tierList;

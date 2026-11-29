@@ -9,7 +9,7 @@ import { and, eq, inArray } from "drizzle-orm";
 import guess from "../../../../database/schema/guess";
 import round from "../../../../database/schema/round";
 import roundEvent from "../../../../database/schema/round-event";
-import tierList, { tier } from "../../../../database/schema/tier-list";
+import tierList, { tier, tieredEntry } from "../../../../database/schema/tier-list";
 import { forbiddenResponse } from "../../../auth/game-access";
 import { requireAuth } from "../../../auth/require-auth";
 import type { BaseHandlerConfig } from "../../../handler";
@@ -19,6 +19,8 @@ import {
   defineRoute,
   requestSchemaFailure,
 } from "../../../route-helper";
+
+import { serializeTieredEntry } from "../../tiered-entry/serialize";
 
 import { getSubmissionContext } from "../round-context";
 
@@ -86,15 +88,31 @@ export const submitTierList = (config: BaseHandlerConfig) =>
             ? roundRow.tierList
             : await findParticipantTierListId(tx, roundRow.participantTierLists, userId);
 
-          const entries = submittedEntries.map(({ label, data }) => ({
+          const entries = submittedEntries.map(({ label, entries: items }) => ({
             id: randomUUID(),
             label,
-            data,
+            entries: items.map((item) => ({
+              id: randomUUID(),
+              createdBy: auth.sub,
+              createdAt: now,
+              lastUsedAt: now,
+              deletedAt: null,
+              label: item.label,
+              photoUrl: item.photoUrl ?? null,
+            })),
             createdAt: now,
             updatedAt: now,
             deletedAt: null,
           }));
-          if (entries.length) await tx.insert(tier).values(entries);
+          const itemRows = entries.flatMap((entry) => entry.entries);
+          if (itemRows.length) await tx.insert(tieredEntry).values(itemRows);
+          if (entries.length)
+            await tx.insert(tier).values(
+              entries.map(({ entries: items, ...fields }) => ({
+                ...fields,
+                entries: items.map((item) => item.id),
+              })),
+            );
           const entryIds = entries.map((entry) => entry.id);
 
           if (existingId) {
@@ -104,10 +122,17 @@ export const submitTierList = (config: BaseHandlerConfig) =>
               .where(eq(tierList.id, existingId));
             if (!previous) throw new Error("Existing tier list not found");
             if (previous.entries.length) {
-              await tx
+              const retired = await tx
                 .update(tier)
                 .set({ deletedAt: now, updatedAt: now })
-                .where(inArray(tier.id, previous.entries));
+                .where(inArray(tier.id, previous.entries))
+                .returning({ entries: tier.entries });
+              const retiredIds = retired.flatMap((entry) => entry.entries);
+              if (retiredIds.length)
+                await tx
+                  .update(tieredEntry)
+                  .set({ deletedAt: now })
+                  .where(inArray(tieredEntry.id, retiredIds));
             }
             const [updated] = await tx
               .update(tierList)
@@ -194,6 +219,7 @@ export const submitTierList = (config: BaseHandlerConfig) =>
             createdBy: result.saved.createdBy,
             entries: result.entries.map((entry) => ({
               ...entry,
+              entries: entry.entries.map(serializeTieredEntry),
               createdAt: entry.createdAt.toISOString(),
               updatedAt: entry.updatedAt.toISOString(),
             })),

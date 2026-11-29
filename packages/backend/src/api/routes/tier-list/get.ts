@@ -8,7 +8,7 @@ import { and, arrayContains, eq, inArray, or } from "drizzle-orm";
 import type { db } from "../../../database/client";
 import game from "../../../database/schema/game";
 import round from "../../../database/schema/round";
-import tierList, { tier } from "../../../database/schema/tier-list";
+import tierList, { tier, tieredEntry } from "../../../database/schema/tier-list";
 import { forbiddenResponse } from "../../auth/game-access";
 import { requireAuth } from "../../auth/require-auth";
 import type { BaseHandlerConfig } from "../../handler";
@@ -18,6 +18,8 @@ import {
   defineRoute,
   requestSchemaFailure,
 } from "../../route-helper";
+
+import { serializeTieredEntry } from "../tiered-entry/serialize";
 
 export const getTierList = (config: BaseHandlerConfig) =>
   defineRoute(config.log, {
@@ -67,7 +69,7 @@ export const getTierList = (config: BaseHandlerConfig) =>
               id: tier.id,
               label: tier.label,
               colorHex: tier.colorHex,
-              data: tier.data,
+              entries: tier.entries,
               createdAt: tier.createdAt,
               updatedAt: tier.updatedAt,
               deletedAt: tier.deletedAt,
@@ -75,6 +77,11 @@ export const getTierList = (config: BaseHandlerConfig) =>
             .from(tier)
             .where(inArray(tier.id, found.entries))
         : [];
+      const itemIds = entries.flatMap((entry) => entry.entries);
+      const items = itemIds.length
+        ? await config.db.select().from(tieredEntry).where(inArray(tieredEntry.id, itemIds))
+        : [];
+      const itemsById = new Map(items.map((item) => [item.id, item]));
       const byId = new Map(entries.map((entry) => [entry.id, entry]));
       const orderedEntries = found.entries.map((id) => {
         const entry = byId.get(id);
@@ -82,6 +89,11 @@ export const getTierList = (config: BaseHandlerConfig) =>
         const { colorHex, ...fields } = entry;
         return {
           ...fields,
+          entries: entry.entries.map((itemId) => {
+            const item = itemsById.get(itemId);
+            if (!item) throw new Error("Tier references a missing tiered entry");
+            return serializeTieredEntry(item);
+          }),
           ...(colorHex != null ? { colorHex } : {}),
           createdAt: entry.createdAt.toISOString(),
           updatedAt: entry.updatedAt.toISOString(),

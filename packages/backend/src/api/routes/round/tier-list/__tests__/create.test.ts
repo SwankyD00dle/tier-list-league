@@ -24,7 +24,7 @@ const data = Object.entries({
   D: [],
   E: [],
   F: [],
-}).map(([label, data]) => ({ label, data }));
+}).map(([label, data]) => ({ label, entries: data.map((label) => ({ label, photoUrl: null })) }));
 
 describe("submitTierList", () => {
   it("stores the host submission as the round's canonical tier list", async () => {
@@ -80,7 +80,7 @@ describe("submitTierList", () => {
         [{ participants: [hostId, playerId] }],
       ],
       insertResult: [
-        { id: tierListId, createdBy: playerId, data, createdAt, updatedAt: createdAt },
+        { id: tierListId, createdBy: playerId, entries: [], createdAt, updatedAt: createdAt },
       ],
     });
     const { res, state } = createMockResponse();
@@ -116,7 +116,7 @@ describe("submitTierList", () => {
         [{ entries: [roundId] }],
       ],
       updateResult: [
-        { id: tierListId, createdBy: playerId, data, createdAt, updatedAt: createdAt },
+        { id: tierListId, createdBy: playerId, entries: [], createdAt, updatedAt: createdAt },
       ],
     });
     const { res, state } = createMockResponse();

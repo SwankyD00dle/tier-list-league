@@ -56,6 +56,14 @@ export type {
 export type { SubmitTierListRequest, SubmitTierListResponse } from "./round-tier-list-schema";
 export type { GetTierListRequest, GetTierListResponse } from "./tier-list-schema";
 export type {
+  CreateTieredEntryRequest,
+  CreateTieredEntryResponse,
+  SearchTieredEntriesRequest,
+  SearchTieredEntriesResponse,
+  UpdateTieredEntryRequest,
+  UpdateTieredEntryResponse,
+} from "./tiered-entry-schema";
+export type {
   GetUserRequest,
   GetUserResponse,
   ListUsersRequest,

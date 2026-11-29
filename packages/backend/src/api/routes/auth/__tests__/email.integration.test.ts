@@ -238,7 +238,10 @@ describe("email/password authentication without Discord", () => {
           D: [],
           E: [],
           F: [],
-        }).map(([label, data]) => ({ label, data })),
+        }).map(([label, data]) => ({
+          label,
+          entries: data.map((label) => ({ label, photoUrl: null })),
+        })),
       },
       cookies,
     );

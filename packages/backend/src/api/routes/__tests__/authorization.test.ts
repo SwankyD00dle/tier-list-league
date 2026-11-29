@@ -28,12 +28,12 @@ const roundRow = {
   participantTierLists: [],
 };
 const tierData = Object.entries({ SS: [], S: [], A: [], B: [], C: [], D: [], E: [], F: [] }).map(
-  ([label, data]) => ({ label, data }),
+  ([label, data]) => ({ label, entries: data.map((label) => ({ label, photoUrl: null })) }),
 );
 
 function gameplayRoutes(database = createMockDb()) {
   return buildRoutes(createMockConfig(database)).filter(({ path }) =>
-    /^\/api\/(users|games|rounds|tier-lists)(\/|$)/.test(path),
+    /^\/api\/(users|games|rounds|tier-lists|tiered-entries)(\/|$)/.test(path),
   );
 }
 

@@ -20,7 +20,7 @@ import { eq } from "drizzle-orm";
 import { afterAll, beforeAll, describe, inject, it, vi } from "vitest";
 import roundEvent from "../../../../database/schema/round-event";
 import scoreEntry from "../../../../database/schema/score-entry";
-import tierList, { tier } from "../../../../database/schema/tier-list";
+import tierList, { tier, tieredEntry } from "../../../../database/schema/tier-list";
 import user from "../../../../database/schema/user";
 import { createTestApp } from "../../../../test/http-app";
 import { signAccessToken } from "../../../auth/tokens";
@@ -99,7 +99,7 @@ describe("complete games over HTTP and PostgreSQL", () => {
     D: [],
     E: [],
     F: [],
-  }).map(([label, data]) => ({ label, data }));
+  }).map(([label, data]) => ({ label, entries: data.map((label) => ({ label, photoUrl: null })) }));
   async function createGame(count: number, pointsTarget: number | null = null) {
     const result = await call<CreateGameResponse>(
       0,
@@ -134,10 +134,17 @@ describe("complete games over HTTP and PostgreSQL", () => {
   it("stores ordered tier entries, reads their metadata, and retires replaced entries", async () => {
     const { round } = await createGame(2);
     const entries = [
-      { label: "Favorites", data: ["Pizza", "Pizza", "日本語"] },
-      { label: "Empty", data: [] },
-      { label: "10", data: [] },
-      { label: "2", data: [] },
+      {
+        label: "Favorites",
+        entries: [
+          { label: "Pizza", photoUrl: "https://example.com/pizza.jpg" },
+          { label: "Pizza", photoUrl: null },
+          { label: "日本語", photoUrl: null },
+        ],
+      },
+      { label: "Empty", entries: [] },
+      { label: "10", entries: [] },
+      { label: "2", entries: [] },
     ];
     const hostList = await call<SubmitTierListResponse>(
       0,
@@ -159,7 +166,10 @@ describe("complete games over HTTP and PostgreSQL", () => {
       created.tierList.entries.map((entry) => entry.id),
     );
     assert.deepEqual(
-      created.tierList.entries.map(({ label, data }) => ({ label, data })),
+      created.tierList.entries.map(({ label, entries }) => ({
+        label,
+        entries: entries.map(({ label, photoUrl }) => ({ label, photoUrl })),
+      })),
       entries,
     );
     assert(
@@ -167,9 +177,27 @@ describe("complete games over HTTP and PostgreSQL", () => {
         (entry) => entry.deletedAt === null && !Number.isNaN(Date.parse(entry.createdAt)),
       ),
     );
+    const createdItems = created.tierList.entries.flatMap((entry) => entry.entries);
+    assert.equal(new Set(createdItems.map((item) => item.id)).size, 3);
+    assert(
+      createdItems.every(
+        (item) =>
+          item.createdBy === player(1).id &&
+          item.deletedAt === null &&
+          item.lastUsedAt === item.createdAt &&
+          !Number.isNaN(Date.parse(item.createdAt)),
+      ),
+    );
+    for (const entry of created.tierList.entries) {
+      const [storedTier] = await db.select().from(tier).where(eq(tier.id, entry.id));
+      assert.deepEqual(
+        storedTier?.entries,
+        entry.entries.map((item) => item.id),
+      );
+    }
     const read = await call<GetTierListResponse>(0, "GET", `/tier-lists/${created.tierList.id}`);
     assert.deepEqual(read.tierList, created.tierList);
-    const replacement = [{ label: "Renamed", data: ["Tacos"] }];
+    const replacement = [{ label: "Renamed", entries: [{ label: "Tacos", photoUrl: null }] }];
     const updated = await call<SubmitTierListResponse>(
       1,
       "POST",
@@ -178,10 +206,24 @@ describe("complete games over HTTP and PostgreSQL", () => {
     );
     assert.equal(updated.tierList.id, created.tierList.id);
     assert.deepEqual(
-      updated.tierList.entries.map(({ label, data }) => ({ label, data })),
+      updated.tierList.entries.map(({ label, entries }) => ({
+        label,
+        entries: entries.map(({ label, photoUrl }) => ({ label, photoUrl })),
+      })),
       replacement,
     );
+    for (const entry of updated.tierList.entries) {
+      assert(entry.entries.every((item) => item.lastUsedAt === updated.tierList.updatedAt));
+    }
     const rows = await db.select().from(tier);
+    const itemRows = await db.select().from(tieredEntry);
+    for (const item of createdItems) {
+      const storedItem = itemRows.find((row) => row.id === item.id);
+      assert(storedItem?.deletedAt instanceof Date);
+      assert.equal(storedItem.lastUsedAt?.toISOString(), item.lastUsedAt);
+    }
+    for (const item of hostList.tierList.entries.flatMap((entry) => entry.entries))
+      assert.equal(itemRows.find((row) => row.id === item.id)?.deletedAt, null);
     assert(rows.every((entry) => entry.colorHex === null));
     assert(read.tierList.entries.every((entry) => !("colorHex" in entry)));
     for (const entry of created.tierList.entries)
@@ -215,6 +257,10 @@ describe("complete games over HTTP and PostgreSQL", () => {
         await db.select().from(tier).orderBy(tier.id),
         [...rows].sort((a, b) => a.id.localeCompare(b.id)),
       );
+      assert.deepEqual(
+        await db.select().from(tieredEntry).orderBy(tieredEntry.id),
+        [...itemRows].sort((a, b) => a.id.localeCompare(b.id)),
+      );
     } finally {
       await connection.unsafe("DROP TRIGGER fail_tier_list_write ON tier_list");
       await connection.unsafe("DROP FUNCTION fail_tier_list_write()");
@@ -224,6 +270,9 @@ describe("complete games over HTTP and PostgreSQL", () => {
       entries: [],
     });
     assert.deepEqual(empty.tierList.entries, []);
+    const retiredItems = await db.select().from(tieredEntry);
+    for (const item of updated.tierList.entries.flatMap((entry) => entry.entries))
+      assert(retiredItems.find((row) => row.id === item.id)?.deletedAt instanceof Date);
     assert.deepEqual(
       (await call<GetTierListResponse>(0, "GET", `/tier-lists/${created.tierList.id}`)).tierList
         .entries,
@@ -231,10 +280,7 @@ describe("complete games over HTTP and PostgreSQL", () => {
     );
     const coloredEntry = hostList.tierList.entries[0];
     assert(coloredEntry);
-    await db
-      .update(tier)
-      .set({ colorHex: "#FF8040" })
-      .where(eq(tier.id, coloredEntry.id));
+    await db.update(tier).set({ colorHex: "#FF8040" }).where(eq(tier.id, coloredEntry.id));
     const colored = await call<GetTierListResponse>(
       0,
       "GET",

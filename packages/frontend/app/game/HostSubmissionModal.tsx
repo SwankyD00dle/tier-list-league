@@ -10,6 +10,8 @@ import { RequiredMark } from "@/components/RequiredMark";
 import { TextInput } from "@/components/TextInput";
 import { defaultTiers } from "./util";
 
+type TierItem = TextItem & { photoUrl?: string | null };
+
 type TierData = SubmitTierListRequest["body"]["entries"];
 
 type HostSubmissionModalProps = {
@@ -35,13 +37,14 @@ export function HostSubmissionModal({
 }: HostSubmissionModalProps) {
   const [topic, setTopic] = useState(round.topic);
   const [tiers, setTiers] = useState(() =>
-    (initialData ?? defaultTiers.map((label) => ({ label, data: [] }))).map((entry, index) => ({
+    (initialData ?? defaultTiers.map((label) => ({ label, entries: [] }))).map((entry, index) => ({
       id: `tier-${index}`,
       name: entry.label,
-      items: (entry.data.length ? entry.data : [""]).map((value, itemIndex) => ({
+      items: (entry.entries.length ? entry.entries : [{ label: "" }]).map((item, itemIndex) => ({
         id: `tier-${index}-${itemIndex}`,
-        value,
-      })) as TextItem[],
+        value: item.label,
+        photoUrl: "photoUrl" in item ? item.photoUrl : null,
+      })) as TierItem[],
     })),
   );
   const [submitting, setSubmitting] = useState(false);
@@ -70,7 +73,12 @@ export function HostSubmissionModal({
       }
       const entries: TierData = tiers.map((tier) => ({
         label: tier.name.trim(),
-        data: tier.items.map((item) => item.value.trim()).filter(Boolean),
+        entries: tier.items
+          .filter((item) => item.value.trim())
+          .map((item) => ({
+            label: item.value.trim(),
+            photoUrl: item.photoUrl ?? null,
+          })),
       }));
       const result = await api.submitTierList(round.id, { userId, entries });
       if (!result.ok) {

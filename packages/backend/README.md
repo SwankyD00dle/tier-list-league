@@ -111,6 +111,9 @@ Routes are defined under `src/api/routes/` and registered in `src/api/routes/ind
 | POST   | `/api/rounds/:roundId/guesses` | Submit or replace a guess |
 | POST   | `/api/rounds/:roundId/tier-lists` | Submit or update a tier list |
 | GET    | `/api/tier-lists/:id`      | Get a tier list by id |
+| POST   | `/api/tiered-entries`     | Create an entry owned by the signed-in user |
+| PATCH  | `/api/tiered-entries/:id` | Update an entry's label or photo URL (creator only) |
+| GET    | `/api/tiered-entries/search` | Search labels in owned or current-game entries |
 
 Examples through the shared port:
 
@@ -155,6 +158,14 @@ Score reads are keyed by user ID. Each player has a running `total` and only rou
 - Rounds are finalized through `POST /api/games/:gameId/score`; a finalized round rejects further round updates, guesses, and tier lists with `409 ROUND_FINALIZED` (or `GAME_FINISHED` after game completion).
 - Guess and tier-list submissions upsert: resubmitting replaces that user's previous entry (`201` on create, `200` on replace). One guess per user per round is DB-enforced.
 - A tier-list submission from the round host becomes the round's canonical `tierList`; other participants land in `participantTierLists`.
+
+### Tiered entry endpoints
+
+All three endpoints require an authenticated session. POST accepts `{ "label": "Pizza", "photoUrl": null }` (`photoUrl` is optional); the server assigns the ID, creator, and timestamps. PATCH accepts a nonempty subset of `label` and `photoUrl`, with `null` clearing the photo. Only the creator can patch an undeleted entry; missing, deleted, and other users' entries return 404. Both writes return `{ "ok": true, "tieredEntry": { ... } }` with the full entry metadata. `lastUsedAt` is null until submission and is recorded in the tier-list submission transaction; ordinary entry creation and PATCH do not mark an entry as used. Current tier-list submissions create new entry rows from labels rather than referencing existing entry IDs.
+
+Search uses `GET /api/tiered-entries/search?gameId=<uuid>&q=pizza`. The caller must currently participate in that game; game administration alone does not grant access. Results contain undeleted entries created by the caller anywhere, or referenced by an undeleted tier in a host or participant tier list of any round in the specified game. Entries used only in another game, unattached entries from other users, and deleted entries are excluded. Labels match case-insensitive literal substrings, including literal `%`, `_`, and backslash characters.
+
+Search returns `{ "ok": true, "entries": [...] }`, sorted by label then ID. Optional `limit` (1–100, default 50) and `offset` (nonnegative integer, default 0) paginate results. The search response is private and not cached. There is no frontend integration for these endpoints yet.
 
 ### Remaining UI API gaps
 
