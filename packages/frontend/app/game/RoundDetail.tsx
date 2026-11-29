@@ -78,13 +78,13 @@ export function RoundDetail(props: Props) {
         <span className="flex flex-wrap items-center gap-x-3 gap-y-1">
           <span>Round {data?.round.roundNumber ?? "details"}</span>
           {data ? (
-            <span className="flex min-w-0 items-center gap-1 font-normal text-gray-600">
-              <span aria-hidden="true" className="mr-2">
+            <span className="flex min-w-0 items-center gap-2 font-normal text-gray-600">
+              <span aria-hidden="true" className="mr-1">
                 ·
               </span>
               Host:
               {data.round.hostedBy ? (
-                <span className="flex min-w-0 items-center gap-3">
+                <span className="flex min-w-0 items-center gap-2">
                   <Avatar
                     showInitial
                     name={props.name(data.round.hostedBy)}
