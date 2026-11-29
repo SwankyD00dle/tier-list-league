@@ -200,12 +200,12 @@ function RoundContent({
               <div className="relative min-w-0 flex-1">
                 <TextInput
                   id={topicId}
-                  type={topicRevealed ? "text" : "password"}
-                  value={round.topic ?? ""}
+                  type="text"
+                  value={topicRevealed ? (round.topic ?? "") : "●".repeat(round.topic?.length ?? 0)}
                   placeholder="Topic to be chosen"
                   autoComplete="off"
                   readOnly
-                  className="w-full pr-12 focus:outline-2 focus:-outline-offset-2 focus:outline-[#5865F2] [&::-ms-reveal]:hidden"
+                  className="w-full pr-12 text-base leading-6 focus:outline-2 focus:-outline-offset-2 focus:outline-[#5865F2]"
                 />
                 <button
                   type="button"

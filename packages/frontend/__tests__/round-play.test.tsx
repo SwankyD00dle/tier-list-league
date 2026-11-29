@@ -134,14 +134,14 @@ describe("round play", () => {
     const topic = screen.queryByLabelText("Your topic:");
     expect(!!topic).toBe(user === "host");
     if (user === "host") {
-      expect(topic).toHaveProperty("type", "password");
-      expect(topic).toHaveProperty("value", "Food");
+      expect(topic).toHaveProperty("type", "text");
+      expect(topic).toHaveProperty("value", "●●●●");
       expect(topic).toHaveProperty("readOnly", true);
       fireEvent.click(screen.getByRole("button", { name: "Reveal topic" }));
       expect(topic).toHaveProperty("type", "text");
       expect(topic).toHaveProperty("value", "Food");
       fireEvent.click(screen.getByRole("button", { name: "Hide topic" }));
-      expect(topic).toHaveProperty("type", "password");
+      expect(topic).toHaveProperty("value", "●●●●");
     } else {
       expect(screen.queryByRole("button", { name: "Reveal topic" })).toBeNull();
     }
