@@ -18,13 +18,14 @@ import { Icon } from "@/components/Icon";
 import { SignInForm } from "@/components/SignInForm";
 import { inputClasses } from "@/components/TextInput";
 import { CreateGameModal } from "../CreateGameModal";
-import { GameStatus } from "../GameStatus";
+import { DeadlineTimer } from "../DeadlineTimer";
 import { HostSubmissionModal } from "../HostSubmissionModal";
 import { MembersDropdown } from "../MembersDropdown";
 import { RequestError } from "../RequestError";
 import { RoundDetail } from "../RoundDetail";
 import { RoundSettingsModal } from "../RoundSettingsModal";
 import { expired } from "../util";
+import { WaitingOn } from "../WaitingOn";
 
 type Lobby = {
   user: MeResponse;
@@ -177,6 +178,7 @@ export default function GameLobbyPage() {
                 roundId={selectedRound}
                 game={lobby.game}
                 userId={lobby.user.id}
+                users={lobby.users}
                 name={name}
                 onClose={() => setSelectedRound(null)}
                 onRefresh={refresh}
@@ -286,10 +288,11 @@ export default function GameLobbyPage() {
                       : `${lobby.game.roundCount} Rounds/player`}
                   </Badge>
                 </div>
-                <div className="flex shrink-0 items-center gap-2 text-gray-500 text-sm">
+                <div className="flex flex-wrap items-center gap-2 text-gray-500 text-sm">
                   <MembersDropdown
                     game={lobby.game}
                     users={lobby.users}
+                    scores={lobby.scores}
                     rounds={lobby.rounds}
                     currentUserId={lobby.user.id}
                     busy={busy || !!loadError}
@@ -298,7 +301,6 @@ export default function GameLobbyPage() {
                     }
                     onRemove={(userId) => void mutate(() => api.removeParticipant(id, userId))}
                   />
-                  <GameStatus status={lobby.game.status} />
                 </div>
               </div>
               <p className="mt-2 whitespace-pre-wrap text-gray-600">{lobby.game.description}</p>
@@ -342,43 +344,13 @@ export default function GameLobbyPage() {
                     </p>
                   ))
               : null}
-            <section
-              className="rounded-2xl border border-gray-200 bg-white p-6"
-              aria-label="Leaderboard"
-            >
-              <h2 className="font-semibold text-xl">Leaderboard</h2>
-              <ol className="mt-3 flex flex-col gap-2">
-                {[...new Set([...lobby.game.participants, ...Object.keys(lobby.scores)])]
-                  .sort(
-                    (a, b) =>
-                      (lobby.scores[b]?.total ?? 0) - (lobby.scores[a]?.total ?? 0) ||
-                      name(a).localeCompare(name(b)),
-                  )
-                  .map((id) => (
-                    <li key={id} className="flex justify-between gap-3">
-                      <span className="break-words">
-                        {name(id)}
-                        {lobby.game.winnerIds.includes(id) ? " · Winner" : ""}
-                        {!lobby.game.participants.includes(id) ? " (former player)" : ""}
-                      </span>
-                      <strong className="shrink-0">{lobby.scores[id]?.total ?? 0} points</strong>
-                    </li>
-                  ))}
-              </ol>
-            </section>
             {error ? (
               <p role="alert" className="text-red-700">
                 {error}
               </p>
             ) : null}
 
-            <section
-              className="rounded-2xl border border-gray-200 bg-white p-6"
-              aria-labelledby="rounds-title"
-            >
-              <h2 id="rounds-title" className="font-semibold text-xl">
-                Rounds
-              </h2>
+            <section aria-label="Rounds">
               {lobby.rounds.length === 0 ? (
                 <p className="mt-3 text-gray-600">
                   No rounds yet.{" "}
@@ -387,51 +359,63 @@ export default function GameLobbyPage() {
                     : "Waiting for the admin to start the game."}
                 </p>
               ) : (
-                <ol className="mt-4 flex flex-col gap-4">
+                <ol className="flex flex-col gap-4">
                   {lobby.rounds.map((round) => (
-                    <li key={round.id}>
-                      <h3 className="font-medium">
-                        Round {round.roundNumber}
-                        {round.topic ? `: ${round.topic}` : ""}
-                      </h3>
-                      <p className="text-gray-600 text-sm">
-                        Host: {round.hostedBy ? name(round.hostedBy) : "Unassigned"} ·{" "}
-                        {round.phase === "awaiting_host"
-                          ? "Waiting for host submission"
-                          : round.phase === "guessing"
-                            ? "Guessing open"
-                            : round.phase === "judging"
-                              ? "Waiting for host to judge"
-                              : "Finalized"}
-                      </p>
-                      <div className="mt-3 flex flex-wrap gap-3">
-                        <button
-                          type="button"
-                          className="text-[#5865F2] underline"
-                          onClick={() => setSelectedRound(round.id)}
-                        >
-                          Open round {round.roundNumber}
-                        </button>
-                        {isAdmin &&
-                        lobby.game.status === "active" &&
-                        round.phase === "awaiting_host" ? (
+                    <li
+                      key={round.id}
+                      className="relative rounded-xl border border-gray-200 bg-white p-4 shadow-sm transition-[border-color,box-shadow] duration-150 hover:border-[#5865F2] hover:shadow-md"
+                    >
+                      <button
+                        type="button"
+                        aria-label={`Open round ${round.roundNumber}`}
+                        className="absolute inset-0 z-0 cursor-pointer rounded-xl focus-visible:outline-2 focus-visible:outline-[#5865F2]"
+                        onClick={() => setSelectedRound(round.id)}
+                      />
+                      <div className="flex items-center justify-between gap-3">
+                        <h3 className="min-w-0 flex-1 break-words font-medium leading-6">
+                          Round {round.roundNumber} · Host:{" "}
+                          {round.hostedBy ? name(round.hostedBy) : "Unassigned"} ·{" "}
+                          {round.phase === "awaiting_host"
+                            ? "Waiting for host submission"
+                            : round.phase === "guessing"
+                              ? "Guessing open"
+                              : round.phase === "judging"
+                                ? "Waiting for host to judge"
+                                : "Finalized"}
+                          <WaitingOn game={lobby.game} rounds={[round]} users={lobby.users} />
+                        </h3>
+                        {round.endsAt && round.phase !== "finalized" ? (
                           <button
                             type="button"
-                            disabled={busy || !!loadError}
-                            className="text-[#5865F2] underline"
-                            onClick={() => setSettingsRound(round.id)}
+                            tabIndex={-1}
+                            aria-label={`View round ${round.roundNumber} deadline`}
+                            onClick={() => setSelectedRound(round.id)}
+                            className="relative z-10 flex shrink-0 cursor-pointer items-center whitespace-nowrap text-right"
                           >
-                            Edit round settings
+                            <DeadlineTimer
+                              endsAt={round.endsAt}
+                              pending={
+                                lobby.game.status === "active" &&
+                                lobby.game.participants.includes(lobby.user.id) &&
+                                (round.phase === "guessing"
+                                  ? round.pendingGuessers.includes(lobby.user.id)
+                                  : round.hostedBy === lobby.user.id)
+                              }
+                            />
                           </button>
                         ) : null}
                       </div>
-                      {round.endsAt ? (
-                        <p className="mt-2 text-gray-500 text-sm">
-                          Deadline: {new Date(round.endsAt).toLocaleString()}
-                          {expired(round) && round.phase === "awaiting_host"
-                            ? " · Expired; admin must reset the deadline."
-                            : ""}
-                        </p>
+                      {isAdmin &&
+                      lobby.game.status === "active" &&
+                      round.phase === "awaiting_host" ? (
+                        <button
+                          type="button"
+                          disabled={busy || !!loadError}
+                          className="relative z-10 mt-3 text-[#5865F2] underline"
+                          onClick={() => setSettingsRound(round.id)}
+                        >
+                          Edit round settings
+                        </button>
                       ) : null}
                       {lobby.game.status === "active" &&
                       round.phase === "awaiting_host" &&
@@ -439,7 +423,7 @@ export default function GameLobbyPage() {
                       lobby.game.participants.includes(lobby.user.id) ? (
                         <Button
                           type="button"
-                          className="mt-3"
+                          className="relative z-10 mt-3"
                           disabled={busy || !!loadError || expired(round)}
                           onClick={() => setSubmissionRound(round)}
                         >

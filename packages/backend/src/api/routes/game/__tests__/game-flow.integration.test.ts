@@ -385,7 +385,7 @@ describe("complete games over HTTP and PostgreSQL", () => {
     const events = await db.select().from(roundEvent).where(eq(roundEvent.round, timed.round.id));
     assert.equal(events.filter((event) => event.kind === "deadline_expired").length, 1);
   });
-  it("serializes duplicate guesses and updates pending membership", async () => {
+  it("serializes duplicate guesses and prevents active member removal", async () => {
     const membership = await createGame(4, 3);
     await call(
       0,
@@ -429,7 +429,24 @@ describe("complete games over HTTP and PostgreSQL", () => {
       { userId: player(2).id, data: "Answer" },
       201,
     );
-    await call(0, "DELETE", `/games/${membership.gameId}/participants/${player(3).id}`);
+    await call(
+      0,
+      "DELETE",
+      `/games/${membership.gameId}/participants/${player(3).id}`,
+      undefined,
+      409,
+    );
+    const pending = (await call<GetRoundResponse>(0, "GET", `/rounds/${membership.round.id}`))
+      .round;
+    assert.equal(pending.phase, "guessing");
+    assert(pending.pendingGuessers.includes(player(3).id));
+    await call(
+      3,
+      "POST",
+      `/rounds/${membership.round.id}/guesses`,
+      { userId: player(3).id, data: "Final answer" },
+      201,
+    );
     assert.equal(
       (await call<GetRoundResponse>(0, "GET", `/rounds/${membership.round.id}`)).round.phase,
       "judging",

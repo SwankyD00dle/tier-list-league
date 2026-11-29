@@ -1,5 +1,6 @@
 "use client";
 import type {
+  GameScores,
   GetGameResponse,
   GetRoundResponse,
   ListUsersResponse,
@@ -13,6 +14,7 @@ import { Avatar } from "./Avatar";
 
 type Props = {
   game: GetGameResponse["game"];
+  scores: GameScores;
   users: ListUsersResponse["users"];
   rounds: GetRoundResponse["round"][];
   currentUserId: string;
@@ -38,11 +40,24 @@ export function MembersDropdown(props: Props) {
   );
 }
 
-function MembersContent({ game, users, rounds, currentUserId, busy, onAdd, onRemove }: Props) {
+function MembersContent({
+  game,
+  scores,
+  users,
+  rounds,
+  currentUserId,
+  busy,
+  onAdd,
+  onRemove,
+}: Props) {
   const [addingMember, setAddingMember] = useState(false);
   const isAdmin = game.createdBy === currentUserId && game.status !== "finished";
   const name = (userId: string) =>
     users.find((user) => user.id === userId)?.name ?? "Unknown player";
+  const showScores = game.status !== "lobby";
+  const participants = [...game.participants].sort(
+    (a, b) => (scores[b]?.total ?? 0) - (scores[a]?.total ?? 0) || name(a).localeCompare(name(b)),
+  );
   return addingMember && isAdmin ? (
     <AddPlayerDropdown
       users={users.filter((user) => !game.participants.includes(user.id))}
@@ -69,25 +84,46 @@ function MembersContent({ game, users, rounds, currentUserId, busy, onAdd, onRem
         ) : null}
       </div>
       <Dropdown.ScrollArea className="max-h-80">
-        <ul className="flex flex-col gap-2">
-          {game.participants.map((userId) => (
+        <ol className="-mx-4 flex flex-col gap-2">
+          {participants.map((userId, index) => (
             <li
               key={userId}
-              className="group flex min-h-10 items-center gap-3 rounded-lg px-2 py-1 hover:bg-gray-50 focus-within:bg-gray-50"
+              className="group flex min-h-10 items-center gap-3 py-1 pr-6 pl-4 hover:bg-gray-50 focus-within:bg-gray-50"
             >
-              <Avatar
-                name={name(userId)}
-                url={users.find((user) => user.id === userId)?.avatarUrl}
-                size="sm"
-              />
-              <span className="flex min-w-0 flex-1 items-center gap-2">
-                <span className="min-w-0 break-words">
-                  {name(userId)}
-                  {userId === currentUserId ? " (You)" : ""}
+              {index < 3 ? (
+                <span
+                  role="img"
+                  aria-label={`${["1st", "2nd", "3rd"][index]} place`}
+                  title={`${["1st", "2nd", "3rd"][index]} place`}
+                  className={`relative h-7 w-7 shrink-0 ${["text-amber-600", "text-slate-500", "text-orange-700"][index]}`}
+                >
+                  <Icon name="medal" size={28} />
+                  <span
+                    aria-hidden="true"
+                    className="absolute inset-x-0 top-[13px] text-center font-semibold text-[9px] leading-[10px]"
+                  >
+                    {index + 1}
+                  </span>
                 </span>
-                {userId === game.createdBy ? <Badge>Admin</Badge> : null}
+              ) : null}
+              {index >= 3 ? (
+                <Avatar
+                  showInitial
+                  name={name(userId)}
+                  url={users.find((user) => user.id === userId)?.avatarUrl}
+                  size="sm"
+                />
+              ) : null}
+              <span className="flex min-w-0 flex-1 items-center gap-2">
+                <span className="min-w-0 break-words">{name(userId)}</span>
+                {userId === game.createdBy && !(showScores && (scores[userId]?.total ?? 0) > 0) ? (
+                  <Badge>Admin</Badge>
+                ) : null}
               </span>
-              {isAdmin && userId !== currentUserId ? (
+              {showScores && (scores[userId]?.total ?? 0) > 0 ? (
+                <span className="shrink-0 tabular-nums">{scores[userId]?.total ?? 0}</span>
+              ) : null}
+              {isAdmin && game.status === "lobby" && userId !== currentUserId ? (
                 <button
                   type="button"
                   disabled={
@@ -103,7 +139,7 @@ function MembersContent({ game, users, rounds, currentUserId, busy, onAdd, onRem
               ) : null}
             </li>
           ))}
-        </ul>
+        </ol>
       </Dropdown.ScrollArea>
     </Dropdown.View>
   );

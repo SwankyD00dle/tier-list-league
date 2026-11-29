@@ -226,7 +226,8 @@ describe("game lobby", () => {
     expect(screen.queryByLabelText("Topic")).toBeNull();
     expect(screen.getByLabelText("Host")).toHaveProperty("value", admin.id);
     fireEvent.click(screen.getByRole("button", { name: "Start first round" }));
-    expect(await screen.findByText("Round 1: Snacks")).toBeTruthy();
+    expect(await screen.findByRole("heading", { name: /^Round 1 · Host:/ })).toBeTruthy();
+    expect(screen.queryByText(/Snacks/)).toBeNull();
     expect(api.createRound).toHaveBeenCalledWith(game.id, {
       hostedBy: admin.id,
       expectedRoundCount: 0,
@@ -284,7 +285,9 @@ describe("game lobby", () => {
       data: { ok: true, user: id === admin.id ? admin : id === player.id ? player : formerHost },
     }));
     await renderLobby();
-    expect(screen.getByText("Host: Taylor · Finalized")).toBeTruthy();
+    expect(
+      screen.getByRole("heading", { name: "Round 1 · Host: Taylor · Finalized" }),
+    ).toBeTruthy();
     expect(api.getUser).toHaveBeenCalledTimes(3);
     expect(api.getUser).toHaveBeenCalledWith(formerHost.id);
     expect(api.listUsers).not.toHaveBeenCalled();
@@ -482,7 +485,7 @@ it("shows joint winners and zero-score players in finished games without admin m
   });
   await renderLobby();
   expect(screen.getByRole("heading", { name: "Joint winners: Alex, Sam" })).toBeTruthy();
-  expect(screen.getAllByText("0 points")).toHaveLength(2);
+  expect(screen.queryByText("0")).toBeNull();
   expect(screen.queryByRole("button", { name: "Add member" })).toBeNull();
   expect(screen.queryByRole("button", { name: "Edit game settings" })).toBeNull();
   expect(screen.queryByRole("button", { name: "Start first round" })).toBeNull();
@@ -523,4 +526,56 @@ it("preserves the open host draft through a failed background refresh", async ()
   fireEvent(window, new Event("focus"));
   await waitFor(() => expect(screen.queryByRole("alert")).toBeNull());
   expect(screen.getByLabelText("SS tier")).toHaveProperty("value", "Keep this draft");
+});
+
+it("ranks active members by score, shows points, and prevents removal", async () => {
+  vi.mocked(api.getGame).mockResolvedValue({
+    ok: true,
+    status: 200,
+    data: { ok: true, game: { ...game, status: "active", participants: [admin.id, player.id] } },
+  });
+  vi.mocked(api.getGameScores).mockResolvedValue({
+    ok: true,
+    status: 200,
+    data: { ok: true, scores: { [player.id]: { total: 5, rounds: {} } } },
+  });
+  await renderLobby();
+  const sam = screen.getByText("Sam").closest("li");
+  const alex = screen.getByText("Alex").closest("li");
+  expect(sam?.lastElementChild?.textContent).toBe("5");
+  expect(screen.queryByText("0")).toBeNull();
+  expect(sam?.nextElementSibling).toBe(alex);
+  expect(screen.queryByText(/\(You\)/)).toBeNull();
+  expect(screen.queryByRole("button", { name: /^Remove / })).toBeNull();
+  expect(screen.queryByRole("region", { name: "Leaderboard" })).toBeNull();
+});
+
+it("does not show points before the game starts", async () => {
+  await renderLobby();
+  expect(screen.queryByText("0")).toBeNull();
+});
+
+it.each([
+  ["awaiting_host", "Alex"],
+  ["guessing", "Sam"],
+  ["judging", "Alex"],
+] as const)("shows who must act during %s", async (phase, expected) => {
+  vi.mocked(api.getGame).mockResolvedValue({
+    ok: true,
+    status: 200,
+    data: {
+      ok: true,
+      game: { ...game, status: "active", participants: [admin.id, player.id], rounds: [round.id] },
+    },
+  });
+  vi.mocked(api.getRound).mockResolvedValue({
+    ok: true,
+    status: 200,
+    data: {
+      ok: true,
+      round: { ...round, phase, hostedBy: admin.id, pendingGuessers: [player.id] },
+    },
+  });
+  await renderLobby();
+  expect(screen.getByTitle(`Waiting on: ${expected}`)).toBeTruthy();
 });

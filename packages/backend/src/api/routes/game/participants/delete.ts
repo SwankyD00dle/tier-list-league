@@ -50,13 +50,12 @@ export const removeParticipant = (config: BaseHandlerConfig) =>
           if (gameRow.createdBy !== auth.sub) {
             return { forbidden: true };
           }
+          if (gameRow.status === "active") return { error: "GAME_IN_PROGRESS" as const };
           if (gameRow.status === "finished") return { error: "GAME_FINISHED" as const };
           if (!gameRow.participants.includes(userId)) {
             return { error: "NOT_PARTICIPANT" as const };
           }
 
-          if (gameRow.status === "active" && gameRow.participants.length <= 2)
-            return { error: "TOO_FEW_PLAYERS" as const };
           const [activeRound] = await tx
             .select({ id: round.id })
             .from(round)
@@ -110,12 +109,11 @@ export const removeParticipant = (config: BaseHandlerConfig) =>
           return forbiddenResponse(res);
         }
         if ("error" in result && result.error !== undefined) {
-          if (result.error === "GAME_FINISHED" || result.error === "TOO_FEW_PLAYERS")
+          if (result.error === "GAME_FINISHED" || result.error === "GAME_IN_PROGRESS")
             return res.status(409).json({
               ok: false,
               code: result.error,
-              message:
-                "An active game requires at least two players and finished membership is locked",
+              message: "Players cannot be removed after the game has started",
             });
           if (result.error === "GAME_NOT_FOUND") {
             return res
