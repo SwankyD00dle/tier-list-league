@@ -255,3 +255,22 @@ it("preserves an existing photo URL while editing an item's label", async () => 
     ],
   });
 });
+
+it("submits the reordered tiers with their items and preserves order after a failed save", async () => {
+  vi.mocked(api.submitTierList).mockResolvedValue(failure);
+  open();
+  fireEvent.change(screen.getByLabelText("S tier"), { target: { value: "Pizza" } });
+  fireEvent.keyDown(screen.getByRole("button", { name: "Move S" }), { key: "ArrowDown" });
+  submit();
+  await screen.findByRole("alert");
+  expect(api.submitTierList).toHaveBeenCalledWith("round", {
+    userId: "host",
+    entries: [
+      { label: "A", entries: [] },
+      { label: "S", entries: [{ label: "Pizza", photoUrl: null }] },
+      ...["B", "C", "D", "F"].map((label) => ({ label, entries: [] })),
+    ],
+  });
+  expect(screen.getByLabelText("Tier 2 name")).toHaveProperty("value", "S");
+  expect(screen.getByLabelText("S tier")).toHaveProperty("value", "Pizza");
+});
