@@ -4,15 +4,14 @@ import type { GetRoundResponse, SubmitTierListRequest } from "@tier-list-league/
 import { type FormEvent, useState } from "react";
 import { api } from "@/api/api";
 import { Button } from "@/components/Button";
-import { ItemInputs, type TextItem } from "@/components/ItemInputs";
 import { Modal } from "@/components/Modal";
 import { RequiredMark } from "@/components/RequiredMark";
 import { Text } from "@/components/Text";
 import { TextInput } from "@/components/TextInput";
 
-const defaultTiers = ["S", "A", "B", "C", "D", "F"] as const;
+import { type EditableTier, TierListDisplay } from "./TierListDisplay";
 
-type TierItem = TextItem & { photoUrl?: string | null };
+const defaultTiers = ["S", "A", "B", "C", "D", "F"] as const;
 
 type TierData = SubmitTierListRequest["body"]["entries"];
 
@@ -38,14 +37,14 @@ export function HostSubmissionModal({
   disabled = false,
 }: HostSubmissionModalProps) {
   const [topic, setTopic] = useState(round.topic);
-  const [tiers, setTiers] = useState(() =>
+  const [tiers, setTiers] = useState<EditableTier[]>(() =>
     (initialData ?? defaultTiers.map((label) => ({ label, entries: [] }))).map((entry, index) => ({
       id: `tier-${index}`,
-      name: entry.label,
-      items: (entry.entries.length ? entry.entries : [{ label: "", photoUrl: null }]).map<TierItem>(
+      label: entry.label,
+      entries: (entry.entries.length ? entry.entries : [{ label: "", photoUrl: null }]).map(
         (item, itemIndex) => ({
           id: `tier-${index}-${itemIndex}`,
-          value: item.label,
+          label: item.label,
           photoUrl: item.photoUrl ?? null,
         }),
       ),
@@ -53,8 +52,8 @@ export function HostSubmissionModal({
   );
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const hasItems = tiers.some((tier) => tier.items.some((item) => item.value.trim()));
-  const tierNames = tiers.map((tier) => tier.name.trim());
+  const hasItems = tiers.some((tier) => tier.entries.some((item) => item.label.trim()));
+  const tierNames = tiers.map((tier) => tier.label.trim());
   const nameError = tierNames.some((name) => !name)
     ? "Give each tier a name."
     : new Set(tierNames).size !== tierNames.length
@@ -76,11 +75,11 @@ export function HostSubmissionModal({
         }
       }
       const entries: TierData = tiers.map((tier) => ({
-        label: tier.name.trim(),
-        entries: tier.items
-          .filter((item) => item.value.trim())
+        label: tier.label.trim(),
+        entries: tier.entries
+          .filter((item) => item.label.trim())
           .map((item) => ({
-            label: item.value.trim(),
+            label: item.label.trim(),
             photoUrl: item.photoUrl ?? null,
           })),
       }));
@@ -120,39 +119,13 @@ export function HostSubmissionModal({
               This optional tier list is separate from your text guess.
             </Text>
           )}
-          <Text as="p" type="secondary" className="text-sm">
-            You can leave tiers empty.
-          </Text>
-          {tiers.map((tier, index) => (
-            <div key={tier.id} className="flex items-start gap-3">
-              <TextInput
-                aria-label={`Tier ${index + 1} name`}
-                value={tier.name}
-                required
-                aria-invalid={!!nameError}
-                aria-describedby={nameError ? "tier-name-error" : undefined}
-                onChange={(event) =>
-                  setTiers((current) =>
-                    current.map((entry) =>
-                      entry.id === tier.id ? { ...entry, name: event.target.value } : entry,
-                    ),
-                  )
-                }
-                className="w-24 shrink-0 font-semibold sm:w-32"
-              />
-              <ItemInputs
-                label={`${tier.name} tier`}
-                items={tier.items}
-                onChange={(next) =>
-                  setTiers((current) =>
-                    current.map((entry) =>
-                      entry.id === tier.id ? { ...entry, items: next } : entry,
-                    ),
-                  )
-                }
-              />
-            </div>
-          ))}
+          <TierListDisplay
+            isEditable
+            entries={tiers}
+            onChange={setTiers}
+            disabled={submitting || disabled}
+            nameErrorId={nameError ? "tier-name-error" : undefined}
+          />
         </fieldset>
         {nameError ? (
           <Text as="p" type="dangerStrong" id="tier-name-error" role="alert" className="text-sm">
