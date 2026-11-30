@@ -1,6 +1,7 @@
 import type { ListGamesResponse, ListUsersResponse } from "@tier-list-league/api-schema";
 import Link from "next/link";
 import { Badge } from "@/components/Badge";
+import { Text } from "@/components/Text";
 import { AvatarStack } from "./AvatarStack";
 import { GameStatus } from "./GameStatus";
 
@@ -32,36 +33,42 @@ export function GameCard({ game, currentUserId, usersById, needsAction = false }
     <Link
       href={`/game/${encodeURIComponent(game.id)}`}
       aria-label={game.name}
-      className={`flex flex-col gap-4 rounded-2xl border bg-white p-5 shadow-sm transition-[border-color,box-shadow] duration-150 hover:border-[#5865F2] hover:shadow-md focus-visible:outline-2 focus-visible:outline-[#5865F2] focus-visible:outline-offset-2 ${
-        needsAction ? "border-[#5865F2] ring-2 ring-[#5865F2]/30" : "border-gray-200"
+      className={`flex flex-col gap-4 rounded-2xl border bg-surface p-5 shadow-sm transition-[border-color,box-shadow] duration-150 hover:border-brand hover:shadow-md focus-visible:outline-2 focus-visible:outline-brand focus-visible:outline-offset-2 ${
+        needsAction ? "border-brand ring-2 ring-brand-ring" : "border-border"
       }`}
     >
       <div>
         <div className="flex items-center justify-between gap-3">
           <div className="flex min-w-0 items-center gap-2">
-            <h2 className="truncate font-semibold text-gray-900 text-lg">{game.name}</h2>
+            <Text as="h2" type="primary" className="truncate font-semibold text-lg">
+              {game.name}
+            </Text>
             {isAdmin ? <Badge>Admin</Badge> : null}
           </div>
-          <div className="flex shrink-0 items-center gap-2 text-gray-600 text-sm">
-            <span>
+          <div className="flex shrink-0 items-center gap-2 text-text-secondary text-sm">
+            <Text as="span" type="inherit">
               {game.pointsTarget === null
                 ? `Round ${currentRound}/${totalRounds}`
                 : `FT ${game.pointsTarget}`}
-            </span>
+            </Text>
             <GameStatus status={game.status} />
           </div>
         </div>
         {game.description ? (
-          <p className="mt-1 line-clamp-2 text-gray-500 text-sm">{game.description}</p>
+          <Text as="p" type="muted" className="mt-1 line-clamp-2 text-sm">
+            {game.description}
+          </Text>
         ) : null}
       </div>
 
       {needsAction ? (
-        <p className="font-medium text-[#5865F2] text-sm">Your turn is pending</p>
+        <Text as="p" type="brand" className="font-medium text-sm">
+          Your turn is pending
+        </Text>
       ) : null}
 
       <div className="mt-auto flex items-center justify-between">
-        <div className="flex items-center text-gray-500">
+        <div className="flex items-center text-text-muted">
           <AvatarStack
             users={game.participants.map((userId) => ({
               id: userId,
@@ -70,9 +77,9 @@ export function GameCard({ game, currentUserId, usersById, needsAction = false }
             }))}
           />
         </div>
-        <span className="text-gray-500 text-xs">
+        <Text as="span" type="muted" className="text-xs">
           {game.participants.length} {game.participants.length === 1 ? "player" : "players"}
-        </span>
+        </Text>
       </div>
     </Link>
   );

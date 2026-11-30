@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { Text } from "@/components/Text";
 
 export function CollapsingField({
   label,
@@ -19,13 +20,15 @@ export function CollapsingField({
       style={{ gridTemplateColumns: `${(1 - collapse) * 6}rem minmax(0, 1fr)` }}
     >
       <div className="min-w-0 overflow-hidden">
-        <label
+        <Text
+          as="label"
+          type="inherit"
           htmlFor={inputId}
           className="block whitespace-nowrap motion-reduce:transform-none"
           style={{ transform: `translateX(-${collapse * 100}%)`, opacity: 1 - collapse }}
         >
           {label}
-        </label>
+        </Text>
       </div>
       <div className="relative min-w-0">{children}</div>
     </div>

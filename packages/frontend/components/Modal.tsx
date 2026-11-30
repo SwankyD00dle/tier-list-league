@@ -11,6 +11,7 @@ import {
   useRef,
 } from "react";
 import { Button } from "@/components/Button";
+import { Text } from "@/components/Text";
 
 type ModalProps = {
   children?: ReactNode;
@@ -48,7 +49,7 @@ function ModalRoot({ children, onClose, closeDisabled = false, onSubmit }: Modal
           event.preventDefault();
           if (!closeDisabled) onClose();
         }}
-        className="m-auto max-h-[90dvh] w-[calc(100%-2rem)] max-w-lg overflow-hidden rounded-2xl bg-white px-0 py-6 text-gray-900 shadow-xl backdrop:bg-black/40"
+        className="m-auto max-h-[90dvh] w-[calc(100%-2rem)] max-w-lg overflow-hidden rounded-2xl bg-surface px-0 py-6 text-text-primary shadow-xl backdrop:bg-overlay"
       >
         {onSubmit ? (
           <form onSubmit={onSubmit} className="flex max-h-[calc(90dvh-3rem)] flex-col gap-4">
@@ -67,16 +68,17 @@ function ModalHeader({ children }: { children: ReactNode }) {
   if (!context) throw new Error("Modal.Header must be used inside Modal");
   return (
     <header className="flex shrink-0 items-center justify-between gap-4 px-6">
-      <h2 id={context.titleId} className="font-semibold text-xl">
+      <Text as="h2" type="inherit" id={context.titleId} className="font-semibold text-xl">
         {children}
-      </h2>
+      </Text>
       <Button
         variant="unstyled"
+        textType="secondary"
         type="button"
         onClick={context.onClose}
         disabled={context.closeDisabled}
         aria-label="Close"
-        className="rounded-lg px-3 py-2 text-gray-600 hover:bg-gray-100 disabled:opacity-50"
+        className="rounded-lg px-3 py-2 hover:bg-surface-muted disabled:opacity-50"
       >
         ✕
       </Button>

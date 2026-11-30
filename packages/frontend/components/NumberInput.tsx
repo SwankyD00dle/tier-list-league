@@ -1,5 +1,6 @@
 "use client";
 import { Button } from "@/components/Button";
+import { Text } from "@/components/Text";
 
 type NumberInputProps = {
   label: string;
@@ -23,26 +24,29 @@ export function NumberInput({
   const clamp = (next: number) =>
     Math.min(max, Math.max(min, Number.isFinite(next) ? Math.trunc(next) : min));
   return (
-    <div className="flex w-full items-center gap-3 rounded-lg border border-gray-300 px-3 py-2 focus-within:border-[#5865F2]">
-      <input
+    <div className="flex w-full items-center gap-3 rounded-lg border border-border-strong px-3 py-2 focus-within:border-brand">
+      <Text
+        as="input"
+        type="primary"
         disabled={disabled}
-        type="number"
+        htmlType="number"
         aria-label={label}
         aria-describedby={describedBy}
         min={min}
         max={max}
         value={value}
         onChange={(event) => onChange(clamp(Number(event.target.value)))}
-        className="w-full min-w-0 text-right text-gray-900 outline-none [appearance:textfield] [&::-webkit-inner-spin-button]:hidden [&::-webkit-outer-spin-button]:hidden"
+        className="w-full min-w-0 text-right outline-none [appearance:textfield] [&::-webkit-inner-spin-button]:hidden [&::-webkit-outer-spin-button]:hidden"
       />
       <div className="flex shrink-0 flex-col">
         <Button
           variant="unstyled"
+          textType="muted"
           type="button"
           aria-label={`Increase ${label.toLowerCase()}`}
           disabled={disabled || value >= max}
           onClick={() => onChange(clamp(value + 1))}
-          className="rounded-sm text-gray-500 hover:bg-gray-100 hover:text-gray-900 focus-visible:outline-2 focus-visible:outline-[#5865F2] disabled:opacity-30"
+          className="rounded-sm hover:bg-surface-muted hover:text-text-primary focus-visible:outline-2 focus-visible:outline-brand disabled:opacity-30"
         >
           <svg
             aria-hidden="true"
@@ -58,11 +62,12 @@ export function NumberInput({
         </Button>
         <Button
           variant="unstyled"
+          textType="muted"
           type="button"
           aria-label={`Decrease ${label.toLowerCase()}`}
           disabled={disabled || value <= min}
           onClick={() => onChange(clamp(value - 1))}
-          className="rounded-sm text-gray-500 hover:bg-gray-100 hover:text-gray-900 focus-visible:outline-2 focus-visible:outline-[#5865F2] disabled:opacity-30"
+          className="rounded-sm hover:bg-surface-muted hover:text-text-primary focus-visible:outline-2 focus-visible:outline-brand disabled:opacity-30"
         >
           <svg
             aria-hidden="true"

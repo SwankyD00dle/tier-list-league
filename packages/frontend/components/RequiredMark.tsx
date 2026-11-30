@@ -1,7 +1,8 @@
+import { Text } from "@/components/Text";
 export function RequiredMark() {
   return (
-    <span className="text-red-600" title="Required" aria-hidden="true">
+    <Text as="span" type="danger" title="Required" aria-hidden="true">
       *
-    </span>
+    </Text>
   );
 }

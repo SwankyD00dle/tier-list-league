@@ -1,4 +1,5 @@
 "use client";
+
 import type {
   GameScores,
   GetGameResponse,
@@ -10,6 +11,7 @@ import { Badge } from "@/components/Badge";
 import { Button } from "@/components/Button";
 import { Dropdown } from "@/components/Dropdown";
 import { Icon } from "@/components/Icon";
+import { Text } from "@/components/Text";
 import { AddPlayerDropdown } from "./AddPlayerDropdown";
 import { Avatar } from "./Avatar";
 
@@ -31,7 +33,9 @@ export function MembersDropdown(props: Props) {
       label={`Members (${game.participants.length})`}
       trigger={
         <>
-          <span>{game.participants.length}</span>
+          <Text as="span" type="inherit">
+            {game.participants.length}
+          </Text>
           <Icon name="user" size={18} />
         </>
       }
@@ -69,17 +73,18 @@ function MembersContent({
   ) : (
     <Dropdown.View label="Members">
       <div className="flex items-center justify-between gap-3">
-        <h2 className="flex items-center gap-2 font-semibold text-xl">
+        <Text as="h2" type="inherit" className="flex items-center gap-2 font-semibold text-xl">
           <Icon name="user" size={18} className="shrink-0" />
           Members ({game.participants.length})
-        </h2>
+        </Text>
         {isAdmin ? (
           <Button
             variant="unstyled"
+            textType="secondary"
             type="button"
             aria-label="Add member"
             onClick={() => setAddingMember(true)}
-            className="flex h-9 w-9 items-center justify-center rounded-lg text-gray-600 hover:bg-gray-100 focus-visible:outline-2 focus-visible:outline-[#5865F2]"
+            className="flex h-9 w-9 items-center justify-center rounded-lg hover:bg-surface-muted focus-visible:outline-2 focus-visible:outline-brand"
           >
             <Icon name="plus" size={20} />
           </Button>
@@ -90,23 +95,27 @@ function MembersContent({
           {participants.map((userId, index) => (
             <li
               key={userId}
-              className="group flex min-h-10 items-center gap-3 py-1 pr-6 pl-4 hover:bg-gray-50 focus-within:bg-gray-50"
+              className="group flex min-h-10 items-center gap-3 py-1 pr-6 pl-4 hover:bg-canvas focus-within:bg-canvas"
             >
               {index < 3 ? (
-                <span
+                <Text
+                  as="span"
+                  type={(["gold", "silver", "bronze"] as const)[index]}
                   role="img"
                   aria-label={`${["1st", "2nd", "3rd"][index]} place`}
                   title={`${["1st", "2nd", "3rd"][index]} place`}
-                  className={`relative h-7 w-7 shrink-0 ${["text-amber-600", "text-slate-500", "text-orange-700"][index]}`}
+                  className="relative h-7 w-7 shrink-0"
                 >
                   <Icon name="medal" size={28} />
-                  <span
+                  <Text
+                    as="span"
+                    type="inherit"
                     aria-hidden="true"
-                    className="absolute inset-x-0 top-[13px] text-center font-semibold text-[9px] leading-[10px]"
+                    className="absolute inset-x-(--medal-number-inset-x) top-(--medal-number-top) text-center font-semibold text-medal leading-medal"
                   >
                     {index + 1}
-                  </span>
-                </span>
+                  </Text>
+                </Text>
               ) : null}
               {index >= 3 ? (
                 <Avatar
@@ -115,23 +124,28 @@ function MembersContent({
                   size="sm"
                 />
               ) : null}
-              <span className="flex min-w-0 flex-1 items-center gap-2">
-                <span className="min-w-0 break-words">{name(userId)}</span>
+              <Text as="span" type="inherit" className="flex min-w-0 flex-1 items-center gap-2">
+                <Text as="span" type="inherit" className="min-w-0 break-words">
+                  {name(userId)}
+                </Text>
                 {userId === game.createdBy && !(showScores && (scores[userId]?.total ?? 0) > 0) ? (
                   <Badge>Admin</Badge>
                 ) : null}
-              </span>
+              </Text>
               {showScores && (scores[userId]?.total ?? 0) > 0 ? (
-                <span className="shrink-0 tabular-nums">{scores[userId]?.total ?? 0}</span>
+                <Text as="span" type="inherit" className="shrink-0 text-tabular">
+                  {scores[userId]?.total ?? 0}
+                </Text>
               ) : null}
               {isAdmin && game.status === "lobby" && userId !== currentUserId ? (
                 <Button
                   variant="unstyled"
+                  textType="danger"
                   type="button"
                   disabled={
                     busy || rounds.some((round) => round.hostedBy === userId && !round.winningGuess)
                   }
-                  className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-red-600 opacity-0 hover:bg-red-100 hover:text-red-700 focus-visible:outline-2 focus-visible:outline-red-600 disabled:cursor-not-allowed disabled:text-red-300 group-hover:opacity-100 group-focus-within:opacity-100 [@media(hover:none)]:opacity-100"
+                  className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg opacity-0 hover:bg-danger-hover hover:text-danger-strong focus-visible:outline-2 focus-visible:outline-danger disabled:cursor-not-allowed disabled:text-danger-disabled group-hover:opacity-100 group-focus-within:opacity-100 [@media(hover:none)]:opacity-100"
                   aria-label={`Remove ${name(userId)}`}
                   title={`Remove ${name(userId)}`}
                   onClick={() => onRemove(userId)}

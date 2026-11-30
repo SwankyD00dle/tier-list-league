@@ -1,4 +1,5 @@
 import type { GetTierListResponse } from "@tier-list-league/api-schema";
+import { Text } from "@/components/Text";
 
 export function TierListDisplay({
   entries,
@@ -6,26 +7,38 @@ export function TierListDisplay({
   entries: GetTierListResponse["tierList"]["entries"];
 }) {
   return (
-    <dl className="overflow-hidden rounded-xl border border-gray-200" aria-label="Tier list">
+    <dl className="overflow-hidden rounded-xl border border-border" aria-label="Tier list">
       {entries.map(({ id, label: tier, entries: items }) => (
-        <div key={id} className="flex border-gray-200 border-b last:border-b-0">
-          <dt className="flex w-24 shrink-0 items-center justify-center break-words text-center sm:w-32 bg-indigo-50 p-3 font-bold text-indigo-900">
+        <div key={id} className="flex border-border border-b last:border-b-0">
+          <Text
+            as="dt"
+            type="accent"
+            className="flex w-24 shrink-0 items-center justify-center break-words text-center sm:w-32 bg-accent-surface p-3 font-bold"
+          >
             {tier}
-          </dt>
-          <dd className="flex min-w-0 flex-1 flex-wrap items-center gap-2 p-3">
+          </Text>
+          <Text
+            as="dd"
+            type="inherit"
+            className="flex min-w-0 flex-1 flex-wrap items-center gap-2 p-3"
+          >
             {items.length ? (
               items.map((item) => (
-                <span
+                <Text
+                  as="span"
+                  type="inherit"
                   key={item.id}
-                  className="max-w-full break-words rounded-lg bg-gray-100 px-3 py-1"
+                  className="max-w-full break-words rounded-lg bg-surface-muted px-3 py-1"
                 >
                   {item.label}
-                </span>
+                </Text>
               ))
             ) : (
-              <span className="text-gray-400 text-sm">Empty</span>
+              <Text as="span" type="placeholder" className="text-sm">
+                Empty
+              </Text>
             )}
-          </dd>
+          </Text>
         </div>
       ))}
     </dl>

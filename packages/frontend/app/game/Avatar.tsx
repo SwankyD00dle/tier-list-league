@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { Text } from "@/components/Text";
 
 type AvatarProps = {
   name: string;
@@ -12,14 +13,18 @@ export function Avatar({ name, url, size = "md" }: AvatarProps) {
   const [failedUrl, setFailedUrl] = useState<string | null>(null);
   if (!url || failedUrl === url) {
     return (
-      <span
+      <Text
+        as="span"
+        type="secondary"
         role="img"
         aria-label={name}
         title={name}
-        className={`inline-flex shrink-0 items-center justify-center rounded-full bg-gray-100 text-gray-600 ring-2 ring-white ${size === "sm" ? "h-7 w-7" : "h-10 w-10"}`}
+        className={`inline-flex shrink-0 items-center justify-center rounded-full bg-surface-muted ring-2 ring-surface ${size === "sm" ? "h-7 w-7" : "h-10 w-10"}`}
       >
-        <span aria-hidden="true">{name.trim().slice(0, 1).toUpperCase() || "?"}</span>
-      </span>
+        <Text as="span" type="inherit" aria-hidden="true">
+          {name.trim().slice(0, 1).toUpperCase() || "?"}
+        </Text>
+      </Text>
     );
   }
   return (
@@ -30,7 +35,7 @@ export function Avatar({ name, url, size = "md" }: AvatarProps) {
       title={name}
       width={size === "sm" ? 28 : 40}
       height={size === "sm" ? 28 : 40}
-      className={`inline-block shrink-0 rounded-full object-cover ring-2 ring-white ${size === "sm" ? "h-7 w-7" : "h-10 w-10"}`}
+      className={`inline-block shrink-0 rounded-full object-cover ring-2 ring-surface ${size === "sm" ? "h-7 w-7" : "h-10 w-10"}`}
       onError={() => setFailedUrl(url)}
     />
   );

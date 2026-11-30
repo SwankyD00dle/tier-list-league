@@ -11,6 +11,7 @@ import { api } from "@/api/api";
 import { Button } from "@/components/Button";
 import { Icon } from "@/components/Icon";
 import { SignInForm } from "@/components/SignInForm";
+import { Text } from "@/components/Text";
 import { CreateGameModal } from "./CreateGameModal";
 import { GameCard } from "./GameCard";
 
@@ -67,16 +68,20 @@ export default function GamesPage() {
 
   if (state === "loading") {
     return (
-      <main className="flex min-h-screen items-center justify-center bg-gray-50 text-gray-900">
-        <p className="text-gray-600 text-lg">Loading…</p>
+      <main className="flex min-h-screen items-center justify-center bg-canvas text-text-primary">
+        <Text as="p" type="secondary" className="text-lg">
+          Loading…
+        </Text>
       </main>
     );
   }
 
   if (!user && state !== "error") {
     return (
-      <main className="flex min-h-screen flex-col items-center justify-center gap-4 bg-gray-50 text-gray-900">
-        <h1 className="font-bold text-3xl tracking-tight">Your games</h1>
+      <main className="flex min-h-screen flex-col items-center justify-center gap-4 bg-canvas text-text-primary">
+        <Text as="h1" type="inherit" className="font-bold text-3xl tracking-tight">
+          Your games
+        </Text>
         <SignInForm onSignedIn={() => void load()} />
       </main>
     );
@@ -85,16 +90,19 @@ export default function GamesPage() {
   let content: ReactNode;
   if (state === "error") {
     content = (
-      <div className="rounded-2xl border border-red-200 bg-red-50 p-6 text-center">
-        <p className="text-red-700">We could not load your games.</p>
+      <div className="rounded-2xl border border-danger-border bg-danger-surface p-6 text-center">
+        <Text as="p" type="dangerStrong">
+          We could not load your games.
+        </Text>
         <Button
           variant="unstyled"
+          textType="dangerStrong"
           type="button"
           onClick={() => {
             setState("loading");
             void load();
           }}
-          className="mt-3 rounded-lg border border-red-300 px-4 py-2 font-medium text-red-700"
+          className="mt-3 rounded-lg border border-danger-disabled px-4 py-2 font-medium"
         >
           Try again
         </Button>
@@ -102,11 +110,13 @@ export default function GamesPage() {
     );
   } else if (games.length === 0) {
     content = (
-      <div className="rounded-2xl border border-gray-200 border-dashed bg-white p-10 text-center">
-        <h2 className="font-semibold text-gray-900 text-lg">No games?</h2>
-        <p className="mx-auto mt-1 max-w-sm text-gray-500 text-sm">
+      <div className="rounded-2xl border border-border border-dashed bg-surface p-10 text-center">
+        <Text as="h2" type="primary" className="font-semibold text-lg">
+          No games?
+        </Text>
+        <Text as="p" type="muted" className="mx-auto mt-1 max-w-sm text-sm">
           Create your first game to start playing
-        </p>
+        </Text>
         <Button type="button" onClick={() => setCreating(true)} className="mt-4">
           Create game
         </Button>
@@ -128,17 +138,20 @@ export default function GamesPage() {
   }
 
   return (
-    <main className="min-h-screen bg-gray-50 text-gray-900">
+    <main className="min-h-screen bg-canvas text-text-primary">
       <div className="mx-auto max-w-5xl px-4 py-10">
         <header className="mb-8 flex items-center justify-between gap-4">
-          <h1 className="font-bold text-3xl tracking-tight">Your games</h1>
+          <Text as="h1" type="inherit" className="font-bold text-3xl tracking-tight">
+            Your games
+          </Text>
           <Button
             variant="unstyled"
+            textType="secondary"
             type="button"
             onClick={() => setCreating(true)}
             aria-label="Create game"
             title="Create game"
-            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-gray-600 hover:bg-gray-100 focus-visible:outline-2 focus-visible:outline-[#5865F2]"
+            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg hover:bg-surface-muted focus-visible:outline-2 focus-visible:outline-brand"
           >
             <Icon name="plus" size={20} />
           </Button>

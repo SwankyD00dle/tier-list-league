@@ -3,6 +3,7 @@ import type {
   GetRoundResponse,
   ListUsersResponse,
 } from "@tier-list-league/api-schema";
+import { Text } from "@/components/Text";
 import { AvatarStack } from "./AvatarStack";
 
 export function WaitingOn({
@@ -29,12 +30,16 @@ export function WaitingOn({
   const name = (id: string) => users.find((user) => user.id === id)?.name ?? "Unknown player";
   return (
     <>
-      {" · "}
-      <span
+      <Text type="inherit">{" · "}</Text>
+      <Text
+        as="span"
+        type="inherit"
         className="inline-flex items-center gap-2 align-middle"
         title={`Waiting on: ${pending.map(name).join(", ")}`}
       >
-        <span className="whitespace-nowrap">Waiting on:</span>
+        <Text as="span" type="inherit" className="whitespace-nowrap">
+          Waiting on:
+        </Text>
         <AvatarStack
           users={pending.map((id) => ({
             id,
@@ -42,7 +47,7 @@ export function WaitingOn({
             url: users.find((user) => user.id === id)?.avatarUrl,
           }))}
         />
-      </span>
+      </Text>
     </>
   );
 }

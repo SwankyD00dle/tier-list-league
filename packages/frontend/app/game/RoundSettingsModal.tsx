@@ -1,9 +1,11 @@
 "use client";
+
 import type { GetGameResponse, GetRoundResponse } from "@tier-list-league/api-schema";
 import { useState } from "react";
 import { type ApiResult, api } from "@/api/api";
 import { Button } from "@/components/Button";
 import { Modal } from "@/components/Modal";
+import { Text } from "@/components/Text";
 import { inputClasses, TextInput } from "@/components/TextInput";
 
 function localDate(value: string | null) {
@@ -56,43 +58,45 @@ export function RoundSettingsModal({
       <Modal.Header>Round settings</Modal.Header>
       <Modal.Content>
         <fieldset disabled={busy || disabled} className="flex flex-col gap-4">
-          <label className="flex flex-col gap-1">
+          <Text as="label" type="inherit" className="flex flex-col gap-1">
             Host
-            <select
+            <Text
+              as="select"
+              type="inherit"
               className={inputClasses}
               aria-label="Host"
               required
               value={host}
               onChange={(event) => setHost(event.target.value)}
             >
-              <option value="" disabled>
+              <Text as="option" type="inherit" value="" disabled>
                 Choose a host
-              </option>
+              </Text>
               {game.participants.map((id) => (
-                <option key={id} value={id}>
+                <Text as="option" type="inherit" key={id} value={id}>
                   {name(id)}
-                </option>
+                </Text>
               ))}
-            </select>
-          </label>
-          <label className="flex flex-col gap-1">
+            </Text>
+          </Text>
+          <Text as="label" type="inherit" className="flex flex-col gap-1">
             Guessing deadline
             <TextInput
               type="datetime-local"
               value={deadline}
               onChange={(event) => setDeadline(event.target.value)}
             />
-          </label>
-          <p className="text-gray-600 text-sm">
+          </Text>
+          <Text as="p" type="secondary" className="text-sm">
             Local time. Leave blank for a fresh {game.timeoutDays}-day window when the host submits.
             Settings lock after submission.
-          </p>
+          </Text>
         </fieldset>
         {error ? (
-          <p role="alert" className="text-red-700">
+          <Text as="p" type="dangerStrong" role="alert">
             {error.message}
             {error.status === 401 ? " Close this dialog to sign in again." : ""}
-          </p>
+          </Text>
         ) : null}
       </Modal.Content>
       <Modal.Footer>

@@ -1,11 +1,128 @@
 @import "tailwindcss";
 
+/* Semantic colors: use these names in components, never palette names or literals. */
 @theme {
-  --color-primary: #5865f2;
-  --color-destructive: var(--color-red-800);
+  --color-canvas: var(--color-gray-50);
+  --color-surface: var(--color-white);
+  --color-surface-muted: var(--color-gray-100);
+  --color-border: var(--color-gray-200);
+  --color-border-strong: var(--color-gray-300);
+  --color-text-placeholder: var(--color-gray-400);
+  --color-text-muted: var(--color-gray-500);
+  --color-text-secondary: var(--color-gray-600);
+  --color-text-label: var(--color-gray-700);
+  --color-text-primary: var(--color-gray-900);
+  --color-danger-surface: var(--color-red-50);
+  --color-danger-hover: var(--color-red-100);
+  --color-danger-border: var(--color-red-200);
+  --color-danger-disabled: var(--color-red-300);
+  --color-danger: var(--color-red-600);
+  --color-danger-strong: var(--color-red-700);
+  --color-danger-emphasis: var(--color-red-800);
+  --color-accent-surface: var(--color-indigo-50);
+  --color-accent-border: var(--color-indigo-200);
+  --color-accent-text: var(--color-indigo-900);
+  --color-success-text: var(--color-green-800);
+  --color-status-active: var(--color-emerald-500);
+  --color-medal-gold: var(--color-amber-600);
+  --color-medal-silver: var(--color-slate-500);
+  --color-medal-bronze: var(--color-orange-700);
+  --color-scrim: var(--color-black);
+  --color-brand: var(--brand);
+  --color-brand-ring: var(--brand-ring);
+  --color-overlay: var(--overlay);
+}
+
+:root {
+  --brand: #5865f2;
+  --brand-ring: color-mix(in srgb, var(--brand) 30%, transparent);
+  --overlay: color-mix(in srgb, var(--color-scrim) 40%, transparent);
+  --text-numeric-tabular: tabular-nums;
+  --medal-number-top: 13px;
+  --medal-number-inset-x: 0px;
+  --shadow-color: rgb(0 0 0 / 0.1);
+}
+
+/* Typography utilities and Text share this scale. */
+@theme {
+  --font-body:
+    ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol",
+    "Noto Color Emoji";
+  --text-medal: 9px;
+  --text-medal--line-height: 10px;
+  --text-xs: 0.75rem;
+  --text-xs--line-height: 1rem;
+  --text-sm: 0.875rem;
+  --text-sm--line-height: 1.25rem;
+  --text-base: 1rem;
+  --text-base--line-height: 1.5rem;
+  --text-lg: 1.125rem;
+  --text-lg--line-height: 1.75rem;
+  --text-xl: 1.25rem;
+  --text-xl--line-height: 1.75rem;
+  --text-2xl: 1.5rem;
+  --text-2xl--line-height: 2rem;
+  --text-3xl: 1.875rem;
+  --text-3xl--line-height: 2.25rem;
+  --text-4xl: 2.25rem;
+  --text-4xl--line-height: 2.5rem;
+  --font-weight-normal: 400;
+  --font-weight-medium: 500;
+  --font-weight-semibold: 600;
+  --font-weight-bold: 700;
+  --tracking-normal: 0em;
+  --tracking-tight: -0.025em;
+  --leading-none: 1;
+  --leading-body: 1.5rem;
+  --leading-medal: 10px;
+}
+
+@layer base {
+  body {
+    font-family: var(--font-body);
+    font-size: var(--text-base);
+    font-weight: var(--font-weight-normal);
+    letter-spacing: var(--tracking-normal);
+    line-height: var(--text-base--line-height);
+    color: var(--color-text-primary);
+    background: var(--color-surface);
+  }
+  :focus-visible {
+    outline-color: var(--color-brand);
+  }
+  input,
+  textarea,
+  select {
+    accent-color: var(--color-brand);
+    caret-color: currentColor;
+  }
+  input::placeholder,
+  textarea::placeholder {
+    color: var(--color-text-placeholder);
+  }
+}
+
+@layer components {
+  .text-tabular {
+    font-variant-numeric: var(--text-numeric-tabular);
+  }
+  .ui-text {
+    font-family: var(--font-body);
+    font-size: inherit;
+    font-weight: inherit;
+    line-height: inherit;
+    letter-spacing: inherit;
+  }
+}
+
+@theme {
+  --shadow-sm: 0 1px 3px 0 var(--shadow-color), 0 1px 2px -1px var(--shadow-color);
+  --shadow-md: 0 4px 6px -1px var(--shadow-color), 0 2px 4px -2px var(--shadow-color);
+  --shadow-lg: 0 10px 15px -3px var(--shadow-color), 0 4px 6px -4px var(--shadow-color);
+  --shadow-xl: 0 20px 25px -5px var(--shadow-color), 0 8px 10px -6px var(--shadow-color);
 }
 
 .destructive {
-  color: var(--color-destructive);
-  outline-color: var(--color-destructive);
+  color: var(--color-danger-emphasis);
+  outline-color: var(--color-danger-emphasis);
 }

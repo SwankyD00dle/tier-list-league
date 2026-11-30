@@ -4,6 +4,7 @@ import type { MeResponse } from "@tier-list-league/api-schema";
 import { type FormEvent, useEffect, useId, useState } from "react";
 import { api, apiUrl, routes } from "@/api/api";
 import { Button } from "@/components/Button";
+import { Text } from "@/components/Text";
 import { TextInput } from "@/components/TextInput";
 
 type SignInFormProps = { onSignedIn: (user: MeResponse) => void };
@@ -46,16 +47,16 @@ export function SignInForm({ onSignedIn }: SignInFormProps) {
 
   return (
     <section
-      className="w-full max-w-sm rounded-2xl border border-gray-200 bg-white p-6 text-gray-900"
+      className="w-full max-w-sm rounded-2xl border border-border bg-surface p-6 text-text-primary"
       aria-labelledby={`${id}-title`}
     >
-      <h2 id={`${id}-title`} className="mb-4 font-semibold text-xl">
+      <Text as="h2" type="inherit" id={`${id}-title`} className="mb-4 font-semibold text-xl">
         {registering ? "Create an account" : "Sign in"}
-      </h2>
+      </Text>
       <form onSubmit={(event) => void submit(event)} className="flex flex-col gap-4">
         <fieldset disabled={busy} className="flex min-w-0 flex-col gap-4">
           {registering ? (
-            <label className="flex flex-col gap-1">
+            <Text as="label" type="inherit" className="flex flex-col gap-1">
               Display name
               <TextInput
                 value={name}
@@ -64,9 +65,9 @@ export function SignInForm({ onSignedIn }: SignInFormProps) {
                 required
                 maxLength={100}
               />
-            </label>
+            </Text>
           ) : null}
-          <label className="flex flex-col gap-1">
+          <Text as="label" type="inherit" className="flex flex-col gap-1">
             Email
             <TextInput
               type="email"
@@ -76,8 +77,8 @@ export function SignInForm({ onSignedIn }: SignInFormProps) {
               required
               maxLength={254}
             />
-          </label>
-          <label className="flex flex-col gap-1">
+          </Text>
+          <Text as="label" type="inherit" className="flex flex-col gap-1">
             Password
             <TextInput
               type="password"
@@ -89,17 +90,17 @@ export function SignInForm({ onSignedIn }: SignInFormProps) {
               maxLength={128}
               aria-describedby={registering ? `${id}-password-help` : undefined}
             />
-          </label>
+          </Text>
           {registering ? (
-            <p id={`${id}-password-help`} className="text-gray-600 text-sm">
+            <Text as="p" type="secondary" id={`${id}-password-help`} className="text-sm">
               Use at least 15 characters.
-            </p>
+            </Text>
           ) : null}
         </fieldset>
         {error ? (
-          <p role="alert" className="text-red-700 text-sm">
+          <Text as="p" type="dangerStrong" role="alert" className="text-sm">
             {error}
-          </p>
+          </Text>
         ) : null}
         <Button
           type="submit"
@@ -110,6 +111,7 @@ export function SignInForm({ onSignedIn }: SignInFormProps) {
       </form>
       <Button
         variant="tertiary"
+        textType="brand"
         type="button"
         disabled={busy}
         onClick={() => {
@@ -117,17 +119,19 @@ export function SignInForm({ onSignedIn }: SignInFormProps) {
           setError(null);
           setPassword("");
         }}
-        className="mt-4"
+        className="mt-4 underline disabled:opacity-50"
       >
         {registering ? "Already have an account? Sign in" : "Create an account"}
       </Button>
       {discord ? (
-        <a
+        <Text
+          as="a"
+          type="inherit"
           href={apiUrl(routes.discordAuth)}
-          className="mt-4 block rounded-lg border border-gray-300 px-4 py-2 text-center"
+          className="mt-4 block rounded-lg border border-border-strong px-4 py-2 text-center"
         >
           Continue with Discord
-        </a>
+        </Text>
       ) : null}
     </section>
   );

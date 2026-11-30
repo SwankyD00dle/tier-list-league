@@ -28,11 +28,11 @@ it("ticks through a unit boundary and changes color when no longer pending", () 
   vi.setSystemTime(new Date("2026-11-29T00:00:00Z"));
   const endsAt = "2026-11-29T00:01:00Z";
   const { rerender } = render(<DeadlineTimer endsAt={endsAt} pending />);
-  expect(screen.getByText("1 minute").className).toContain("text-red-600");
+  expect(screen.getByText("1 minute").className).toContain("text-danger");
   act(() => vi.advanceTimersByTime(1000));
   expect(screen.getByText("59 seconds")).toBeTruthy();
   rerender(<DeadlineTimer endsAt={endsAt} pending={false} />);
-  expect(screen.getByText("59 seconds").className).toContain("text-gray-500");
+  expect(screen.getByText("59 seconds").className).toContain("text-text-muted");
   act(() => vi.advanceTimersByTime(60000));
   expect(screen.getByLabelText("Deadline reached").textContent).toBe("0 seconds");
 });

@@ -39,12 +39,13 @@ function DropdownRoot({ label, trigger, children }: Props) {
     <div className="relative" ref={container}>
       <Button
         variant="unstyled"
+        textType="secondary"
         ref={button}
         type="button"
         aria-label={label}
         aria-expanded={open}
         aria-controls={id}
-        className="flex h-9 min-w-9 items-center justify-center gap-1.5 rounded-lg px-2 text-gray-600 hover:bg-gray-100 focus-visible:outline-2 focus-visible:outline-[#5865F2]"
+        className="flex h-9 min-w-9 items-center justify-center gap-1.5 rounded-lg px-2 hover:bg-surface-muted focus-visible:outline-2 focus-visible:outline-brand"
         onClick={() => {
           setOpen(!open);
         }}
@@ -57,7 +58,7 @@ function DropdownRoot({ label, trigger, children }: Props) {
           id={id}
           aria-label={label}
           tabIndex={-1}
-          className="absolute top-full right-0 z-20 mt-2 flex w-72 max-w-[calc(100vw-5rem)] flex-col gap-3 rounded-xl border border-gray-200 bg-white p-4 text-gray-900 shadow-lg"
+          className="absolute top-full right-0 z-20 mt-2 flex w-72 max-w-[calc(100vw-5rem)] flex-col gap-3 rounded-xl border border-border bg-surface p-4 text-text-primary shadow-lg"
           onKeyDown={(event) => {
             if (event.key === "Escape") {
               event.stopPropagation();
