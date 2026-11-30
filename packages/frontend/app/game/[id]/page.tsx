@@ -18,6 +18,7 @@ import { Icon } from "@/components/Icon";
 import { SignInForm } from "@/components/SignInForm";
 import { Text } from "@/components/Text";
 import { inputClasses } from "@/components/TextInput";
+import { Avatar } from "../Avatar";
 import { CreateGameModal } from "../CreateGameModal";
 import { DeadlineTimer } from "../DeadlineTimer";
 import { HostSubmissionModal } from "../HostSubmissionModal";
@@ -172,7 +173,7 @@ export default function GameLobbyPage() {
             {state.status === 401 ? (
               <SignInForm onSignedIn={() => refresh()} />
             ) : state.status !== 403 && state.status !== 404 ? (
-              <Button type="button" className="mt-3" onClick={() => refresh()}>
+              <Button className="mt-3" onClick={() => refresh()}>
                 Try again
               </Button>
             ) : null}
@@ -319,16 +320,14 @@ export default function GameLobbyPage() {
                 {lobby.game.description}
               </Text>
               {isAdmin && lobby.game.status === "lobby" ? (
-                <Text
-                  as="button"
-                  type="brand"
-                  htmlType="button"
-                  className="mt-3 underline"
+                <Button
+                  variant="tertiary"
+                  className="mt-3"
                   disabled={!!loadError}
                   onClick={() => setEditingGame(true)}
                 >
                   Edit game settings
-                </Text>
+                </Button>
               ) : null}
             </header>
             {lobby.game.status === "finished" ? (
@@ -388,40 +387,77 @@ export default function GameLobbyPage() {
                       key={round.id}
                       className="relative rounded-xl border border-border bg-surface p-4 shadow-sm transition-[border-color,box-shadow] duration-150 hover:border-brand hover:shadow-md"
                     >
-                      <Text
-                        as="button"
-                        type="inherit"
-                        htmlType="button"
-                        aria-label={`Open round ${round.roundNumber}`}
-                        className="absolute inset-0 z-0 cursor-pointer rounded-xl focus-visible:outline-2 focus-visible:outline-brand"
-                        onClick={() => setSelectedRound(round.id)}
-                      />
                       <div className="flex items-center justify-between gap-3">
                         <Text
                           as="h3"
                           type="inherit"
-                          className="min-w-0 flex-1 break-words font-medium leading-body"
+                          className="min-w-0 flex-1 font-medium leading-body"
                         >
-                          Round {round.roundNumber} · Host:{" "}
-                          {round.hostedBy ? name(round.hostedBy) : "Unassigned"} ·{" "}
-                          {round.phase === "awaiting_host"
-                            ? "Waiting for host submission"
-                            : round.phase === "guessing"
-                              ? "Guessing open"
-                              : round.phase === "judging"
-                                ? "Waiting for host to judge"
-                                : "Finalized"}
-                          <WaitingOn game={lobby.game} rounds={[round]} users={lobby.users} />
+                          <Button
+                            variant="unstyled"
+                            aria-label={`Open round ${round.roundNumber}`}
+                            className="w-full text-left after:absolute after:inset-0 after:rounded-xl focus-visible:outline-none focus-visible:after:outline-2 focus-visible:after:outline-brand"
+                            onClick={() => setSelectedRound(round.id)}
+                          >
+                            <Text
+                              as="span"
+                              type="inherit"
+                              className="relative z-10 flex flex-wrap items-center gap-x-1 gap-y-2 break-words"
+                            >
+                              <Text as="span" type="inherit">
+                                Round {round.roundNumber} · Host:
+                              </Text>{" "}
+                              {round.hostedBy ? (
+                                <Text
+                                  as="span"
+                                  type="inherit"
+                                  className="inline-flex max-w-full items-center gap-2"
+                                >
+                                  <Text
+                                    as="span"
+                                    type="inherit"
+                                    aria-hidden="true"
+                                    className="inline-flex shrink-0"
+                                  >
+                                    <Avatar
+                                      name={name(round.hostedBy)}
+                                      url={
+                                        lobby.users.find((user) => user.id === round.hostedBy)
+                                          ?.avatarUrl
+                                      }
+                                      size="sm"
+                                    />
+                                  </Text>
+                                  <Text as="span" type="inherit" className="min-w-0 break-words">
+                                    {name(round.hostedBy)}
+                                  </Text>
+                                </Text>
+                              ) : (
+                                "Unassigned"
+                              )}{" "}
+                              <Text as="span" type="inherit">
+                                ·
+                              </Text>{" "}
+                              <Text as="span" type="inherit">
+                                {round.phase === "awaiting_host"
+                                  ? "Waiting for host submission"
+                                  : round.phase === "guessing"
+                                    ? "Guessing open"
+                                    : round.phase === "judging"
+                                      ? "Waiting for host to judge"
+                                      : "Finalized"}
+                              </Text>
+                              <WaitingOn game={lobby.game} rounds={[round]} users={lobby.users} />
+                            </Text>
+                          </Button>
                         </Text>
                         {round.endsAt && round.phase !== "finalized" ? (
-                          <Text
-                            as="button"
-                            type="inherit"
-                            htmlType="button"
+                          <Button
+                            variant="unstyled"
                             tabIndex={-1}
                             aria-label={`View round ${round.roundNumber} deadline`}
                             onClick={() => setSelectedRound(round.id)}
-                            className="relative z-10 flex shrink-0 cursor-pointer items-center whitespace-nowrap text-right"
+                            className="relative z-10 flex shrink-0 items-center whitespace-nowrap text-right"
                           >
                             <DeadlineTimer
                               endsAt={round.endsAt}
@@ -433,29 +469,26 @@ export default function GameLobbyPage() {
                                   : round.hostedBy === lobby.user.id)
                               }
                             />
-                          </Text>
+                          </Button>
                         ) : null}
                       </div>
                       {isAdmin &&
                       lobby.game.status === "active" &&
                       round.phase === "awaiting_host" ? (
-                        <Text
-                          as="button"
-                          type="brand"
-                          htmlType="button"
+                        <Button
+                          variant="tertiary"
                           disabled={busy || !!loadError}
-                          className="relative z-10 mt-3 underline"
+                          className="relative z-10 mt-3"
                           onClick={() => setSettingsRound(round.id)}
                         >
                           Edit round settings
-                        </Text>
+                        </Button>
                       ) : null}
                       {lobby.game.status === "active" &&
                       round.phase === "awaiting_host" &&
                       round.hostedBy === lobby.user.id &&
                       lobby.game.participants.includes(lobby.user.id) ? (
                         <Button
-                          type="button"
                           className="relative z-10 mt-3"
                           disabled={busy || !!loadError || expired(round)}
                           onClick={() => setSubmissionRound(round)}

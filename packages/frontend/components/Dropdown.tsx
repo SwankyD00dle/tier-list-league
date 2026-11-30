@@ -1,7 +1,7 @@
 "use client";
 
 import { type ReactNode, useEffect, useId, useRef, useState } from "react";
-import { Text } from "@/components/Text";
+import { Button } from "@/components/Button";
 
 type Props = {
   label: string;
@@ -37,11 +37,10 @@ function DropdownRoot({ label, trigger, children }: Props) {
 
   return (
     <div className="relative" ref={container}>
-      <Text
-        as="button"
-        type="secondary"
+      <Button
+        variant="unstyled"
+        textType="secondary"
         ref={button}
-        htmlType="button"
         aria-label={label}
         aria-expanded={open}
         aria-controls={id}
@@ -51,7 +50,7 @@ function DropdownRoot({ label, trigger, children }: Props) {
         }}
       >
         {trigger}
-      </Text>
+      </Button>
       {open ? (
         <section
           ref={panel}

@@ -2,7 +2,7 @@ import type { ListGamesResponse, ListUsersResponse } from "@tier-list-league/api
 import Link from "next/link";
 import { Badge } from "@/components/Badge";
 import { Text } from "@/components/Text";
-import { Avatar } from "./Avatar";
+import { AvatarStack } from "./AvatarStack";
 import { GameStatus } from "./GameStatus";
 
 type Game = ListGamesResponse["games"][number];
@@ -20,22 +20,10 @@ type GameCardProps = {
   needsAction?: boolean;
 };
 
-const MAX_VISIBLE_AVATARS = 5;
-
 export function GameCard({ game, currentUserId, usersById, needsAction = false }: GameCardProps) {
   const isAdmin = game.createdBy === currentUserId;
   const currentRound = game.rounds.length;
   const totalRounds = game.roundCount * game.participants.length;
-
-  const visibleParticipants = game.participants.slice(0, MAX_VISIBLE_AVATARS);
-  const hiddenCount = game.participants.length - visibleParticipants.length;
-
-  function displayName(userId: string): string {
-    if (userId === currentUserId) {
-      return "You";
-    }
-    return usersById.get(userId)?.name ?? "Unknown player";
-  }
 
   return (
     <Link
@@ -46,21 +34,19 @@ export function GameCard({ game, currentUserId, usersById, needsAction = false }
       }`}
     >
       <div>
-        <div className="flex items-center justify-between gap-3">
-          <div className="flex min-w-0 items-center gap-2">
-            <Text as="h2" type="primary" className="truncate font-semibold text-lg">
-              {game.name}
-            </Text>
-            {isAdmin ? <Badge>Admin</Badge> : null}
-          </div>
-          <div className="flex shrink-0 items-center gap-2 text-text-secondary text-sm">
-            <Text as="span" type="inherit">
-              {game.pointsTarget === null
-                ? `Round ${currentRound}/${totalRounds}`
-                : `FT ${game.pointsTarget}`}
-            </Text>
-            <GameStatus status={game.status} />
-          </div>
+        <div className="flex min-w-0 items-center gap-2">
+          <GameStatus status={game.status} />
+          <Text as="h2" type="primary" className="truncate font-semibold text-lg">
+            {game.name}
+          </Text>
+        </div>
+        <div className="mt-1 flex flex-wrap items-center gap-2">
+          {isAdmin ? <Badge>Admin</Badge> : null}
+          <Badge>
+            {game.pointsTarget === null
+              ? `Round ${currentRound}/${totalRounds}`
+              : `FT ${game.pointsTarget}`}
+          </Badge>
         </div>
         {game.description ? (
           <Text as="p" type="muted" className="mt-1 line-clamp-2 text-sm">
@@ -76,22 +62,13 @@ export function GameCard({ game, currentUserId, usersById, needsAction = false }
       ) : null}
 
       <div className="mt-auto flex items-center justify-between">
-        <div className="flex items-center">
-          <div className="flex -space-x-2">
-            {visibleParticipants.map((userId) => (
-              <Avatar
-                key={userId}
-                name={displayName(userId)}
-                url={usersById.get(userId)?.avatarUrl}
-                size="sm"
-              />
-            ))}
-          </div>
-          {hiddenCount > 0 ? (
-            <Text as="span" type="muted" className="ml-2 text-xs">
-              +{hiddenCount}
-            </Text>
-          ) : null}
+        <div className="flex items-center text-text-muted">
+          <AvatarStack
+            users={game.participants.map((id) => {
+              const user = usersById.get(id);
+              return { id, name: user?.name ?? "Unknown player", url: user?.avatarUrl };
+            })}
+          />
         </div>
         <Text as="span" type="muted" className="text-xs">
           {game.participants.length} {game.participants.length === 1 ? "player" : "players"}

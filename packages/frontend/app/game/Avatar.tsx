@@ -7,13 +7,12 @@ type AvatarProps = {
   name: string;
   url?: string | null;
   size?: "sm" | "md";
-  showInitial?: boolean;
 };
 
-export function Avatar({ name, url, size = "md", showInitial = false }: AvatarProps) {
+export function Avatar({ name, url, size = "md" }: AvatarProps) {
   const [failedUrl, setFailedUrl] = useState<string | null>(null);
   if (!url || failedUrl === url) {
-    return showInitial ? (
+    return (
       <Text
         as="span"
         type="secondary"
@@ -26,7 +25,7 @@ export function Avatar({ name, url, size = "md", showInitial = false }: AvatarPr
           {name.trim().slice(0, 1).toUpperCase() || "?"}
         </Text>
       </Text>
-    ) : null;
+    );
   }
   return (
     // biome-ignore lint/performance/noImgElement: Discord CDN supplies sized images, including animation.

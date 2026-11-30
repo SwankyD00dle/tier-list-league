@@ -94,10 +94,9 @@ export default function GamesPage() {
         <Text as="p" type="dangerStrong">
           We could not load your games.
         </Text>
-        <Text
-          as="button"
-          type="dangerStrong"
-          htmlType="button"
+        <Button
+          variant="unstyled"
+          textType="dangerStrong"
           onClick={() => {
             setState("loading");
             void load();
@@ -105,7 +104,7 @@ export default function GamesPage() {
           className="mt-3 rounded-lg border border-danger-disabled px-4 py-2 font-medium"
         >
           Try again
-        </Text>
+        </Button>
       </div>
     );
   } else if (games.length === 0) {
@@ -117,7 +116,7 @@ export default function GamesPage() {
         <Text as="p" type="muted" className="mx-auto mt-1 max-w-sm text-sm">
           Create your first game to start playing
         </Text>
-        <Button type="button" onClick={() => setCreating(true)} className="mt-4">
+        <Button onClick={() => setCreating(true)} className="mt-4">
           Create game
         </Button>
       </div>
@@ -144,17 +143,16 @@ export default function GamesPage() {
           <Text as="h1" type="inherit" className="font-bold text-3xl tracking-tight">
             Your games
           </Text>
-          <Text
-            as="button"
-            type="secondary"
-            htmlType="button"
+          <Button
+            variant="unstyled"
+            textType="secondary"
             onClick={() => setCreating(true)}
             aria-label="Create game"
             title="Create game"
             className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg hover:bg-surface-muted focus-visible:outline-2 focus-visible:outline-brand"
           >
             <Icon name="plus" size={20} />
-          </Text>
+          </Button>
         </header>
 
         {content}

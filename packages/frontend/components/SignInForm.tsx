@@ -109,20 +109,18 @@ export function SignInForm({ onSignedIn }: SignInFormProps) {
           {busy ? "Please wait…" : registering ? "Create account" : "Sign in"}
         </Button>
       </form>
-      <Text
-        as="button"
-        type="brand"
-        htmlType="button"
+      <Button
+        variant="tertiary"
         disabled={busy}
         onClick={() => {
           setRegistering(!registering);
           setError(null);
           setPassword("");
         }}
-        className="mt-4 underline disabled:opacity-50"
+        className="mt-4"
       >
         {registering ? "Already have an account? Sign in" : "Create an account"}
-      </Text>
+      </Button>
       {discord ? (
         <Text
           as="a"
