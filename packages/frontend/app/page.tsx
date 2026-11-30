@@ -61,7 +61,6 @@ export default function Home() {
             <Button
               variant="unstyled"
               textType="primary"
-              type="button"
               onClick={() => void handleLogout()}
               disabled={loggingOut}
               className="rounded-lg border border-border-strong px-4 py-2 font-medium transition-opacity disabled:opacity-50"

@@ -41,7 +41,6 @@ export function ItemInputs({
             <Button
               variant="unstyled"
               textType={isLast ? "secondary" : "danger"}
-              type="button"
               aria-label={isLast ? `Add ${label} item` : `Remove ${label} item ${index + 1}`}
               title={isLast ? "Add item" : "Remove item"}
               onClick={() =>

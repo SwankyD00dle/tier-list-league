@@ -26,7 +26,6 @@ export function AddPlayerDropdown({ users, busy, onAdd, onBack }: Props) {
         <Button
           variant="unstyled"
           textType="muted"
-          type="button"
           aria-label="Back to members"
           title="Back to members"
           onClick={onBack}
@@ -62,8 +61,6 @@ export function AddPlayerDropdown({ users, busy, onAdd, onBack }: Props) {
               <li key={user.id}>
                 <Button
                   variant="unstyled"
-                  textType="inherit"
-                  type="button"
                   aria-label={`Add ${user.name}`}
                   disabled={busy}
                   className="group flex w-full items-center justify-between gap-2 rounded-lg px-2 py-2 text-left text-sm hover:bg-canvas focus-visible:bg-canvas focus-visible:outline-2 focus-visible:outline-brand disabled:opacity-50"

@@ -74,7 +74,6 @@ function ModalHeader({ children }: { children: ReactNode }) {
       <Button
         variant="unstyled"
         textType="secondary"
-        type="button"
         onClick={context.onClose}
         disabled={context.closeDisabled}
         aria-label="Close"

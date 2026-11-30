@@ -173,7 +173,7 @@ export default function GameLobbyPage() {
             {state.status === 401 ? (
               <SignInForm onSignedIn={() => refresh()} />
             ) : state.status !== 403 && state.status !== 404 ? (
-              <Button type="button" className="mt-3" onClick={() => refresh()}>
+              <Button className="mt-3" onClick={() => refresh()}>
                 Try again
               </Button>
             ) : null}
@@ -322,9 +322,7 @@ export default function GameLobbyPage() {
               {isAdmin && lobby.game.status === "lobby" ? (
                 <Button
                   variant="tertiary"
-                  textType="brand"
-                  type="button"
-                  className="mt-3 underline"
+                  className="mt-3"
                   disabled={!!loadError}
                   onClick={() => setEditingGame(true)}
                 >
@@ -397,9 +395,8 @@ export default function GameLobbyPage() {
                         >
                           <Button
                             variant="unstyled"
-                            type="button"
                             aria-label={`Open round ${round.roundNumber}`}
-                            className="w-full cursor-pointer text-left after:absolute after:inset-0 after:rounded-xl focus-visible:outline-none focus-visible:after:outline-2 focus-visible:after:outline-brand"
+                            className="w-full text-left after:absolute after:inset-0 after:rounded-xl focus-visible:outline-none focus-visible:after:outline-2 focus-visible:after:outline-brand"
                             onClick={() => setSelectedRound(round.id)}
                           >
                             <Text
@@ -457,12 +454,10 @@ export default function GameLobbyPage() {
                         {round.endsAt && round.phase !== "finalized" ? (
                           <Button
                             variant="unstyled"
-                            textType="inherit"
-                            type="button"
                             tabIndex={-1}
                             aria-label={`View round ${round.roundNumber} deadline`}
                             onClick={() => setSelectedRound(round.id)}
-                            className="relative z-10 flex shrink-0 cursor-pointer items-center whitespace-nowrap text-right"
+                            className="relative z-10 flex shrink-0 items-center whitespace-nowrap text-right"
                           >
                             <DeadlineTimer
                               endsAt={round.endsAt}
@@ -482,10 +477,8 @@ export default function GameLobbyPage() {
                       round.phase === "awaiting_host" ? (
                         <Button
                           variant="tertiary"
-                          textType="brand"
-                          type="button"
                           disabled={busy || !!loadError}
-                          className="relative z-10 mt-3 underline"
+                          className="relative z-10 mt-3"
                           onClick={() => setSettingsRound(round.id)}
                         >
                           Edit round settings
@@ -496,7 +489,6 @@ export default function GameLobbyPage() {
                       round.hostedBy === lobby.user.id &&
                       lobby.game.participants.includes(lobby.user.id) ? (
                         <Button
-                          type="button"
                           className="relative z-10 mt-3"
                           disabled={busy || !!loadError || expired(round)}
                           onClick={() => setSubmissionRound(round)}

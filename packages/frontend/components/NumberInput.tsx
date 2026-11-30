@@ -42,7 +42,6 @@ export function NumberInput({
         <Button
           variant="unstyled"
           textType="muted"
-          type="button"
           aria-label={`Increase ${label.toLowerCase()}`}
           disabled={disabled || value >= max}
           onClick={() => onChange(clamp(value + 1))}
@@ -63,7 +62,6 @@ export function NumberInput({
         <Button
           variant="unstyled"
           textType="muted"
-          type="button"
           aria-label={`Decrease ${label.toLowerCase()}`}
           disabled={disabled || value <= min}
           onClick={() => onChange(clamp(value - 1))}

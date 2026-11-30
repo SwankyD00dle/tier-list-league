@@ -97,7 +97,6 @@ export default function GamesPage() {
         <Button
           variant="unstyled"
           textType="dangerStrong"
-          type="button"
           onClick={() => {
             setState("loading");
             void load();
@@ -117,7 +116,7 @@ export default function GamesPage() {
         <Text as="p" type="muted" className="mx-auto mt-1 max-w-sm text-sm">
           Create your first game to start playing
         </Text>
-        <Button type="button" onClick={() => setCreating(true)} className="mt-4">
+        <Button onClick={() => setCreating(true)} className="mt-4">
           Create game
         </Button>
       </div>
@@ -147,7 +146,6 @@ export default function GamesPage() {
           <Button
             variant="unstyled"
             textType="secondary"
-            type="button"
             onClick={() => setCreating(true)}
             aria-label="Create game"
             title="Create game"

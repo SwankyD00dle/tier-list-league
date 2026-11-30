@@ -111,15 +111,13 @@ export function SignInForm({ onSignedIn }: SignInFormProps) {
       </form>
       <Button
         variant="tertiary"
-        textType="brand"
-        type="button"
         disabled={busy}
         onClick={() => {
           setRegistering(!registering);
           setError(null);
           setPassword("");
         }}
-        className="mt-4 underline disabled:opacity-50"
+        className="mt-4"
       >
         {registering ? "Already have an account? Sign in" : "Create an account"}
       </Button>

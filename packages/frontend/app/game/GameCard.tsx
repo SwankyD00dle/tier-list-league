@@ -25,10 +25,6 @@ export function GameCard({ game, currentUserId, usersById, needsAction = false }
   const currentRound = game.rounds.length;
   const totalRounds = game.roundCount * game.participants.length;
 
-  function displayName(userId: string): string {
-    return usersById.get(userId)?.name ?? "Unknown player";
-  }
-
   return (
     <Link
       href={`/game/${encodeURIComponent(game.id)}`}
@@ -38,21 +34,19 @@ export function GameCard({ game, currentUserId, usersById, needsAction = false }
       }`}
     >
       <div>
-        <div className="flex items-center justify-between gap-3">
-          <div className="flex min-w-0 items-center gap-2">
-            <Text as="h2" type="primary" className="truncate font-semibold text-lg">
-              {game.name}
-            </Text>
-            {isAdmin ? <Badge>Admin</Badge> : null}
-          </div>
-          <div className="flex shrink-0 items-center gap-2 text-text-secondary text-sm">
-            <Text as="span" type="inherit">
-              {game.pointsTarget === null
-                ? `Round ${currentRound}/${totalRounds}`
-                : `FT ${game.pointsTarget}`}
-            </Text>
-            <GameStatus status={game.status} />
-          </div>
+        <div className="flex min-w-0 items-center gap-2">
+          <GameStatus status={game.status} />
+          <Text as="h2" type="primary" className="truncate font-semibold text-lg">
+            {game.name}
+          </Text>
+        </div>
+        <div className="mt-1 flex flex-wrap items-center gap-2">
+          {isAdmin ? <Badge>Admin</Badge> : null}
+          <Badge>
+            {game.pointsTarget === null
+              ? `Round ${currentRound}/${totalRounds}`
+              : `FT ${game.pointsTarget}`}
+          </Badge>
         </div>
         {game.description ? (
           <Text as="p" type="muted" className="mt-1 line-clamp-2 text-sm">
@@ -70,11 +64,10 @@ export function GameCard({ game, currentUserId, usersById, needsAction = false }
       <div className="mt-auto flex items-center justify-between">
         <div className="flex items-center text-text-muted">
           <AvatarStack
-            users={game.participants.map((userId) => ({
-              id: userId,
-              name: displayName(userId),
-              url: usersById.get(userId)?.avatarUrl,
-            }))}
+            users={game.participants.map((id) => {
+              const user = usersById.get(id);
+              return { id, name: user?.name ?? "Unknown player", url: user?.avatarUrl };
+            })}
           />
         </div>
         <Text as="span" type="muted" className="text-xs">

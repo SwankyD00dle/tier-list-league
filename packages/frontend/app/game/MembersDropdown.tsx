@@ -81,7 +81,6 @@ function MembersContent({
           <Button
             variant="unstyled"
             textType="secondary"
-            type="button"
             aria-label="Add member"
             onClick={() => setAddingMember(true)}
             className="flex h-9 w-9 items-center justify-center rounded-lg hover:bg-surface-muted focus-visible:outline-2 focus-visible:outline-brand"
@@ -141,7 +140,6 @@ function MembersContent({
                 <Button
                   variant="unstyled"
                   textType="danger"
-                  type="button"
                   disabled={
                     busy || rounds.some((round) => round.hostedBy === userId && !round.winningGuess)
                   }

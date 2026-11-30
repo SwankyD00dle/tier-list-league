@@ -27,7 +27,10 @@ export function WaitingOn({
     ),
   ].filter((id) => game.participants.includes(id));
   if (!pending.length) return null;
-  const name = (id: string) => users.find((user) => user.id === id)?.name ?? "Unknown player";
+  const pendingUsers = pending.map((id) => {
+    const user = users.find((user) => user.id === id);
+    return { id, name: user?.name ?? "Unknown player", url: user?.avatarUrl };
+  });
   return (
     <>
       <Text type="inherit">{" · "}</Text>
@@ -35,18 +38,12 @@ export function WaitingOn({
         as="span"
         type="inherit"
         className="inline-flex items-center gap-2 align-middle"
-        title={`Waiting on: ${pending.map(name).join(", ")}`}
+        title={`Waiting on: ${pendingUsers.map((user) => user.name).join(", ")}`}
       >
         <Text as="span" type="inherit" className="whitespace-nowrap">
           Waiting on:
         </Text>
-        <AvatarStack
-          users={pending.map((id) => ({
-            id,
-            name: name(id),
-            url: users.find((user) => user.id === id)?.avatarUrl,
-          }))}
-        />
+        <AvatarStack users={pendingUsers} />
       </Text>
     </>
   );

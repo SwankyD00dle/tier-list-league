@@ -25,7 +25,7 @@ export function RequestError({
       {error.status === 401 ? (
         <SignInForm onSignedIn={retry} />
       ) : (
-        <Button variant="tertiary" type="button" onClick={retry} className="destructive mt-2">
+        <Button variant="tertiary" onClick={retry} className="destructive mt-2">
           Try again
         </Button>
       )}

@@ -208,7 +208,6 @@ function RoundContent({
               <Button
                 variant="unstyled"
                 textType="secondary"
-                type="button"
                 aria-label={topicRevealed ? "Hide topic" : "Reveal topic"}
                 aria-controls={topicId}
                 aria-pressed={topicRevealed}
@@ -438,13 +437,7 @@ function RoundContent({
         </form>
       ) : null}
       {active && !host && (round.phase === "guessing" || round.phase === "judging") ? (
-        <Button
-          variant="tertiary"
-          textType="brand"
-          type="button"
-          onClick={() => setEditingList(true)}
-          className="self-start underline"
-        >
+        <Button variant="tertiary" onClick={() => setEditingList(true)} className="self-start">
           {ownList ? "Edit your tier list" : "Add your own tier list"}
         </Button>
       ) : null}

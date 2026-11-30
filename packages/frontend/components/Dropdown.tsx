@@ -41,7 +41,6 @@ function DropdownRoot({ label, trigger, children }: Props) {
         variant="unstyled"
         textType="secondary"
         ref={button}
-        type="button"
         aria-label={label}
         aria-expanded={open}
         aria-controls={id}
