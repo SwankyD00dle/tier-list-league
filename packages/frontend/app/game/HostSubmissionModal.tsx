@@ -7,6 +7,7 @@ import { Button } from "@/components/Button";
 import { ItemInputs, type TextItem } from "@/components/ItemInputs";
 import { Modal } from "@/components/Modal";
 import { RequiredMark } from "@/components/RequiredMark";
+import { Text } from "@/components/Text";
 import { TextInput } from "@/components/TextInput";
 
 const defaultTiers = ["S", "A", "B", "C", "D", "F"] as const;
@@ -101,10 +102,10 @@ export function HostSubmissionModal({
       <Modal.Content>
         <fieldset disabled={submitting || disabled} className="flex min-w-0 flex-col gap-4">
           {!participant ? (
-            <label className="flex flex-col gap-1 font-medium">
-              <span>
+            <Text as="label" type="inherit" className="flex flex-col gap-1 font-medium">
+              <Text as="span" type="inherit">
                 Topic <RequiredMark />
-              </span>
+              </Text>
               <TextInput
                 aria-label="Topic"
                 value={topic}
@@ -113,11 +114,15 @@ export function HostSubmissionModal({
                 maxLength={500}
                 className="font-normal"
               />
-            </label>
+            </Text>
           ) : (
-            <p>This optional tier list is separate from your text guess.</p>
+            <Text as="p" type="inherit">
+              This optional tier list is separate from your text guess.
+            </Text>
           )}
-          <p className="text-gray-600 text-sm">You can leave tiers empty.</p>
+          <Text as="p" type="secondary" className="text-sm">
+            You can leave tiers empty.
+          </Text>
           {tiers.map((tier, index) => (
             <div key={tier.id} className="flex items-start gap-3">
               <TextInput
@@ -150,14 +155,14 @@ export function HostSubmissionModal({
           ))}
         </fieldset>
         {nameError ? (
-          <p id="tier-name-error" role="alert" className="text-red-700 text-sm">
+          <Text as="p" type="dangerStrong" id="tier-name-error" role="alert" className="text-sm">
             {nameError}
-          </p>
+          </Text>
         ) : null}
         {error ? (
-          <p role="alert" className="text-red-700 text-sm">
+          <Text as="p" type="dangerStrong" role="alert" className="text-sm">
             {error}
-          </p>
+          </Text>
         ) : null}
       </Modal.Content>
       <Modal.Footer>

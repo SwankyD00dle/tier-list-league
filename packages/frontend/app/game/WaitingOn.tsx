@@ -3,6 +3,7 @@ import type {
   GetRoundResponse,
   ListUsersResponse,
 } from "@tier-list-league/api-schema";
+import { Text } from "@/components/Text";
 import { Avatar } from "./Avatar";
 
 export function WaitingOn({
@@ -30,13 +31,17 @@ export function WaitingOn({
   const visible = pending.slice(0, 5);
   return (
     <>
-      {" · "}
-      <span
+      <Text type="inherit">{" · "}</Text>
+      <Text
+        as="span"
+        type="inherit"
         className="inline-flex items-center gap-2 align-middle"
         title={`Waiting on: ${pending.map(name).join(", ")}`}
       >
-        <span className="whitespace-nowrap">Waiting on:</span>
-        <span className="flex -space-x-2 font-normal">
+        <Text as="span" type="inherit" className="whitespace-nowrap">
+          Waiting on:
+        </Text>
+        <Text as="span" type="inherit" className="flex -space-x-2 font-normal">
           {visible.map((id) => (
             <Avatar
               key={id}
@@ -46,11 +51,13 @@ export function WaitingOn({
               showInitial
             />
           ))}
-        </span>
+        </Text>
         {pending.length > visible.length ? (
-          <span className="text-xs">+{pending.length - visible.length}</span>
+          <Text as="span" type="inherit" className="text-xs">
+            +{pending.length - visible.length}
+          </Text>
         ) : null}
-      </span>
+      </Text>
     </>
   );
 }

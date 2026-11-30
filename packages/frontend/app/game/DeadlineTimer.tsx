@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { Icon } from "@/components/Icon";
+import { Text } from "@/components/Text";
 
 const units = [
   ["year", 365 * 24 * 60 * 60],
@@ -34,7 +35,9 @@ export function DeadlineTimer({ endsAt, pending }: { endsAt: string; pending: bo
   }, []);
   const remaining = formatRemainingTime(deadline - now);
   return (
-    <time
+    <Text
+      as="time"
+      type={pending ? "danger" : "muted"}
       role="timer"
       dateTime={endsAt}
       title={new Date(endsAt).toLocaleString(undefined, {
@@ -42,10 +45,10 @@ export function DeadlineTimer({ endsAt, pending }: { endsAt: string; pending: bo
         timeStyle: "long",
       })}
       aria-label={deadline <= now ? "Deadline reached" : `${remaining} remaining`}
-      className={`flex items-center gap-1.5 text-sm leading-6 tabular-nums ${pending ? "text-red-600" : "text-gray-500"}`}
+      className="flex items-center gap-1.5 text-sm leading-body text-tabular"
     >
       <Icon name="clock" size={16} className="shrink-0" />
       {remaining}
-    </time>
+    </Text>
   );
 }
