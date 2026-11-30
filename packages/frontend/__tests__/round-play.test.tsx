@@ -120,6 +120,25 @@ async function focus() {
   });
 }
 describe("round play", () => {
+  it.each([
+    ["host", "Your topic:"],
+    ["player", "Your guess:"],
+  ])("collapses and restores the scrolling field label for %s", async (user, labelText) => {
+    await open(user);
+    const input = screen.getByLabelText(labelText);
+    const label = screen.getByText(labelText);
+    const scroller = input.closest(".overflow-y-auto");
+    expect(scroller).not.toBeNull();
+    if (!scroller) throw new Error("Missing modal scroll container");
+    expect(label.style.opacity).toBe("1");
+    fireEvent.scroll(scroller, { target: { scrollTop: 96 } });
+    expect(label.style.opacity).toBe("0");
+    expect(label.style.transform).toBe("translateX(-100%)");
+    expect(screen.getByLabelText(labelText)).toBe(input);
+    fireEvent.scroll(scroller, { target: { scrollTop: 0 } });
+    expect(label.style.opacity).toBe("1");
+  });
+
   it("renders all tiers including empties and only offers eligible text guesses", async () => {
     await open();
     expect(screen.queryByText("Food")).toBeNull();

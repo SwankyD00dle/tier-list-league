@@ -1,4 +1,5 @@
 import type { ApiResult } from "@/api/api";
+import { Button } from "@/components/Button";
 import { SignInForm } from "@/components/SignInForm";
 
 export function RequestError({
@@ -20,9 +21,9 @@ export function RequestError({
       {error.status === 401 ? (
         <SignInForm onSignedIn={retry} />
       ) : (
-        <button type="button" onClick={retry} className="mt-2 underline">
+        <Button variant="tertiary" onClick={retry} className="destructive mt-2">
           Try again
-        </button>
+        </Button>
       )}
     </div>
   );

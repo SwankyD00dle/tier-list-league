@@ -17,6 +17,7 @@ import { Button } from "@/components/Button";
 import { Icon } from "@/components/Icon";
 import { SignInForm } from "@/components/SignInForm";
 import { inputClasses } from "@/components/TextInput";
+import { Avatar } from "../Avatar";
 import { CreateGameModal } from "../CreateGameModal";
 import { DeadlineTimer } from "../DeadlineTimer";
 import { HostSubmissionModal } from "../HostSubmissionModal";
@@ -305,14 +306,15 @@ export default function GameLobbyPage() {
               </div>
               <p className="mt-2 whitespace-pre-wrap text-gray-600">{lobby.game.description}</p>
               {isAdmin && lobby.game.status === "lobby" ? (
-                <button
+                <Button
+                  variant="tertiary"
                   type="button"
-                  className="mt-3 text-[#5865F2] underline"
+                  className="mt-3"
                   disabled={!!loadError}
                   onClick={() => setEditingGame(true)}
                 >
                   Edit game settings
-                </button>
+                </Button>
               ) : null}
             </header>
             {lobby.game.status === "finished" ? (
@@ -365,27 +367,53 @@ export default function GameLobbyPage() {
                       key={round.id}
                       className="relative rounded-xl border border-gray-200 bg-white p-4 shadow-sm transition-[border-color,box-shadow] duration-150 hover:border-[#5865F2] hover:shadow-md"
                     >
-                      <button
-                        type="button"
-                        aria-label={`Open round ${round.roundNumber}`}
-                        className="absolute inset-0 z-0 cursor-pointer rounded-xl focus-visible:outline-2 focus-visible:outline-[#5865F2]"
-                        onClick={() => setSelectedRound(round.id)}
-                      />
                       <div className="flex items-center justify-between gap-3">
-                        <h3 className="min-w-0 flex-1 break-words font-medium leading-6">
-                          Round {round.roundNumber} · Host:{" "}
-                          {round.hostedBy ? name(round.hostedBy) : "Unassigned"} ·{" "}
-                          {round.phase === "awaiting_host"
-                            ? "Waiting for host submission"
-                            : round.phase === "guessing"
-                              ? "Guessing open"
-                              : round.phase === "judging"
-                                ? "Waiting for host to judge"
-                                : "Finalized"}
-                          <WaitingOn game={lobby.game} rounds={[round]} users={lobby.users} />
+                        <h3 className="min-w-0 flex-1 font-medium leading-6">
+                          <Button
+                            variant="unstyled"
+                            type="button"
+                            aria-label={`Open round ${round.roundNumber}`}
+                            className="w-full cursor-pointer text-left after:absolute after:inset-0 after:rounded-xl focus-visible:outline-none focus-visible:after:outline-2 focus-visible:after:outline-[#5865F2]"
+                            onClick={() => setSelectedRound(round.id)}
+                          >
+                            <span className="relative z-10 flex flex-wrap items-center gap-x-1 gap-y-2 break-words">
+                              <span>Round {round.roundNumber} · Host:</span>{" "}
+                              {round.hostedBy ? (
+                                <span className="inline-flex max-w-full items-center gap-2">
+                                  <span aria-hidden="true" className="inline-flex shrink-0">
+                                    <Avatar
+                                      name={name(round.hostedBy)}
+                                      url={
+                                        lobby.users.find((user) => user.id === round.hostedBy)
+                                          ?.avatarUrl
+                                      }
+                                      size="sm"
+                                    />
+                                  </span>
+                                  <span className="min-w-0 break-words">
+                                    {name(round.hostedBy)}
+                                  </span>
+                                </span>
+                              ) : (
+                                "Unassigned"
+                              )}{" "}
+                              <span>·</span>{" "}
+                              <span>
+                                {round.phase === "awaiting_host"
+                                  ? "Waiting for host submission"
+                                  : round.phase === "guessing"
+                                    ? "Guessing open"
+                                    : round.phase === "judging"
+                                      ? "Waiting for host to judge"
+                                      : "Finalized"}
+                              </span>
+                              <WaitingOn game={lobby.game} rounds={[round]} users={lobby.users} />
+                            </span>
+                          </Button>
                         </h3>
                         {round.endsAt && round.phase !== "finalized" ? (
-                          <button
+                          <Button
+                            variant="unstyled"
                             type="button"
                             tabIndex={-1}
                             aria-label={`View round ${round.roundNumber} deadline`}
@@ -402,20 +430,21 @@ export default function GameLobbyPage() {
                                   : round.hostedBy === lobby.user.id)
                               }
                             />
-                          </button>
+                          </Button>
                         ) : null}
                       </div>
                       {isAdmin &&
                       lobby.game.status === "active" &&
                       round.phase === "awaiting_host" ? (
-                        <button
+                        <Button
+                          variant="tertiary"
                           type="button"
                           disabled={busy || !!loadError}
-                          className="relative z-10 mt-3 text-[#5865F2] underline"
+                          className="relative z-10 mt-3"
                           onClick={() => setSettingsRound(round.id)}
                         >
                           Edit round settings
-                        </button>
+                        </Button>
                       ) : null}
                       {lobby.game.status === "active" &&
                       round.phase === "awaiting_host" &&

@@ -1,7 +1,7 @@
 import type { ListGamesResponse, ListUsersResponse } from "@tier-list-league/api-schema";
 import Link from "next/link";
 import { Badge } from "@/components/Badge";
-import { Avatar } from "./Avatar";
+import { AvatarStack } from "./AvatarStack";
 import { GameStatus } from "./GameStatus";
 
 type Game = ListGamesResponse["games"][number];
@@ -19,20 +19,12 @@ type GameCardProps = {
   needsAction?: boolean;
 };
 
-const MAX_VISIBLE_AVATARS = 5;
-
 export function GameCard({ game, currentUserId, usersById, needsAction = false }: GameCardProps) {
   const isAdmin = game.createdBy === currentUserId;
   const currentRound = game.rounds.length;
   const totalRounds = game.roundCount * game.participants.length;
 
-  const visibleParticipants = game.participants.slice(0, MAX_VISIBLE_AVATARS);
-  const hiddenCount = game.participants.length - visibleParticipants.length;
-
   function displayName(userId: string): string {
-    if (userId === currentUserId) {
-      return "You";
-    }
     return usersById.get(userId)?.name ?? "Unknown player";
   }
 
@@ -69,20 +61,14 @@ export function GameCard({ game, currentUserId, usersById, needsAction = false }
       ) : null}
 
       <div className="mt-auto flex items-center justify-between">
-        <div className="flex items-center">
-          <div className="flex -space-x-2">
-            {visibleParticipants.map((userId) => (
-              <Avatar
-                key={userId}
-                name={displayName(userId)}
-                url={usersById.get(userId)?.avatarUrl}
-                size="sm"
-              />
-            ))}
-          </div>
-          {hiddenCount > 0 ? (
-            <span className="ml-2 text-gray-500 text-xs">+{hiddenCount}</span>
-          ) : null}
+        <div className="flex items-center text-gray-500">
+          <AvatarStack
+            users={game.participants.map((userId) => ({
+              id: userId,
+              name: displayName(userId),
+              url: usersById.get(userId)?.avatarUrl,
+            }))}
+          />
         </div>
         <span className="text-gray-500 text-xs">
           {game.participants.length} {game.participants.length === 1 ? "player" : "players"}

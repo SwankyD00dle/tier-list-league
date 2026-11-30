@@ -87,7 +87,8 @@ export default function GamesPage() {
     content = (
       <div className="rounded-2xl border border-red-200 bg-red-50 p-6 text-center">
         <p className="text-red-700">We could not load your games.</p>
-        <button
+        <Button
+          variant="unstyled"
           type="button"
           onClick={() => {
             setState("loading");
@@ -96,7 +97,7 @@ export default function GamesPage() {
           className="mt-3 rounded-lg border border-red-300 px-4 py-2 font-medium text-red-700"
         >
           Try again
-        </button>
+        </Button>
       </div>
     );
   } else if (games.length === 0) {
@@ -131,7 +132,8 @@ export default function GamesPage() {
       <div className="mx-auto max-w-5xl px-4 py-10">
         <header className="mb-8 flex items-center justify-between gap-4">
           <h1 className="font-bold text-3xl tracking-tight">Your games</h1>
-          <button
+          <Button
+            variant="unstyled"
             type="button"
             onClick={() => setCreating(true)}
             aria-label="Create game"
@@ -139,7 +141,7 @@ export default function GamesPage() {
             className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-gray-600 hover:bg-gray-100 focus-visible:outline-2 focus-visible:outline-[#5865F2]"
           >
             <Icon name="plus" size={20} />
-          </button>
+          </Button>
         </header>
 
         {content}

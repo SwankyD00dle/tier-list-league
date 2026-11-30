@@ -7,6 +7,7 @@ import type {
 } from "@tier-list-league/api-schema";
 import { useState } from "react";
 import { Badge } from "@/components/Badge";
+import { Button } from "@/components/Button";
 import { Dropdown } from "@/components/Dropdown";
 import { Icon } from "@/components/Icon";
 import { AddPlayerDropdown } from "./AddPlayerDropdown";
@@ -73,14 +74,15 @@ function MembersContent({
           Members ({game.participants.length})
         </h2>
         {isAdmin ? (
-          <button
+          <Button
+            variant="unstyled"
             type="button"
             aria-label="Add member"
             onClick={() => setAddingMember(true)}
             className="flex h-9 w-9 items-center justify-center rounded-lg text-gray-600 hover:bg-gray-100 focus-visible:outline-2 focus-visible:outline-[#5865F2]"
           >
             <Icon name="plus" size={20} />
-          </button>
+          </Button>
         ) : null}
       </div>
       <Dropdown.ScrollArea className="max-h-80">
@@ -108,7 +110,6 @@ function MembersContent({
               ) : null}
               {index >= 3 ? (
                 <Avatar
-                  showInitial
                   name={name(userId)}
                   url={users.find((user) => user.id === userId)?.avatarUrl}
                   size="sm"
@@ -124,7 +125,8 @@ function MembersContent({
                 <span className="shrink-0 tabular-nums">{scores[userId]?.total ?? 0}</span>
               ) : null}
               {isAdmin && game.status === "lobby" && userId !== currentUserId ? (
-                <button
+                <Button
+                  variant="unstyled"
                   type="button"
                   disabled={
                     busy || rounds.some((round) => round.hostedBy === userId && !round.winningGuess)
@@ -135,7 +137,7 @@ function MembersContent({
                   onClick={() => onRemove(userId)}
                 >
                   <Icon name="minus" size={20} />
-                </button>
+                </Button>
               ) : null}
             </li>
           ))}

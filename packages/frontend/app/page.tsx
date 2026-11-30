@@ -4,6 +4,7 @@ import type { MeResponse } from "@tier-list-league/api-schema";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { api } from "@/api/api";
+import { Button } from "@/components/Button";
 import { SignInForm } from "@/components/SignInForm";
 
 export default function Home() {
@@ -50,14 +51,15 @@ export default function Home() {
             <Link href="/game" className="rounded-lg bg-[#5865F2] px-4 py-2 font-medium text-white">
               Go to my games
             </Link>
-            <button
+            <Button
+              variant="unstyled"
               type="button"
               onClick={() => void handleLogout()}
               disabled={loggingOut}
               className="rounded-lg border border-gray-300 px-4 py-2 font-medium text-gray-900 transition-opacity disabled:opacity-50"
             >
               Log out
-            </button>
+            </Button>
           </div>
         </>
       ) : (

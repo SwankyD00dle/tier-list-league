@@ -2,6 +2,7 @@
 
 import type { ListUsersResponse } from "@tier-list-league/api-schema";
 import { useState } from "react";
+import { Button } from "@/components/Button";
 import { Dropdown } from "@/components/Dropdown";
 import { Icon } from "@/components/Icon";
 
@@ -21,7 +22,8 @@ export function AddPlayerDropdown({ users, busy, onAdd, onBack }: Props) {
   return (
     <Dropdown.View label="Add member" onBack={onBack}>
       <div className="flex items-center gap-2">
-        <button
+        <Button
+          variant="unstyled"
           type="button"
           aria-label="Back to members"
           title="Back to members"
@@ -29,7 +31,7 @@ export function AddPlayerDropdown({ users, busy, onAdd, onBack }: Props) {
           className="-ml-1 flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-gray-500 hover:bg-gray-100 focus-visible:outline-2 focus-visible:outline-[#5865F2]"
         >
           <Icon name="back" size={20} />
-        </button>
+        </Button>
         <div className="relative min-w-0 flex-1">
           <Icon
             name="search"
@@ -54,7 +56,8 @@ export function AddPlayerDropdown({ users, busy, onAdd, onBack }: Props) {
           <ul>
             {matches.map((user) => (
               <li key={user.id}>
-                <button
+                <Button
+                  variant="unstyled"
                   type="button"
                   aria-label={`Add ${user.name}`}
                   disabled={busy}
@@ -70,7 +73,7 @@ export function AddPlayerDropdown({ users, busy, onAdd, onBack }: Props) {
                     size={16}
                     className="shrink-0 text-gray-600 opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100 [@media(hover:none)]:opacity-100"
                   />
-                </button>
+                </Button>
               </li>
             ))}
           </ul>

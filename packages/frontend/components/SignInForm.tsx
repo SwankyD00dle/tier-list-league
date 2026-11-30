@@ -108,7 +108,8 @@ export function SignInForm({ onSignedIn }: SignInFormProps) {
           {busy ? "Please wait…" : registering ? "Create account" : "Sign in"}
         </Button>
       </form>
-      <button
+      <Button
+        variant="tertiary"
         type="button"
         disabled={busy}
         onClick={() => {
@@ -116,10 +117,10 @@ export function SignInForm({ onSignedIn }: SignInFormProps) {
           setError(null);
           setPassword("");
         }}
-        className="mt-4 text-[#5865F2] underline disabled:opacity-50"
+        className="mt-4"
       >
         {registering ? "Already have an account? Sign in" : "Create an account"}
-      </button>
+      </Button>
       {discord ? (
         <a
           href={apiUrl(routes.discordAuth)}

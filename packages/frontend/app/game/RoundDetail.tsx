@@ -16,6 +16,7 @@ import { Icon } from "@/components/Icon";
 import { Modal } from "@/components/Modal";
 import { TextInput } from "@/components/TextInput";
 import { Avatar } from "./Avatar";
+import { CollapsingField } from "./CollapsingField";
 import { HostSubmissionModal } from "./HostSubmissionModal";
 import { RequestError } from "./RequestError";
 import { TierListDisplay } from "./TierListDisplay";
@@ -40,7 +41,7 @@ type Props = {
 };
 
 export function RoundDetail(props: Props) {
-  const [topicCollapse, setTopicCollapse] = useState(0);
+  const [labelCollapse, setLabelCollapse] = useState(0);
   const { data, error, refresh } = usePolling<Detail>(
     `${props.roundId}:${props.userId}`,
     async () => {
@@ -86,7 +87,6 @@ export function RoundDetail(props: Props) {
               {data.round.hostedBy ? (
                 <span className="flex min-w-0 items-center gap-2">
                   <Avatar
-                    showInitial
                     name={props.name(data.round.hostedBy)}
                     url={props.users.find((user) => user.id === data.round.hostedBy)?.avatarUrl}
                     size="sm"
@@ -103,7 +103,7 @@ export function RoundDetail(props: Props) {
       <Modal.Content
         flushTop
         onScroll={(event) =>
-          setTopicCollapse(Math.min(1, Math.max(0, event.currentTarget.scrollTop / 96)))
+          setLabelCollapse(Math.min(1, Math.max(0, event.currentTarget.scrollTop / 96)))
         }
       >
         {error ? <RequestError error={error} retry={reload} /> : null}
@@ -113,7 +113,7 @@ export function RoundDetail(props: Props) {
             key={`${props.userId}:${data.round.id}:${data.round.hostedBy}:${data.round.tierList ?? "none"}`}
             {...props}
             detail={data}
-            topicCollapse={topicCollapse}
+            labelCollapse={labelCollapse}
             refresh={reload}
             disabled={props.disabled || !!error}
           />
@@ -131,8 +131,8 @@ function RoundContent({
   refresh,
   onScored,
   disabled,
-  topicCollapse,
-}: Props & { detail: Detail; refresh: () => void; topicCollapse: number }) {
+  labelCollapse,
+}: Props & { detail: Detail; refresh: () => void; labelCollapse: number }) {
   const { round, guesses, lists } = detail;
   const ownGuess = guesses.find((guess) => guess.createdBy === userId);
   const [draft, setDraft] = useState<string | null>(null);
@@ -146,6 +146,7 @@ function RoundContent({
   const [editingList, setEditingList] = useState(false);
   const [topicRevealed, setTopicRevealed] = useState(false);
   const topicId = useId();
+  const guessId = useId();
   const host = round.hostedBy === userId;
   const memberCanPlay = game.status === "active" && game.participants.includes(userId);
   const active = memberCanPlay && !disabled;
@@ -181,44 +182,28 @@ function RoundContent({
       {host || canGuess || ownGuess ? (
         <div className="sticky top-0 z-10 bg-white">
           {host ? (
-            <div
-              className="grid items-center"
-              style={{ gridTemplateColumns: `${(1 - topicCollapse) * 6}rem minmax(0, 1fr)` }}
-            >
-              <div className="min-w-0 overflow-hidden">
-                <label
-                  htmlFor={topicId}
-                  className="block whitespace-nowrap motion-reduce:transform-none"
-                  style={{
-                    transform: `translateX(-${topicCollapse * 100}%)`,
-                    opacity: 1 - topicCollapse,
-                  }}
-                >
-                  Your topic:
-                </label>
-              </div>
-              <div className="relative min-w-0 flex-1">
-                <TextInput
-                  id={topicId}
-                  type="text"
-                  value={topicRevealed ? (round.topic ?? "") : "●".repeat(round.topic?.length ?? 0)}
-                  placeholder="Topic to be chosen"
-                  autoComplete="off"
-                  readOnly
-                  className="w-full pr-12 text-base leading-6 focus:outline-2 focus:-outline-offset-2 focus:outline-[#5865F2]"
-                />
-                <button
-                  type="button"
-                  aria-label={topicRevealed ? "Hide topic" : "Reveal topic"}
-                  aria-controls={topicId}
-                  aria-pressed={topicRevealed}
-                  onClick={() => setTopicRevealed((revealed) => !revealed)}
-                  className="absolute inset-y-1 right-1 flex w-9 items-center justify-center rounded-md text-gray-600 hover:bg-gray-100 focus-visible:outline-2 focus-visible:outline-[#5865F2]"
-                >
-                  <Icon name={topicRevealed ? "eyeOff" : "eye"} />
-                </button>
-              </div>
-            </div>
+            <CollapsingField label="Your topic:" inputId={topicId} collapse={labelCollapse}>
+              <TextInput
+                id={topicId}
+                type="text"
+                value={topicRevealed ? (round.topic ?? "") : "●".repeat(round.topic?.length ?? 0)}
+                placeholder="Topic to be chosen"
+                autoComplete="off"
+                readOnly
+                className="w-full pr-12 text-base leading-6 focus:outline-2 focus:-outline-offset-2 focus:outline-[#5865F2]"
+              />
+              <Button
+                variant="unstyled"
+                type="button"
+                aria-label={topicRevealed ? "Hide topic" : "Reveal topic"}
+                aria-controls={topicId}
+                aria-pressed={topicRevealed}
+                onClick={() => setTopicRevealed((revealed) => !revealed)}
+                className="absolute inset-y-1 right-1 flex w-9 items-center justify-center rounded-md text-gray-600 hover:bg-gray-100 focus-visible:outline-2 focus-visible:outline-[#5865F2]"
+              >
+                <Icon name={topicRevealed ? "eyeOff" : "eye"} />
+              </Button>
+            </CollapsingField>
           ) : null}
           {!host ? (
             <form
@@ -238,9 +223,14 @@ function RoundContent({
               }}
             >
               <div className="flex flex-wrap items-center gap-2">
-                <label className="flex min-w-0 flex-[1_1_14rem] items-center gap-3">
-                  <span className="shrink-0">Your guess:</span>
+                <CollapsingField
+                  label="Your guess:"
+                  inputId={guessId}
+                  collapse={labelCollapse}
+                  className="flex-[1_1_14rem]"
+                >
                   <TextInput
+                    id={guessId}
                     className="w-full focus:outline-2 focus:-outline-offset-2 focus:outline-[#5865F2]"
                     maxLength={2000}
                     required={canGuess}
@@ -252,7 +242,7 @@ function RoundContent({
                       setConfirmed(false);
                     }}
                   />
-                </label>
+                </CollapsingField>
                 {canGuess ? (
                   <Button
                     type="submit"
@@ -412,13 +402,14 @@ function RoundContent({
         </form>
       ) : null}
       {active && !host && (round.phase === "guessing" || round.phase === "judging") ? (
-        <button
+        <Button
+          variant="tertiary"
           type="button"
           onClick={() => setEditingList(true)}
-          className="self-start text-[#5865F2] underline"
+          className="self-start"
         >
           {ownList ? "Edit your tier list" : "Add your own tier list"}
-        </button>
+        </Button>
       ) : null}
       {editingList &&
       memberCanPlay &&

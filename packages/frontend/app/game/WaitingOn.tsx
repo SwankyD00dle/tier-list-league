@@ -3,7 +3,7 @@ import type {
   GetRoundResponse,
   ListUsersResponse,
 } from "@tier-list-league/api-schema";
-import { Avatar } from "./Avatar";
+import { AvatarStack } from "./AvatarStack";
 
 export function WaitingOn({
   game,
@@ -27,7 +27,6 @@ export function WaitingOn({
   ].filter((id) => game.participants.includes(id));
   if (!pending.length) return null;
   const name = (id: string) => users.find((user) => user.id === id)?.name ?? "Unknown player";
-  const visible = pending.slice(0, 5);
   return (
     <>
       {" · "}
@@ -36,20 +35,13 @@ export function WaitingOn({
         title={`Waiting on: ${pending.map(name).join(", ")}`}
       >
         <span className="whitespace-nowrap">Waiting on:</span>
-        <span className="flex -space-x-2 font-normal">
-          {visible.map((id) => (
-            <Avatar
-              key={id}
-              name={name(id)}
-              url={users.find((user) => user.id === id)?.avatarUrl}
-              size="sm"
-              showInitial
-            />
-          ))}
-        </span>
-        {pending.length > visible.length ? (
-          <span className="text-xs">+{pending.length - visible.length}</span>
-        ) : null}
+        <AvatarStack
+          users={pending.map((id) => ({
+            id,
+            name: name(id),
+            url: users.find((user) => user.id === id)?.avatarUrl,
+          }))}
+        />
       </span>
     </>
   );

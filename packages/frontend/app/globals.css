@@ -1,1 +1,11 @@
 @import "tailwindcss";
+
+@theme {
+  --color-primary: #5865f2;
+  --color-destructive: var(--color-red-800);
+}
+
+.destructive {
+  color: var(--color-destructive);
+  outline-color: var(--color-destructive);
+}

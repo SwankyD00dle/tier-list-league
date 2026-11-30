@@ -10,6 +10,7 @@ import {
   useId,
   useRef,
 } from "react";
+import { Button } from "@/components/Button";
 
 type ModalProps = {
   children?: ReactNode;
@@ -47,14 +48,14 @@ function ModalRoot({ children, onClose, closeDisabled = false, onSubmit }: Modal
           event.preventDefault();
           if (!closeDisabled) onClose();
         }}
-        className="m-auto max-h-[90dvh] w-[calc(100%-2rem)] max-w-lg overflow-hidden rounded-2xl bg-white p-0 text-gray-900 shadow-xl backdrop:bg-black/40"
+        className="m-auto max-h-[90dvh] w-[calc(100%-2rem)] max-w-lg overflow-hidden rounded-2xl bg-white px-0 py-6 text-gray-900 shadow-xl backdrop:bg-black/40"
       >
         {onSubmit ? (
-          <form onSubmit={onSubmit} className="flex max-h-[90dvh] flex-col">
+          <form onSubmit={onSubmit} className="flex max-h-[calc(90dvh-3rem)] flex-col gap-4">
             {children}
           </form>
         ) : (
-          <div className="flex max-h-[90dvh] flex-col">{children}</div>
+          <div className="flex max-h-[calc(90dvh-3rem)] flex-col gap-4">{children}</div>
         )}
       </dialog>
     </ModalContext.Provider>
@@ -65,11 +66,12 @@ function ModalHeader({ children }: { children: ReactNode }) {
   const context = useContext(ModalContext);
   if (!context) throw new Error("Modal.Header must be used inside Modal");
   return (
-    <header className="flex shrink-0 items-center justify-between gap-4 px-6 pt-6 pb-4">
+    <header className="flex shrink-0 items-center justify-between gap-4 px-6">
       <h2 id={context.titleId} className="font-semibold text-xl">
         {children}
       </h2>
-      <button
+      <Button
+        variant="unstyled"
         type="button"
         onClick={context.onClose}
         disabled={context.closeDisabled}
@@ -77,7 +79,7 @@ function ModalHeader({ children }: { children: ReactNode }) {
         className="rounded-lg px-3 py-2 text-gray-600 hover:bg-gray-100 disabled:opacity-50"
       >
         ✕
-      </button>
+      </Button>
     </header>
   );
 }
@@ -101,7 +103,7 @@ function ModalContent({
 }
 
 function ModalFooter({ children }: { children: ReactNode }) {
-  return <footer className="flex shrink-0 justify-end gap-2 px-6 pt-4 pb-6">{children}</footer>;
+  return <footer className="flex shrink-0 justify-end gap-2 px-6">{children}</footer>;
 }
 
 export const Modal = Object.assign(ModalRoot, {

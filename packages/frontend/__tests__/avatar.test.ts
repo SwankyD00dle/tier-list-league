@@ -10,11 +10,11 @@ it("shows the Discord picture and handles a changed picture after a load failure
   const { rerender } = render(createElement(Avatar, { name: "Ryan", url }));
   expect(screen.getByRole("img", { name: "Ryan" }).getAttribute("src")).toBe(url);
   fireEvent.error(screen.getByRole("img"));
-  expect(screen.queryByRole("img")).toBeNull();
+  expect(screen.getByRole("img", { name: "Ryan" }).textContent).toBe("R");
   rerender(createElement(Avatar, { name: "Ryan", url: `${url}?updated` }));
   expect(screen.getByRole("img").getAttribute("src")).toBe(`${url}?updated`);
 });
-it("does not generate an avatar for a user without a picture", () => {
-  const { container } = render(createElement(Avatar, { name: "Ryan", url: null }));
-  expect(container.innerHTML).toBe("");
+it("shows an initial by default for a user without a picture", () => {
+  render(createElement(Avatar, { name: " ryan", url: null }));
+  expect(screen.getByRole("img").textContent).toBe("R");
 });
