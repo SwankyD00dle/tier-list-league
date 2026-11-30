@@ -4,7 +4,7 @@ import type {
   ListUsersResponse,
 } from "@tier-list-league/api-schema";
 import { Text } from "@/components/Text";
-import { Avatar } from "./Avatar";
+import { AvatarStack } from "./AvatarStack";
 
 export function WaitingOn({
   game,
@@ -27,8 +27,10 @@ export function WaitingOn({
     ),
   ].filter((id) => game.participants.includes(id));
   if (!pending.length) return null;
-  const name = (id: string) => users.find((user) => user.id === id)?.name ?? "Unknown player";
-  const visible = pending.slice(0, 5);
+  const pendingUsers = pending.map((id) => {
+    const user = users.find((user) => user.id === id);
+    return { id, name: user?.name ?? "Unknown player", url: user?.avatarUrl };
+  });
   return (
     <>
       <Text type="inherit">{" · "}</Text>
@@ -36,27 +38,12 @@ export function WaitingOn({
         as="span"
         type="inherit"
         className="inline-flex items-center gap-2 align-middle"
-        title={`Waiting on: ${pending.map(name).join(", ")}`}
+        title={`Waiting on: ${pendingUsers.map((user) => user.name).join(", ")}`}
       >
         <Text as="span" type="inherit" className="whitespace-nowrap">
           Waiting on:
         </Text>
-        <Text as="span" type="inherit" className="flex -space-x-2 font-normal">
-          {visible.map((id) => (
-            <Avatar
-              key={id}
-              name={name(id)}
-              url={users.find((user) => user.id === id)?.avatarUrl}
-              size="sm"
-              showInitial
-            />
-          ))}
-        </Text>
-        {pending.length > visible.length ? (
-          <Text as="span" type="inherit" className="text-xs">
-            +{pending.length - visible.length}
-          </Text>
-        ) : null}
+        <AvatarStack users={pendingUsers} />
       </Text>
     </>
   );

@@ -1,4 +1,5 @@
 "use client";
+import { Button } from "@/components/Button";
 import { Text } from "@/components/Text";
 
 type NumberInputProps = {
@@ -38,10 +39,9 @@ export function NumberInput({
         className="w-full min-w-0 text-right outline-none [appearance:textfield] [&::-webkit-inner-spin-button]:hidden [&::-webkit-outer-spin-button]:hidden"
       />
       <div className="flex shrink-0 flex-col">
-        <Text
-          as="button"
-          type="muted"
-          htmlType="button"
+        <Button
+          variant="unstyled"
+          textType="muted"
           aria-label={`Increase ${label.toLowerCase()}`}
           disabled={disabled || value >= max}
           onClick={() => onChange(clamp(value + 1))}
@@ -58,11 +58,10 @@ export function NumberInput({
           >
             <path d="m3 8 3-3 3 3" />
           </svg>
-        </Text>
-        <Text
-          as="button"
-          type="muted"
-          htmlType="button"
+        </Button>
+        <Button
+          variant="unstyled"
+          textType="muted"
           aria-label={`Decrease ${label.toLowerCase()}`}
           disabled={disabled || value <= min}
           onClick={() => onChange(clamp(value - 1))}
@@ -79,7 +78,7 @@ export function NumberInput({
           >
             <path d="m3 4 3 3 3-3" />
           </svg>
-        </Text>
+        </Button>
       </div>
     </div>
   );

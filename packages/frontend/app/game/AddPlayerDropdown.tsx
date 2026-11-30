@@ -2,6 +2,7 @@
 
 import type { ListUsersResponse } from "@tier-list-league/api-schema";
 import { useState } from "react";
+import { Button } from "@/components/Button";
 import { Dropdown } from "@/components/Dropdown";
 import { Icon } from "@/components/Icon";
 import { Text } from "@/components/Text";
@@ -22,17 +23,16 @@ export function AddPlayerDropdown({ users, busy, onAdd, onBack }: Props) {
   return (
     <Dropdown.View label="Add member" onBack={onBack}>
       <div className="flex items-center gap-2">
-        <Text
-          as="button"
-          type="muted"
-          htmlType="button"
+        <Button
+          variant="unstyled"
+          textType="muted"
           aria-label="Back to members"
           title="Back to members"
           onClick={onBack}
           className="-ml-1 flex h-9 w-9 shrink-0 items-center justify-center rounded-lg hover:bg-surface-muted focus-visible:outline-2 focus-visible:outline-brand"
         >
           <Icon name="back" size={20} />
-        </Text>
+        </Button>
         <div className="relative min-w-0 flex-1">
           <Icon
             name="search"
@@ -59,10 +59,8 @@ export function AddPlayerDropdown({ users, busy, onAdd, onBack }: Props) {
           <ul>
             {matches.map((user) => (
               <li key={user.id}>
-                <Text
-                  as="button"
-                  type="inherit"
-                  htmlType="button"
+                <Button
+                  variant="unstyled"
                   aria-label={`Add ${user.name}`}
                   disabled={busy}
                   className="group flex w-full items-center justify-between gap-2 rounded-lg px-2 py-2 text-left text-sm hover:bg-canvas focus-visible:bg-canvas focus-visible:outline-2 focus-visible:outline-brand disabled:opacity-50"
@@ -79,7 +77,7 @@ export function AddPlayerDropdown({ users, busy, onAdd, onBack }: Props) {
                     size={16}
                     className="shrink-0 text-text-secondary opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100 [@media(hover:none)]:opacity-100"
                   />
-                </Text>
+                </Button>
               </li>
             ))}
           </ul>

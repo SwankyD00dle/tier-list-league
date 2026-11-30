@@ -1,7 +1,7 @@
 "use client";
 
 import { useId, useRef } from "react";
-import { Text } from "@/components/Text";
+import { Button } from "@/components/Button";
 import { TextInput } from "@/components/TextInput";
 
 import { Icon } from "./Icon";
@@ -38,10 +38,9 @@ export function ItemInputs({
               }
               className="flex-1"
             />
-            <Text
-              as="button"
-              type={isLast ? "secondary" : "danger"}
-              htmlType="button"
+            <Button
+              variant="unstyled"
+              textType={isLast ? "secondary" : "danger"}
               aria-label={isLast ? `Add ${label} item` : `Remove ${label} item ${index + 1}`}
               title={isLast ? "Add item" : "Remove item"}
               onClick={() =>
@@ -54,7 +53,7 @@ export function ItemInputs({
               className={`flex h-10 w-9 shrink-0 items-center justify-center rounded-lg focus-visible:outline-2 ${isLast ? "hover:bg-surface-muted focus-visible:outline-brand" : "hover:bg-danger-hover hover:text-danger-strong focus-visible:outline-danger"}`}
             >
               <Icon name={isLast ? "plus" : "minus"} />
-            </Text>
+            </Button>
           </div>
         );
       })}

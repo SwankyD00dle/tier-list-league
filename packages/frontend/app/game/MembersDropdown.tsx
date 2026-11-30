@@ -8,6 +8,7 @@ import type {
 } from "@tier-list-league/api-schema";
 import { useState } from "react";
 import { Badge } from "@/components/Badge";
+import { Button } from "@/components/Button";
 import { Dropdown } from "@/components/Dropdown";
 import { Icon } from "@/components/Icon";
 import { Text } from "@/components/Text";
@@ -77,16 +78,15 @@ function MembersContent({
           Members ({game.participants.length})
         </Text>
         {isAdmin ? (
-          <Text
-            as="button"
-            type="secondary"
-            htmlType="button"
+          <Button
+            variant="unstyled"
+            textType="secondary"
             aria-label="Add member"
             onClick={() => setAddingMember(true)}
             className="flex h-9 w-9 items-center justify-center rounded-lg hover:bg-surface-muted focus-visible:outline-2 focus-visible:outline-brand"
           >
             <Icon name="plus" size={20} />
-          </Text>
+          </Button>
         ) : null}
       </div>
       <Dropdown.ScrollArea className="max-h-80">
@@ -118,7 +118,6 @@ function MembersContent({
               ) : null}
               {index >= 3 ? (
                 <Avatar
-                  showInitial
                   name={name(userId)}
                   url={users.find((user) => user.id === userId)?.avatarUrl}
                   size="sm"
@@ -138,10 +137,9 @@ function MembersContent({
                 </Text>
               ) : null}
               {isAdmin && game.status === "lobby" && userId !== currentUserId ? (
-                <Text
-                  as="button"
-                  type="danger"
-                  htmlType="button"
+                <Button
+                  variant="unstyled"
+                  textType="danger"
                   disabled={
                     busy || rounds.some((round) => round.hostedBy === userId && !round.winningGuess)
                   }
@@ -151,7 +149,7 @@ function MembersContent({
                   onClick={() => onRemove(userId)}
                 >
                   <Icon name="minus" size={20} />
-                </Text>
+                </Button>
               ) : null}
             </li>
           ))}
